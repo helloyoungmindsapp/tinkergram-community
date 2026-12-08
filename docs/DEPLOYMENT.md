@@ -44,25 +44,29 @@ sudo chown -R tinkergram:tinkergram /srv/tinkergram /var/log/tinkergram /var/lib
 sudo chmod 700 /var/lib/tinkergram
 ```
 
-## 3. Code, environment and Google key
+## 3. Code, environment and Google authorisation
 
 ```bash
 sudo -u tinkergram git clone https://github.com/<org>/tinkergram.git /srv/tinkergram/repo
 sudo cp /srv/tinkergram/repo/.env.example /etc/tinkergram/tinkergram.env
 sudo nano /etc/tinkergram/tinkergram.env       # see docs/ENVIRONMENT.md
-# Google service-account key (copied over a secure channel, never committed):
-sudo install -o root -g tinkergram -m 640 google-service-account.json /etc/tinkergram/google-service-account.json
 sudo chown root:tinkergram /etc/tinkergram/tinkergram.env && sudo chmod 640 /etc/tinkergram/tinkergram.env
 sudo cp /srv/tinkergram/repo/deploy/ecosystem.config.cjs /srv/tinkergram/
+cd /srv/tinkergram/repo && sudo -u tinkergram npm ci
 ```
 
-Production values: `APP_URL=https://tinkergram.org`, `STORAGE_DRIVER=google`, `LOCAL_DATA_DIR=/var/lib/tinkergram`,
-`GOOGLE_SERVICE_ACCOUNT_KEY_FILE=/etc/tinkergram/google-service-account.json`, and the spreadsheet/folder IDs.
+Then follow [GOOGLE_SETUP.md](GOOGLE_SETUP.md) steps 5–7 on the server:
 
-Check Google access before the first deploy:
+1. Authorise the YoungMinds account once (`npm run google:authorize` through an SSH tunnel). This writes
+   `/etc/tinkergram/google-oauth.json` (`root:tinkergram`, mode 640).
+2. Create the folder and spreadsheets (`npm run google:setup`) and paste the three printed IDs into the env file.
+3. Run `npm run google:check`.
+
+Production values: `APP_URL=https://tinkergram.org`, `STORAGE_DRIVER=google`, `LOCAL_DATA_DIR=/var/lib/tinkergram`,
+`GOOGLE_AUTH_MODE=oauth`, `GOOGLE_OAUTH_CREDENTIALS_FILE=/etc/tinkergram/google-oauth.json`, and the three IDs from
+`google:setup`.
 
 ```bash
-cd /srv/tinkergram/repo && sudo -u tinkergram npm ci
 sudo -u tinkergram bash -c 'set -a; . /etc/tinkergram/tinkergram.env; set +a; npm run google:check'
 ```
 
@@ -107,8 +111,9 @@ There is no server database to back up. The data lives in Google:
 
 - Sheets keeps version history automatically; Drive keeps deleted files in trash for 30 days.
 - Recommended: a scheduled export of both spreadsheets (e.g. weekly download to a restricted backup folder by the
-  team, or Google Vault on Workspace).
-- On the server, back up `/etc/tinkergram/` (config and key) securely, and check `/var/lib/tinkergram/orphaned-uploads.jsonl`
+  team).
+- On the server, back up `/etc/tinkergram/` (config and OAuth credentials file) securely. If lost, simply re-run
+  `npm run google:authorize`; the data in Google is unaffected, and check `/var/lib/tinkergram/orphaned-uploads.jsonl`
   via `npm run google:check`.
 
 ## 8. Logs and rollback

@@ -64,3 +64,22 @@ export class GoogleSheetTable implements RecordTable {
     return header.every((h, i) => existing[i]?.trim() === h) ? ("matches" as const) : ("differs" as const);
   }
 }
+
+/** Renames the first tab of a new spreadsheet (Google calls it "Sheet1"). */
+export async function renameFirstTab(spreadsheetId: string, title: string) {
+  const meta = await googleFetch("sheets", `${API}/${encodeURIComponent(spreadsheetId)}?fields=sheets.properties(sheetId,title)`);
+  const sheets = ((await meta.json()) as { sheets?: { properties: { sheetId: number; title: string } }[] }).sheets ?? [];
+  if (sheets.some((s) => s.properties.title === title)) return;
+  const sheetId = sheets[0]?.properties.sheetId ?? 0;
+  await googleFetch("sheets", `${API}/${encodeURIComponent(spreadsheetId)}:batchUpdate`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ requests: [{ updateSheetProperties: { properties: { sheetId, title }, fields: "title" } }] }),
+  });
+}
+
+/** Tab titles of a spreadsheet (also proves the credentials can open it). */
+export async function tabTitles(spreadsheetId: string): Promise<string[]> {
+  const meta = await googleFetch("sheets", `${API}/${encodeURIComponent(spreadsheetId)}?fields=sheets.properties.title`);
+  return (((await meta.json()) as { sheets?: { properties: { title: string } }[] }).sheets ?? []).map((s) => s.properties.title);
+}

@@ -11,11 +11,15 @@ type Op =
   | "sheets.read"
   | "sheets.append"
   | "sheets.put"
+  | "sheets.meta"
+  | "sheets.batchUpdate"
   | "drive.list"
+  /** Creates a folder or (with the spreadsheet MIME type) an empty spreadsheet. */
   | "drive.createFolder"
   | "drive.upload"
   | "drive.delete"
-  | "drive.permissions";
+  | "drive.permissions"
+  | "drive.about";
 
 type Failure = { status: number; times: number; /** Perform the operation, then fail the response. */ afterApplying?: boolean };
 
@@ -24,7 +28,13 @@ export type FakeFile = { id: string; name: string; mimeType: string; parents: st
 export class FakeGoogle {
   sheets = new Map<string, string[][]>(); // key: `${spreadsheetId}/${tab}`
   files = new Map<string, FakeFile>();
-  folders = new Map<string, { id: string; name: string; parent: string }>();
+  /** Folders and Google-native files (spreadsheets) created through the Drive API. */
+  folders = new Map<string, { id: string; name: string; parent: string; mimeType?: string }>();
+  /** Tabs of spreadsheets the fake knows the metadata of. */
+  tabs = new Map<string, { sheetId: number; title: string }[]>();
+  /** When set, the token endpoint answers 400 with this OAuth error (e.g. "invalid_grant"). */
+  tokenError: string | null = null;
+  accountEmail = "owner@example.com";
   /** Permissions per file/folder id; files inherit their parents' entries. */
   permissions = new Map<string, { type: string; role: string }[]>();
   calls: { op: Op; url: string; method: string }[] = [];
@@ -79,9 +89,12 @@ export class FakeGoogle {
   private classify(url: URL, method: string): Op {
     if (url.hostname === "oauth2.googleapis.com") return "token";
     if (url.hostname === "sheets.googleapis.com") {
+      if (url.pathname.endsWith(":batchUpdate")) return "sheets.batchUpdate";
+      if (!url.pathname.includes("/values/")) return "sheets.meta";
       if (url.pathname.endsWith(":append")) return "sheets.append";
       return method === "PUT" ? "sheets.put" : "sheets.read";
     }
+    if (url.pathname === "/drive/v3/about") return "drive.about";
     if (url.pathname.startsWith("/upload/")) return "drive.upload";
     if (url.pathname.endsWith("/permissions")) return "drive.permissions";
     if (method === "DELETE") return "drive.delete";
@@ -94,6 +107,7 @@ export class FakeGoogle {
       case "token": {
         const body = new URLSearchParams(String(init.body));
         this.tokenRequests.push(body);
+        if (this.tokenError) return json({ error: this.tokenError }, 400);
         if (body.get("grant_type") === "urn:ietf:params:oauth:grant-type:jwt-bearer" && this.publicKey) {
           const [h, c, s] = (body.get("assertion") ?? "").split(".");
           const valid = createVerify("RSA-SHA256").update(`${h}.${c}`).verify(typeof this.publicKey === "string" ? createPublicKey(this.publicKey) : this.publicKey, Buffer.from(s, "base64url"));
@@ -130,15 +144,46 @@ export class FakeGoogle {
         const q = url.searchParams.get("q") ?? "";
         const name = /name = '([^']*)'/.exec(q)?.[1];
         const parent = /'([^']*)' in parents/.exec(q)?.[1];
-        const files = [...this.folders.values()].filter((f) => f.name === name && f.parent === parent).map((f) => ({ id: f.id }));
+        const mimeType = /mimeType = '([^']*)'/.exec(q)?.[1];
+        const files = [...this.folders.values()]
+          .filter((f) => f.name === name && f.parent === parent && (!mimeType || (f.mimeType ?? FOLDER) === mimeType))
+          .map((f) => ({ id: f.id }));
         return json({ files });
       }
       case "drive.createFolder": {
-        const meta = JSON.parse(String(init.body)) as { name: string; parents: string[] };
-        const id = `folder-${this.nextId++}`;
-        this.folders.set(id, { id, name: meta.name, parent: meta.parents[0] });
+        const meta = JSON.parse(String(init.body)) as { name: string; parents: string[]; mimeType?: string };
+        const isSheet = meta.mimeType === "application/vnd.google-apps.spreadsheet";
+        const id = `${isSheet ? "sheet" : "folder"}-${this.nextId++}`;
+        this.folders.set(id, { id, name: meta.name, parent: meta.parents[0], mimeType: meta.mimeType ?? FOLDER });
+        if (isSheet) this.tabs.set(id, [{ sheetId: 0, title: "Sheet1" }]);
         return json({ id });
       }
+      case "sheets.meta": {
+        const id = decodeURIComponent(url.pathname.split("/")[3]);
+        const tabs = this.tabs.get(id);
+        if (!tabs) return json({ error: { code: 404 } }, 404);
+        return json({ sheets: tabs.map((t) => ({ properties: { ...t } })) });
+      }
+      case "sheets.batchUpdate": {
+        const id = decodeURIComponent(url.pathname.split("/")[3].replace(/:batchUpdate$/, ""));
+        const tabs = this.tabs.get(id);
+        if (!tabs) return json({ error: { code: 404 } }, 404);
+        const body = JSON.parse(String(init.body)) as { requests: { updateSheetProperties?: { properties: { sheetId: number; title: string } } }[] };
+        for (const r of body.requests) {
+          const p = r.updateSheetProperties?.properties;
+          const tab = p && tabs.find((t) => t.sheetId === p.sheetId);
+          if (!tab || !p) return json({ error: { code: 400 } }, 400);
+          const rows = this.sheets.get(`${id}/${tab.title}`);
+          if (rows) {
+            this.sheets.delete(`${id}/${tab.title}`);
+            this.sheets.set(`${id}/${p.title}`, rows);
+          }
+          tab.title = p.title;
+        }
+        return json({});
+      }
+      case "drive.about":
+        return json({ user: { emailAddress: this.accountEmail } });
       case "drive.upload": {
         if (url.searchParams.get("uploadType") !== "multipart" || url.searchParams.get("supportsAllDrives") !== "true") {
           return json({ error: "bad upload params" }, 400);
@@ -169,6 +214,8 @@ export class FakeGoogle {
     }
   }
 }
+
+const FOLDER = "application/vnd.google-apps.folder";
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });

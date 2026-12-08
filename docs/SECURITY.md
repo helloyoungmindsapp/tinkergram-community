@@ -9,16 +9,22 @@ and writes them to Google storage that only the team can open.
   No endpoint reads records or files back (tests assert there is no `GET` handler).
 - **Separate storage.** Membership records, idea records and idea files live in three separate places (two
   spreadsheets/tabs and one Drive folder). The app refuses to start if both record types point at the same tab.
-- **Google credentials stay on the server.** The service-account key (or OAuth refresh token) is read from a file/env on
-  the server; Google calls are made only by server code (`src/server/google/`). The production build was checked: no
-  Google endpoint, credential name or key material appears in the browser bundles.
+- **Google credentials stay on the server.** The YoungMinds account is authorised once on Google's consent screen;
+  the OAuth client secret and refresh token are kept in `/etc/tinkergram/google-oauth.json` (mode 640, outside the
+  app folder) and are never printed or logged. Google calls are made only by server code (`src/server/google/`).
+  Visitors never sign in to Google. The production build was checked: no Google endpoint, credential name or key
+  material appears in the browser bundles.
+- **Least privilege.** The only scope requested is `drive.file`: TinkerGram can see and change only the files and
+  folders it created itself, never the rest of the YoungMinds Drive or other spreadsheets. The broader
+  `spreadsheets` scope is requested only if the owner explicitly opts in to reusing an existing spreadsheet
+  (`--allow-existing-spreadsheets`). A revoked or expired token makes submissions fail safely (nothing stored).
 - **Private files.** Uploads go into the configured folder and inherit only its team-only sharing. The code never
   creates a permission or a share link, stores the Drive **file ID** (not a URL), and sets
   `copyRequiresWriterPermission`. After each upload the file's permissions are read; if it is reachable by
   "anyone with the link" (e.g. the folder was shared by mistake) the file is deleted and the submission refused.
   `npm run google:check` also checks the folder.
-- **Team access** is controlled in Google: share the spreadsheets and Shared Drive only with named team members;
-  Workspace admins should block external sharing for the Shared Drive (see GOOGLE_SETUP.md).
+- **Team access** is controlled in Google: everything is private to the YoungMinds account; share the spreadsheets
+  only with named team members, never "Anyone with the link" (see GOOGLE_SETUP.md).
 - **No tracking.** No analytics, advertising or third-party scripts; fonts are self-hosted. API responses are
   `Cache-Control: no-store`. Logs contain reference numbers and error reasons, never names, emails or idea text.
 
@@ -63,8 +69,9 @@ Privacy Policy and Terms are marked as drafts.
 
 ## Operational
 
-- Secrets only in `/etc/tinkergram/` (mode 640). Rotate the service-account key if it is ever exposed (Cloud console →
-  service account → Keys).
+- Secrets only in `/etc/tinkergram/` (mode 640). If the credentials file is ever exposed: revoke TinkerGram at
+  https://myaccount.google.com/connections, reset the OAuth client secret in Cloud Console, and re-authorise.
+- Keep 2-step verification on for the YoungMinds Google account: it now holds the community's records.
 - The app runs as one PM2 process bound to 127.0.0.1 behind Nginx. Reference numbers depend on that single process.
-- Recommended: Google Workspace audit logs / Drive activity alerts on the TinkerGram Shared Drive, and uptime
+- Recommended: review Drive activity on the `TinkerGram Community` folder from time to time, and uptime
   monitoring on `/api/health`.

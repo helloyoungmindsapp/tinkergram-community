@@ -14,8 +14,9 @@ Branch `simplified-google`. The earlier full version (PostgreSQL, logins, dashbo
   "Explore Challenges".
 - Idea form with one optional JPG/JPEG/PNG/WEBP/PDF up to 10 MB, preview / filename, replace / remove, success screen
   "Your idea has landed at TinkerGram!" with the reference.
-- Server: Google Sheets (membership, ideas) and Drive (files) clients with service-account or OAuth credentials kept
-  server-side; sequential references (`TG000001`, `SI-2026-00001`); idempotent submissions and duplicate refusal;
+- Server: Google Sheets (membership, ideas) and Drive (files) clients using the existing YoungMinds Google account
+  via server-side OAuth (`drive.file` scope only; refresh token in a mode-640 file on the server); one-time
+  authorisation helper (`npm run google:authorize`, PKCE, loopback) and storage creation (`npm run google:setup`); sequential references (`TG000001`, `SI-2026-00001`); idempotent submissions and duplicate refusal;
   content-based file checks; rate limiting, honeypot, timing check, cross-site protection; Drive/Sheets failure
   handling with clean-up and an orphaned-upload journal; public-folder detection.
 - Local disk storage for development. `npm run google:check` setup/check script. Docs updated, Privacy/Terms drafts
@@ -23,15 +24,16 @@ Branch `simplified-google`. The earlier full version (PostgreSQL, logins, dashbo
 
 ## Built but not verified against the real service
 
-- **Google Sheets and Drive**: verified only against a faithful fake of the Google APIs (94 tests). The live test
-  (`npm run test:google`) is written but has not run — no credentials.
+- **Google Sheets and Drive**: verified only against a faithful fake of the Google APIs (105 tests, including the
+  OAuth refresh-token flow and `google:setup`). `google:authorize`, `google:setup` and the live test
+  (`npm run test:google`) have not been run against Google: no credentials yet.
 - Deployment kit (Nginx with 11 MB upload limit, PM2, deploy/rollback scripts) — no server access yet.
 
 ## Pending from you
 
 | Item | Needed |
 | --- | --- |
-| Google | Choice of service account + Shared Drive (Workspace) or a dedicated TinkerGram Google account; the membership spreadsheet ID and its column layout; creation of the ideas spreadsheet and Drive folder. Steps: GOOGLE_SETUP.md. |
+| Google | In the YoungMinds account: Cloud project, Sheets + Drive APIs, consent screen (`drive.file`, published), Desktop OAuth client; then the one-time authorisation. Decide whether to reuse an existing membership spreadsheet (needs the broader `spreadsheets` scope) or let TinkerGram create new ones (default). Steps: GOOGLE_SETUP.md. |
 | Logo / design files | Still not attached; a text wordmark is shown. |
 | DigitalOcean | Output of `deploy/scripts/inspect-server.sh` (or SSH access). Nothing deployed. |
 | Domain | DNS access for tinkergram.org. |

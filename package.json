@@ -12,6 +12,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:google": "vitest run --config vitest.google.config.ts",
+    "google:authorize": "tsx scripts/google-authorize.ts",
+    "google:setup": "tsx scripts/google-setup.ts",
     "google:check": "tsx scripts/google-check.ts"
   },
   "dependencies": {

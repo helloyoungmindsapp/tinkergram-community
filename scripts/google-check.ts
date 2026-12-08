@@ -13,7 +13,7 @@ import "dotenv/config";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { env } from "../src/server/env";
-import { GoogleDriveStore } from "../src/server/google/drive";
+import { GoogleDriveStore, accountEmail } from "../src/server/google/drive";
 import { ORPHAN_JOURNAL } from "../src/server/services/ideas";
 import { istYear } from "../src/server/services/result";
 import { IDEA_COLUMNS, MEMBERSHIP_COLUMNS, storage } from "../src/server/storage";
@@ -29,6 +29,14 @@ async function main() {
   const e = env();
   console.log(`Storage driver: ${e.STORAGE_DRIVER}${e.STORAGE_DRIVER === "google" ? ` (${e.GOOGLE_AUTH_MODE})` : " — development only"}`);
   const { members, ideas, files } = storage();
+
+  if (files instanceof GoogleDriveStore) {
+    try {
+      ok(`Google account: ${(await accountEmail()) ?? "(unknown)"}`);
+    } catch (err) {
+      bad(`Google sign-in: ${(err as Error).message}`);
+    }
+  }
 
   for (const [table, header] of [
     [members, [...MEMBERSHIP_COLUMNS]],

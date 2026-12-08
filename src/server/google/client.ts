@@ -1,6 +1,7 @@
 import { createSign } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { env } from "../env";
+import { readOAuthCredentials } from "./oauth";
 
 /**
  * Minimal server-side Google API client (OAuth token + authorised fetch with retries).
@@ -9,7 +10,8 @@ import { env } from "../env";
  */
 
 export const TOKEN_URL = "https://oauth2.googleapis.com/token";
-const SCOPES = ["https://www.googleapis.com/auth/spreadsheets", "https://www.googleapis.com/auth/drive"];
+/** Service-account mode only (Workspace Shared Drive). OAuth uses the scopes granted at authorisation (see oauth.ts). */
+const SERVICE_ACCOUNT_SCOPES = ["https://www.googleapis.com/auth/spreadsheets", "https://www.googleapis.com/auth/drive"];
 
 export class GoogleApiError extends Error {
   constructor(
@@ -42,7 +44,7 @@ function serviceAccountAssertion(): string {
   const now = Math.floor(Date.now() / 1000);
   const header = base64url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
   const claims = base64url(
-    JSON.stringify({ iss: key.client_email, scope: SCOPES.join(" "), aud: TOKEN_URL, iat: now, exp: now + 3600 }),
+    JSON.stringify({ iss: key.client_email, scope: SERVICE_ACCOUNT_SCOPES.join(" "), aud: TOKEN_URL, iat: now, exp: now + 3600 }),
   );
   const signer = createSign("RSA-SHA256");
   signer.update(`${header}.${claims}`);
@@ -52,22 +54,37 @@ function serviceAccountAssertion(): string {
 async function accessToken(): Promise<string> {
   if (token && token.expiresAt > Date.now() + 60_000) return token.value;
   const e = env();
-  const body =
-    e.GOOGLE_AUTH_MODE === "service_account"
-      ? new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion: serviceAccountAssertion() })
-      : new URLSearchParams({
-          grant_type: "refresh_token",
-          client_id: e.GOOGLE_OAUTH_CLIENT_ID!,
-          client_secret: e.GOOGLE_OAUTH_CLIENT_SECRET!,
-          refresh_token: e.GOOGLE_OAUTH_REFRESH_TOKEN!,
-        });
+  let body: URLSearchParams;
+  if (e.GOOGLE_AUTH_MODE === "service_account") {
+    body = new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion: serviceAccountAssertion() });
+  } else {
+    let creds;
+    try {
+      creds = readOAuthCredentials();
+    } catch (err) {
+      throw new GoogleApiError("auth", 0, `Google OAuth credentials unreadable: ${(err as Error).message}`);
+    }
+    body = new URLSearchParams({
+      grant_type: "refresh_token",
+      client_id: creds.client_id,
+      client_secret: creds.client_secret,
+      refresh_token: creds.refresh_token,
+    });
+  }
   let res: Response;
   try {
     res = await fetch(TOKEN_URL, { method: "POST", body, signal: AbortSignal.timeout(15_000) });
   } catch {
     throw new GoogleApiError("auth", 0, "Google sign-in service unreachable");
   }
-  if (!res.ok) throw new GoogleApiError("auth", res.status, `Google token request failed (${res.status})`);
+  if (!res.ok) {
+    const error = ((await res.json().catch(() => ({}))) as { error?: string }).error;
+    if (error === "invalid_grant") {
+      // Revoked in the Google account, password-change policy, or (Testing-mode apps) expired after 7 days.
+      throw new GoogleApiError("auth", res.status, "Google refresh token was revoked or expired: run `npm run google:authorize` again");
+    }
+    throw new GoogleApiError("auth", res.status, `Google token request failed (${res.status}${error ? ` ${error}` : ""})`);
+  }
   const data = (await res.json()) as { access_token?: string; expires_in?: number };
   if (!data.access_token) throw new GoogleApiError("auth", 0, "Google token response had no access token");
   token = { value: data.access_token, expiresAt: Date.now() + (data.expires_in ?? 3600) * 1000 };

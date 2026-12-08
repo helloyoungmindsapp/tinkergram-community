@@ -33,12 +33,12 @@ src/
   config/              site.ts (links, logo), membership.ts, ideas.ts (file types/limits)
   lib/validation.ts    shared Zod rules (client hints + server enforcement)
   server/              server-only
-    google/            OAuth/service-account client, Sheets table, Drive store
+    google/            OAuth client (existing YoungMinds account), Sheets table, Drive store, setup
     storage/           storage contracts, Google/local implementations, column layouts
     services/          membership.ts, ideas.ts (validation → dedupe → reference → store)
     files.ts           upload checks by file signature
     guards.ts          lock, rate limits, spam checks
-scripts/google-check.ts  prepares/checks the sheets and Drive folder
+scripts/               google:authorize (one-time consent), google:setup (creates folder + sheets), google:check
 tests/                 mocked integration tests (fake Google), API tests, UI tests, opt-in live Google test
 deploy/                Nginx, PM2, deploy/rollback scripts, read-only server inspection
 docs/                  GOOGLE_SETUP, ENVIRONMENT, DEPLOYMENT, SECURITY, TESTING, STATUS
@@ -55,8 +55,8 @@ npm run dev                   # http://localhost:3000
 ```
 
 With `STORAGE_DRIVER=local`, submissions are written to `.local-data/` (sheets as JSON, uploads in `drive/<year>/`).
-To use Google, follow [docs/GOOGLE_SETUP.md](docs/GOOGLE_SETUP.md), set `STORAGE_DRIVER=google` and run
-`npm run google:check`.
+To use Google, follow [docs/GOOGLE_SETUP.md](docs/GOOGLE_SETUP.md): it uses the existing YoungMinds Google account
+(no new account, no Workspace). In short: `npm run google:authorize`, `npm run google:setup`, `npm run google:check`.
 
 > **Windows note.** Where Windows Application Control blocks unsigned native binaries, Next's native compiler cannot
 > load. Use `npm run dev:win` / `npm run build:win` and add
