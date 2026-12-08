@@ -33,7 +33,7 @@ Branch `simplified-google`. The earlier full version (PostgreSQL, logins, dashbo
 
 | Item | Needed |
 | --- | --- |
-| Google | In the YoungMinds account: Cloud project, Sheets + Drive APIs, consent screen (`drive.file`, published), Desktop OAuth client; then the one-time authorisation. Decide whether to reuse an existing membership spreadsheet (needs the broader `spreadsheets` scope) or let TinkerGram create new ones (default). Steps: GOOGLE_SETUP.md. |
+| Google | In the YoungMinds account: Cloud project, Sheets + Drive APIs, consent screen (`drive.file`, published), Desktop OAuth client; then the one-time authorisation and `npm run google:setup`. **Decided (8 Dec 2026): TinkerGram creates new spreadsheets** in its own folder; only the `drive.file` scope is used (no `--allow-existing-spreadsheets`). Steps: GOOGLE_SETUP.md. |
 | Logo / design files | Still not attached; a text wordmark is shown. |
 | DigitalOcean | Output of `deploy/scripts/inspect-server.sh` (or SSH access). Nothing deployed. |
 | Domain | DNS access for tinkergram.org. |
