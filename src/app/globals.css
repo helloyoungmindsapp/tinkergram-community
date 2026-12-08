@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+/*
+ * TinkerGram design tokens.
+ * Brand colours: Primary Indigo #3F408C, Accent Yellow #FED700, White #FFFFFF.
+ * Every other value below is a tint/shade of those, used for text hierarchy,
+ * borders and states. The logo's own small dots are part of the logo artwork
+ * and are not used as interface colours.
+ */
+@theme {
+  --color-brand: #3f408c;
+  --color-brand-dark: #2f3070;
+  --color-brand-ink: #24255a;
+  --color-brand-muted: #5f6094;
+  --color-brand-soft: #eef0fa;
+  --color-brand-line: #dcdeef;
+  --color-sun: #fed700;
+  --color-sun-dark: #e8c400;
+  --color-sun-soft: #fff7cc;
+  --color-danger: #b3261e;
+  --color-danger-soft: #fdecea;
+  --color-success: #1f7a4a;
+  --color-success-soft: #e6f4ec;
+
+  --font-sans: var(--font-nunito), ui-rounded, "Segoe UI", system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  /* Keeps anchored sections clear of the sticky header. */
+  scroll-padding-top: 5.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background: #fff;
+  color: var(--color-brand-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Reusable component styles. Defined as Tailwind utilities so they can be composed with @apply. */
+@utility container-page {
+  @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+}
+@utility btn {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-[15px] font-bold transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-60;
+}
+@utility btn-primary {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-[15px] font-bold transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-60 bg-sun text-brand-ink hover:bg-sun-dark;
+}
+@utility btn-secondary {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-[15px] font-bold transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-60 border-2 border-brand text-brand hover:bg-brand-soft;
+}
+@utility btn-indigo {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-[15px] font-bold transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-60 bg-brand text-white hover:bg-brand-dark;
+}
+@utility btn-ghost {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-[15px] font-bold transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-60 px-3 text-brand hover:bg-brand-soft;
+}
+@utility field-label {
+  @apply mb-1.5 block text-[15px] font-bold text-brand-ink;
+}
+@utility field-hint {
+  @apply mt-1 text-sm text-brand-muted;
+}
+@utility field-error {
+  @apply mt-1.5 text-sm font-semibold text-danger;
+}
+@utility input {
+  @apply block min-h-12 w-full rounded-lg border-2 border-brand-line bg-white px-3.5 py-2.5 text-base text-brand-ink placeholder:text-brand-muted/70 focus:border-brand focus:ring-3 focus:ring-brand/15 focus:outline-none;
+  &[aria-invalid="true"] {
+    @apply border-danger focus:ring-danger/15;
+  }
+}
+@utility link {
+  @apply font-bold text-brand underline decoration-sun decoration-2 underline-offset-4 hover:decoration-brand;
+}
+@utility eyebrow {
+  @apply text-sm font-extrabold tracking-[0.12em] text-brand-muted uppercase;
+}
+@utility panel {
+  @apply rounded-xl border border-brand-line bg-white;
+}
+@utility prose-legal {
+  & h2 {
+    @apply mt-10 mb-3 text-xl font-extrabold text-brand;
+  }
+  & h3 {
+    @apply mt-6 mb-2 text-lg font-bold text-brand-ink;
+  }
+  & p,
+  & li {
+    @apply leading-relaxed text-brand-ink/90;
+  }
+  & p {
+    @apply mb-4;
+  }
+  & ul {
+    @apply mb-4 list-disc space-y-1.5 pl-6;
+  }
+}

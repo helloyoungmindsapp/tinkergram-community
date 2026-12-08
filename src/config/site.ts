@@ -1,0 +1,78 @@
+/**
+ * Central site configuration: every external link lives here and nowhere else.
+ *
+ * Destinations are read from environment variables at build time, so a link can
+ * be assigned (or changed) by editing .env and rebuilding — no code change.
+ * A link that is not configured (or is not a valid https URL) is `null`, and the
+ * UI shows a "coming soon" state instead of navigating to a broken page.
+ * Never invent a destination URL here.
+ */
+
+function configuredUrl(value: string | undefined): string | null {
+  if (!value) return null;
+  try {
+    const url = new URL(value.trim());
+    return url.protocol === "https:" ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+export const siteConfig = {
+  name: "TinkerGram Community",
+  url: "https://tinkergram.org",
+  tagline: "An Open Innovation & Entrepreneurship Community for School Students.",
+  description:
+    "TinkerGram is an independent community where school students explore technology, share unusual ideas, take on challenges, experiment, collaborate and build innovative thinking.",
+
+  parentOrganisation: { name: "YoungMinds.app", url: "https://youngminds.app" },
+
+  /**
+   * Official logo. Place the original file in /public/brand/ and set its path
+   * and intrinsic size here. While `src` is null a plain text wordmark is shown.
+   */
+  logo: {
+    src: null as string | null, // e.g. "/brand/tinkergram-logo.png"
+    width: 180,
+    height: 48,
+    alt: "TinkerGram Community",
+  },
+
+  contact: {
+    email: process.env.CONTACT_EMAIL?.trim() || null,
+  },
+
+  links: {
+    /** "Submit a Silly Idea" hero button. */
+    submitSillyIdea: configuredUrl(process.env.SILLY_IDEA_URL),
+  },
+} as const;
+
+export type Challenge = {
+  slug: string;
+  title: string;
+  intro: string;
+  /** Configured destination, or null for "coming soon". */
+  url: string | null;
+  cover: "christmas-2050" | "upgrade-2027";
+};
+
+/** "This Week in TinkerGram" challenges. Each has its own configurable destination. */
+export const weeklyChallenges: Challenge[] = [
+  {
+    slug: "christmas-in-2050",
+    title: "Christmas in 2050",
+    intro:
+      "Snow-making drones? Gifts printed at home? Imagine how families will celebrate Christmas in 2050 — and invent one thing that would make it better.",
+    url: configuredUrl(process.env.CHALLENGE_CHRISTMAS_2050_URL),
+    cover: "christmas-2050",
+  },
+  {
+    slug: "the-2027-upgrade",
+    title: "The 2027 Upgrade",
+    intro:
+      "If you could ship one upgrade to your school, street or city in 2027, what would it be? Spot a problem, design the fix, and show how it works.",
+    url: configuredUrl(process.env.CHALLENGE_2027_UPGRADE_URL),
+    cover: "upgrade-2027",
+  },
+];
