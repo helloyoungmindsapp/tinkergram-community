@@ -5,31 +5,44 @@ import { z } from "zod";
  * Never import this file from a Client Component: it holds secrets.
  * Every variable is documented in docs/ENVIRONMENT.md and .env.example.
  */
+const optionalString = z
+  .string()
+  .optional()
+  .transform((s) => (s && s.trim() ? s.trim() : undefined));
+
 const schema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
-  DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
-  /** Canonical public origin, e.g. https://tinkergram.org — used in emails and the CSRF origin check. */
+  /** Canonical public origin, e.g. https://tinkergram.org — used for the CSRF origin check. */
   APP_URL: z.url().default("http://localhost:3000"),
 
-  /** smtp: real delivery. console/file: development only. memory: automated tests only. */
-  EMAIL_TRANSPORT: z.enum(["smtp", "console", "file", "memory"]).default("console"),
-  EMAIL_FROM: z.string().default("TinkerGram Community <no-reply@tinkergram.org>"),
-  SMTP_HOST: z.string().optional(),
-  SMTP_PORT: z.coerce.number().int().positive().default(587),
-  SMTP_USER: z.string().optional(),
-  SMTP_PASSWORD: z.string().optional(),
-
   /**
-   * manual_review (default): after the guardian confirms their email, an administrator
-   *   verifies the guardian (phone/video call, document or DigiLocker check) before activation.
-   * email_only: email confirmation alone activates the membership. NOT verifiable parental
-   *   consent on its own; only use if your legal review has approved it.
+   * google: Google Sheets + Google Drive (required in production).
+   * local: JSON files and an uploads folder on disk — development only, so the site works without credentials.
    */
-  GUARDIAN_VERIFICATION_MODE: z.enum(["manual_review", "email_only"]).default("manual_review"),
+  STORAGE_DRIVER: z.enum(["google", "local"]).default("local"),
+  LOCAL_DATA_DIR: z.string().default(".local-data"),
+
+  /** service_account (recommended, with a Shared Drive) or oauth (a dedicated TinkerGram Google account). */
+  GOOGLE_AUTH_MODE: z.enum(["service_account", "oauth"]).default("service_account"),
+  /** Path to the service-account JSON key, stored outside the app directory (e.g. /etc/tinkergram/google-sa.json). */
+  GOOGLE_SERVICE_ACCOUNT_KEY_FILE: optionalString,
+  GOOGLE_OAUTH_CLIENT_ID: optionalString,
+  GOOGLE_OAUTH_CLIENT_SECRET: optionalString,
+  GOOGLE_OAUTH_REFRESH_TOKEN: optionalString,
+
+  /** Membership records: the existing membership spreadsheet and its tab. */
+  MEMBERSHIP_SPREADSHEET_ID: optionalString,
+  MEMBERSHIP_SHEET_NAME: z.string().default("Members"),
+  /** Idea submission records: a separate spreadsheet (recommended) or a separate tab. */
+  IDEAS_SPREADSHEET_ID: optionalString,
+  IDEAS_SHEET_NAME: z.string().default("Silly Idea Submissions"),
+  /** Drive folder "TinkerGram Community / Silly Idea Submissions". Year subfolders are created inside it. */
+  IDEAS_DRIVE_FOLDER_ID: optionalString,
+
   /** Version of the Privacy Policy and Terms the guardian accepts. Bump when they change. */
-  CONSENT_POLICY_VERSION: z.string().default("2026-12-v1"),
-  SESSION_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(14),
-  ADMIN_SESSION_TTL_HOURS: z.coerce.number().int().min(1).max(72).default(8),
+  CONSENT_POLICY_VERSION: z.string().default("2026-12-v2"),
+  /** Base delay for retrying Google API calls (ms). Tests set 0. */
+  GOOGLE_RETRY_BASE_MS: z.coerce.number().int().min(0).default(400),
 });
 
 export type Env = z.infer<typeof schema>;
@@ -43,9 +56,24 @@ export function env(): Env {
     throw new Error(`Invalid environment configuration:\n${z.prettifyError(parsed.error)}`);
   }
   const e = parsed.data;
+  if (e.STORAGE_DRIVER === "google") {
+    const missing: string[] = [];
+    if (!e.MEMBERSHIP_SPREADSHEET_ID) missing.push("MEMBERSHIP_SPREADSHEET_ID");
+    if (!e.IDEAS_SPREADSHEET_ID) missing.push("IDEAS_SPREADSHEET_ID");
+    if (!e.IDEAS_DRIVE_FOLDER_ID) missing.push("IDEAS_DRIVE_FOLDER_ID");
+    if (e.GOOGLE_AUTH_MODE === "service_account" && !e.GOOGLE_SERVICE_ACCOUNT_KEY_FILE) missing.push("GOOGLE_SERVICE_ACCOUNT_KEY_FILE");
+    if (e.GOOGLE_AUTH_MODE === "oauth") {
+      if (!e.GOOGLE_OAUTH_CLIENT_ID) missing.push("GOOGLE_OAUTH_CLIENT_ID");
+      if (!e.GOOGLE_OAUTH_CLIENT_SECRET) missing.push("GOOGLE_OAUTH_CLIENT_SECRET");
+      if (!e.GOOGLE_OAUTH_REFRESH_TOKEN) missing.push("GOOGLE_OAUTH_REFRESH_TOKEN");
+    }
+    if (missing.length) throw new Error(`STORAGE_DRIVER=google needs: ${missing.join(", ")}`);
+    if (e.MEMBERSHIP_SPREADSHEET_ID === e.IDEAS_SPREADSHEET_ID && e.MEMBERSHIP_SHEET_NAME === e.IDEAS_SHEET_NAME) {
+      throw new Error("Membership and idea records must be stored in different spreadsheets or tabs");
+    }
+  }
   if (e.NODE_ENV === "production") {
-    if (e.EMAIL_TRANSPORT !== "smtp") throw new Error("EMAIL_TRANSPORT must be 'smtp' in production");
-    if (!e.SMTP_HOST) throw new Error("SMTP_HOST is required in production");
+    if (e.STORAGE_DRIVER !== "google") throw new Error("STORAGE_DRIVER must be 'google' in production");
     if (!e.APP_URL.startsWith("https://")) throw new Error("APP_URL must use https in production");
   }
   cached = e;
@@ -56,5 +84,3 @@ export function env(): Env {
 export function resetEnvCache() {
   cached = null;
 }
-
-export const isProduction = () => env().NODE_ENV === "production";

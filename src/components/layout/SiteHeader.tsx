@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PopupLink } from "@/components/join/Popups";
 import { Logo } from "@/components/ui/Logo";
 import { MobileMenu } from "./MobileMenu";
 
@@ -22,12 +23,9 @@ export function SiteHeader() {
             </Link>
           ))}
           <span className="mx-2 h-6 w-px bg-brand-line" aria-hidden />
-          <Link href="/login" className="btn-ghost">
-            Login
-          </Link>
-          <Link href="/register" className="btn-primary ml-1">
+          <PopupLink kind="membership" href="/register" className="btn-primary ml-1">
             Join Community
-          </Link>
+          </PopupLink>
         </nav>
         <MobileMenu links={NAV_LINKS} />
       </div>

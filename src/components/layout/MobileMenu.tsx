@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { PopupLink } from "@/components/join/Popups";
 
 export function MobileMenu({ links }: { links: readonly { href: string; label: string }[] }) {
   const [open, setOpen] = useState(false);
@@ -45,12 +46,9 @@ export function MobileMenu({ links }: { links: readonly { href: string; label: s
                 {l.label}
               </Link>
             ))}
-            <Link href="/login" onClick={close} className="rounded-lg px-3 py-3 text-lg font-bold text-brand hover:bg-brand-soft">
-              Login
-            </Link>
-            <Link href="/register" onClick={close} className="btn-primary mt-2 w-full text-base">
+            <PopupLink kind="membership" href="/register" onOpen={close} className="btn-primary mt-2 w-full text-base">
               Join Community
-            </Link>
+            </PopupLink>
           </nav>
         </div>
       )}

@@ -1,103 +1,88 @@
 # Deploying to DigitalOcean (tinkergram.org)
 
-Target architecture on one Droplet, fully separate from anything else running there:
+Target: one Node.js process behind Nginx on a Droplet, fully separate from anything else running there. There is no
+database on the server; records and files are stored in Google (see GOOGLE_SETUP.md).
 
 ```
 Internet ──443──▶ Nginx (own server blocks for tinkergram.org / www)
-                    └──▶ 127.0.0.1:3100  Next.js standalone server (PM2, user "tinkergram")
-                                           └──▶ PostgreSQL 127.0.0.1:5432, database "tinkergram", role "tinkergram_app"
+                    └──▶ 127.0.0.1:3100  Next.js standalone server (PM2, user "tinkergram", ONE instance)
+                                           └──▶ Google Sheets + Google Drive APIs (HTTPS)
 ```
 
-> **Status:** not yet deployed. No DigitalOcean access was available while building, so steps 0–1 (inspection) have
-> not been run. Nothing below has been executed against a real server.
+> **Status:** not deployed. No DigitalOcean access was available, so nothing below has been run on a real server.
 
 ## Rules
 
-- Do not modify, stop or reconfigure any other application, site, database or certificate on the server.
-- Do not purchase resources (Droplet resize, Managed Database, Spaces, App Platform) without written approval.
+- Do not modify, stop or reconfigure any other application, site or certificate on the server.
+- Do not purchase resources (Droplet resize, new Droplet, App Platform) without written approval.
 - Do not change DNS for youngminds.app.
 
 ## 0. Inspect first (read-only)
 
-Copy `deploy/scripts/inspect-server.sh` to the Droplet and run it. It changes nothing and reports CPU, RAM, disk,
-listening ports, Nginx sites and `server_name`s, certificates, Node/PM2/Docker, PostgreSQL, firewall and DNS.
-
-```bash
-bash inspect-server.sh 2>&1 | tee tinkergram-inspection.txt
-```
+Run `deploy/scripts/inspect-server.sh` on the Droplet and share the output. It changes nothing.
 
 ## 1. Decide where to host
 
 | Finding | Decision |
 | --- | --- |
-| ≥ 1 GB RAM free (≥ 2 GB total recommended), ≥ 5 GB disk free, port 3100 free, Nginx present | Host on the existing Droplet (this guide). |
-| Less memory than that | Building Next.js needs ~1–1.5 GB. Options (need approval): add a 2 GB swap file (free), build in CI and upload the release, or resize the Droplet (paid). |
-| Existing app uses Apache/Caddy on 80/443 | Add a TinkerGram vhost to that server instead of installing Nginx. |
-| No existing Droplet | Create a Droplet (Ubuntu 24.04, 2 GB) — paid, needs approval. App Platform + Managed PostgreSQL is the managed alternative (more expensive, less to maintain). |
+| ≥ 1 GB RAM free (2 GB total recommended for building), ≥ 3 GB disk free, port 3100 free, Nginx present | Host on the existing Droplet. |
+| Less memory | Add a 2 GB swap file (free), or build in CI and upload the release, or resize (paid — needs approval). |
+| Apache/Caddy on 80/443 | Add a TinkerGram vhost to that server instead of installing Nginx. |
+| No Droplet | Create one (Ubuntu 24.04, 1–2 GB) — paid, needs approval. |
 
-PostgreSQL: if a server already runs PostgreSQL for another app, create a separate database and role (step 3) — do not
-reuse that app's database or superuser.
-
-## 2. Server packages and user
+## 2. Packages, user and folders
 
 ```bash
-# Node.js 22 LTS (NodeSource) — skip if node >= 22.12 already exists
+# Node.js 22 LTS — skip if node >= 22.12 already exists
 curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
-sudo apt-get install -y nodejs postgresql postgresql-contrib nginx certbot python3-certbot-nginx git
+sudo apt-get install -y nodejs nginx certbot python3-certbot-nginx git
 sudo npm install -g pm2
 
 sudo adduser --system --group --home /srv/tinkergram --shell /bin/bash tinkergram
-sudo mkdir -p /srv/tinkergram/releases /etc/tinkergram /var/log/tinkergram /var/backups/tinkergram /var/www/certbot
-sudo chown -R tinkergram:tinkergram /srv/tinkergram /var/log/tinkergram /var/backups/tinkergram
-sudo chmod 700 /var/backups/tinkergram
+sudo mkdir -p /srv/tinkergram/releases /etc/tinkergram /var/log/tinkergram /var/lib/tinkergram /var/www/certbot
+sudo chown -R tinkergram:tinkergram /srv/tinkergram /var/log/tinkergram /var/lib/tinkergram
+sudo chmod 700 /var/lib/tinkergram
 ```
 
-## 3. PostgreSQL
-
-```bash
-PW=$(openssl rand -base64 32 | tr -d '/+=')
-sudo -u postgres psql -v app_password="'$PW'" -f /srv/tinkergram/repo/deploy/scripts/setup-database.sql
-echo "DATABASE_URL=postgresql://tinkergram_app:$PW@127.0.0.1:5432/tinkergram"   # goes into the env file
-```
-
-PostgreSQL must listen on localhost only (`listen_addresses = 'localhost'`, the Ubuntu default). Never open 5432 in the
-firewall.
-
-## 4. Code and environment
+## 3. Code, environment and Google key
 
 ```bash
 sudo -u tinkergram git clone https://github.com/<org>/tinkergram.git /srv/tinkergram/repo
 sudo cp /srv/tinkergram/repo/.env.example /etc/tinkergram/tinkergram.env
-sudo nano /etc/tinkergram/tinkergram.env       # fill in — see docs/ENVIRONMENT.md
+sudo nano /etc/tinkergram/tinkergram.env       # see docs/ENVIRONMENT.md
+# Google service-account key (copied over a secure channel, never committed):
+sudo install -o root -g tinkergram -m 640 google-service-account.json /etc/tinkergram/google-service-account.json
 sudo chown root:tinkergram /etc/tinkergram/tinkergram.env && sudo chmod 640 /etc/tinkergram/tinkergram.env
 sudo cp /srv/tinkergram/repo/deploy/ecosystem.config.cjs /srv/tinkergram/
 ```
 
-Production values: `APP_URL=https://tinkergram.org`, `EMAIL_TRANSPORT=smtp`, SMTP credentials,
-`GUARDIAN_VERIFICATION_MODE=manual_review`.
+Production values: `APP_URL=https://tinkergram.org`, `STORAGE_DRIVER=google`, `LOCAL_DATA_DIR=/var/lib/tinkergram`,
+`GOOGLE_SERVICE_ACCOUNT_KEY_FILE=/etc/tinkergram/google-service-account.json`, and the spreadsheet/folder IDs.
 
-## 5. First deploy
+Check Google access before the first deploy:
+
+```bash
+cd /srv/tinkergram/repo && sudo -u tinkergram npm ci
+sudo -u tinkergram bash -c 'set -a; . /etc/tinkergram/tinkergram.env; set +a; npm run google:check'
+```
+
+## 4. First deploy
 
 ```bash
 sudo -u tinkergram bash /srv/tinkergram/repo/deploy/scripts/deploy.sh main
 sudo -u tinkergram pm2 startup systemd   # prints one sudo command; run it so PM2 starts on boot
 ```
 
-The deploy script: fetch → `npm ci` → build → **backup DB** → `prisma migrate deploy` → switch `current` symlink →
-`pm2 reload` → health check `/api/health` → automatic rollback to the previous release if unhealthy. It keeps the last
-5 releases.
+The deploy script: fetch → `npm ci` → build → switch the `current` symlink → `pm2 reload` → health check
+`/api/health` → automatic rollback to the previous release if unhealthy. Keeps 5 releases. Keep PM2 at **one
+instance** (reference numbers are allocated in-process).
 
-## 6. Domain, Nginx and HTTPS
-
-DNS (at the registrar or DigitalOcean DNS):
+## 5. Domain, Nginx and HTTPS
 
 ```
 tinkergram.org.      A     <droplet IPv4>
 www.tinkergram.org.  CNAME tinkergram.org.
-(optional) AAAA records for IPv6
 ```
-
-Get the certificate first using a temporary HTTP-only block, then install the full config:
 
 ```bash
 sudo cp /srv/tinkergram/repo/deploy/nginx/tinkergram-proxy.conf /etc/nginx/snippets/
@@ -108,64 +93,36 @@ sudo ln -s /etc/nginx/sites-available/tinkergram.conf /etc/nginx/sites-enabled/
 sudo nginx -t && sudo systemctl reload nginx     # reload, never restart: other sites stay up
 ```
 
-Canonical host is `https://tinkergram.org`; `http://` and `www` redirect with 301. HSTS is enabled. Certbot's timer
-renews automatically (`systemctl list-timers | grep certbot`).
+`http://` and `www` redirect (301) to `https://tinkergram.org`; HSTS on. Request bodies are limited to 64 KB except
+`/api/ideas` (11 MB). Both form endpoints have an Nginx rate limit.
 
-## 7. Firewall
+## 6. Firewall
 
-Only if `ufw` is already in use, or after confirming no other service needs additional ports:
+Only if `ufw` is already in use, or after confirming no other service needs more ports:
+`sudo ufw allow OpenSSH && sudo ufw allow 'Nginx Full' && sudo ufw enable`. Port 3100 stays closed (127.0.0.1 only).
 
-```bash
-sudo ufw allow OpenSSH && sudo ufw allow 'Nginx Full' && sudo ufw enable
-```
+## 7. Backups
 
-Port 3100 and 5432 stay closed (both bind to 127.0.0.1).
+There is no server database to back up. The data lives in Google:
 
-## 8. Backups
+- Sheets keeps version history automatically; Drive keeps deleted files in trash for 30 days.
+- Recommended: a scheduled export of both spreadsheets (e.g. weekly download to a restricted backup folder by the
+  team, or Google Vault on Workspace).
+- On the server, back up `/etc/tinkergram/` (config and key) securely, and check `/var/lib/tinkergram/orphaned-uploads.jsonl`
+  via `npm run google:check`.
 
-```bash
-sudo tee /etc/cron.d/tinkergram-backup >/dev/null <<'EOF'
-# Daily PostgreSQL backup at 02:30 IST (21:00 UTC), 14-day retention
-0 21 * * * tinkergram bash /srv/tinkergram/repo/deploy/scripts/backup-db.sh daily >> /var/log/tinkergram/backup.log 2>&1
-EOF
-```
+## 8. Logs and rollback
 
-Also enable **DigitalOcean Droplet backups** (weekly snapshots, ~20% of Droplet price — needs approval) and/or copy
-dumps off the server (DigitalOcean Spaces — paid, needs approval). Backups that live only on the same Droplet do not
-protect against losing the Droplet.
-
-Restore (into a fresh database, then switch `DATABASE_URL`):
-
-```bash
-createdb -U postgres tinkergram_restore
-pg_restore --no-owner --role=tinkergram_app -d tinkergram_restore /var/backups/tinkergram/<file>.dump
-```
-
-Test a restore at least once before launch.
-
-## 9. First admin
-
-```bash
-cd /srv/tinkergram/repo && set -a && . /etc/tinkergram/tinkergram.env && set +a
-npm run admin:create -- --email <you>@youngminds.app --name "<Full Name>" --role SUPER_ADMIN
-```
-
-Send the printed one-time link (valid 48 h) to the person over a trusted channel.
-
-## 10. Logs and rollback
-
-- App: `/var/log/tinkergram/app.log`, `error.log` (`pm2 logs tinkergram`). Add `pm2 install pm2-logrotate`.
+- App: `/var/log/tinkergram/app.log`, `error.log` (`pm2 logs tinkergram`); add `pm2 install pm2-logrotate`.
+  Lines starting `[tinkergram]` are storage failures (reference numbers only, no personal data).
 - Nginx: `/var/log/nginx/tinkergram.*.log`.
-- Roll back code: `sudo -u tinkergram bash /srv/tinkergram/repo/deploy/scripts/rollback.sh`.
-- Roll back data: only if a migration was faulty — restore the `pre-deploy` dump taken by that deploy.
+- Roll back: `sudo -u tinkergram bash /srv/tinkergram/repo/deploy/scripts/rollback.sh` (code only; no data migration).
 
-## 11. Post-deploy verification checklist
+## 9. Post-deploy checklist
 
-- [ ] `https://tinkergram.org` loads; `http://` and `https://www.` redirect to it
-- [ ] SSL Labs grade A; HSTS header present
-- [ ] Register a test family with a real inbox; confirmation email arrives (check spam score)
-- [ ] Login, logout, forgot/reset password work
-- [ ] `/dashboard` and `/admin` redirect when signed out; guardian cannot open `/admin`
-- [ ] Admin can search, verify guardian, export CSV; actions appear in `audit_logs`
-- [ ] `backup-db.sh` produces a dump; a test restore succeeds
-- [ ] Delete test records afterwards
+- [ ] `https://tinkergram.org` loads; `http://` and `https://www.` redirect to it; HSTS present
+- [ ] Join Community popup: submit a clearly-marked test family → row appears in the membership sheet
+- [ ] Submit a Silly Idea with a small image → row in the ideas sheet, file in `Silly Idea Submissions/<year>/`,
+      file **not** shared by link
+- [ ] A 9 MB file uploads; an 11 MB file is refused with a friendly message
+- [ ] `npm run google:check` passes; delete the test rows and file afterwards

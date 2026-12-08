@@ -1,0 +1,116 @@
+"use client";
+
+import { useEffect, useId, useMemo, useRef } from "react";
+import { ACCEPT_ATTRIBUTE, ALLOWED_UPLOADS, MAX_UPLOAD_BYTES, fileExtension, formatBytes } from "@/config/ideas";
+
+/** Quick client-side check for instant feedback; the server re-checks the actual file contents. */
+export function clientFileProblem(file: File): string | null {
+  if (!(fileExtension(file.name) in ALLOWED_UPLOADS)) return "Please choose a JPG, PNG, WEBP image or a PDF.";
+  if (file.size === 0) return "That file is empty. Please choose another one.";
+  if (file.size > MAX_UPLOAD_BYTES) return `That file is ${formatBytes(file.size)}. The limit is ${formatBytes(MAX_UPLOAD_BYTES)}.`;
+  return null;
+}
+
+/**
+ * Optional single attachment with preview (images) or filename (PDF), and Replace / Remove.
+ * The chosen file is held in state and appended to the form data on submit.
+ */
+export function FileField({
+  file,
+  onChange,
+  error,
+}: {
+  file: File | null;
+  onChange: (file: File | null, problem: string | null) => void;
+  error?: string;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const id = useId();
+  const isImage = !!file && fileExtension(file.name) !== "pdf";
+  // Local preview URL for images, released when the file changes or the form closes.
+  const preview = useMemo(() => (file && isImage ? URL.createObjectURL(file) : null), [file, isImage]);
+  useEffect(() => () => {
+    if (preview) URL.revokeObjectURL(preview);
+  }, [preview]);
+
+  function choose(list: FileList | null) {
+    const picked = list?.[0] ?? null;
+    if (inputRef.current) inputRef.current.value = ""; // allow picking the same file again
+    if (!picked) return;
+    const problem = clientFileProblem(picked);
+    onChange(problem ? null : picked, problem);
+  }
+
+  const describedBy = [`${id}-hint`, error ? `${id}-error` : ""].filter(Boolean).join(" ");
+
+  return (
+    <div>
+      <span id={`${id}-label`} className="field-label">
+        Upload your idea <span className="ml-1 text-sm font-semibold text-brand-muted">(optional)</span>
+      </span>
+      <input
+        ref={inputRef}
+        id={id}
+        type="file"
+        accept={ACCEPT_ATTRIBUTE}
+        className="sr-only"
+        tabIndex={-1}
+        aria-hidden
+        onChange={(e) => choose(e.target.files)}
+      />
+      {file ? (
+        <div className="flex items-center gap-4 rounded-lg border-2 border-brand-line p-3">
+          <div className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-md bg-brand-soft">
+            {isImage && preview ? (
+              // eslint-disable-next-line @next/next/no-img-element -- local blob preview, never uploaded anywhere
+              <img src={preview} alt="Preview of your chosen image" className="h-full w-full object-cover" />
+            ) : (
+              <span className="text-sm font-black text-brand" aria-hidden>
+                PDF
+              </span>
+            )}
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-bold text-brand-ink" title={file.name}>
+              {file.name}
+            </p>
+            <p className="text-sm text-brand-muted">{formatBytes(file.size)}</p>
+          </div>
+          <div className="flex shrink-0 flex-col gap-1 sm:flex-row">
+            <button type="button" className="btn-ghost min-h-10 px-3 text-sm" onClick={() => inputRef.current?.click()} aria-label={`Replace ${file.name}`}>
+              Replace
+            </button>
+            <button type="button" className="btn-ghost min-h-10 px-3 text-sm text-danger hover:bg-danger-soft" onClick={() => onChange(null, null)} aria-label={`Remove ${file.name}`}>
+              Remove
+            </button>
+          </div>
+        </div>
+      ) : (
+        <button
+          type="button"
+          name="file"
+          onClick={() => inputRef.current?.click()}
+          aria-labelledby={`${id}-label ${id}-choose`}
+          aria-describedby={describedBy}
+          className={`flex w-full flex-col items-center gap-1 rounded-lg border-2 border-dashed px-4 py-6 text-center hover:bg-brand-soft/60 focus-visible:outline-3 focus-visible:outline-brand ${error ? "border-danger" : "border-brand-line"}`}
+        >
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#3F408C" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M12 16V4M7 9l5-5 5 5" />
+            <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
+          </svg>
+          <span id={`${id}-choose`} className="font-bold text-brand">
+            Choose a file
+          </span>
+        </button>
+      )}
+      <p id={`${id}-hint`} className="field-hint">
+        A sketch, photo or document: JPG, PNG, WEBP or PDF, up to {formatBytes(MAX_UPLOAD_BYTES)}. One file.
+      </p>
+      {error && (
+        <p id={`${id}-error`} className="field-error" role="alert">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}

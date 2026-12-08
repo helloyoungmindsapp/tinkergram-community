@@ -18,8 +18,8 @@ export function SiteFooter() {
         <div>
           <h2 className="text-sm font-extrabold uppercase tracking-[0.12em] text-brand">About TinkerGram</h2>
           <p className="mt-3 text-[15px] leading-relaxed text-brand-muted">
-            Free to join. Members register through a parent or guardian, and every membership is verified before it
-            becomes active.
+            Free to join. Members register through a parent or guardian, and our team confirms every registration with
+            the family.
           </p>
         </div>
 

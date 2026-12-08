@@ -7,20 +7,19 @@ export const metadata: Metadata = { title: "Terms and Conditions" };
 
 export default function TermsPage() {
   return (
-    <LegalPage title="Terms and Conditions" version="2026-12-v1" updated="8 December 2026">
+    <LegalPage title="Terms and Conditions" version="2026-12-v2" updated="8 December 2026">
       <p>
         These terms apply to TinkerGram Community, operated by [legal entity name] as part of{" "}
-        {siteConfig.parentOrganisation.name}. By registering a student, the parent or guardian agrees to them on their own
+        {siteConfig.parentOrganisation.name}. By registering a student or submitting an idea, the parent or guardian agrees to them on their own
         behalf and on behalf of the student.
       </p>
 
       <h2>1. Membership</h2>
       <ul>
         <li>Membership is free and open to school students aged 6 to 19.</li>
-        <li>A parent or lawful guardian must register the student and is responsible for the account.</li>
-        <li>A membership becomes active only after the guardian&apos;s email and guardian status are verified.</li>
+        <li>A parent or lawful guardian must register the student and is responsible for the membership.</li>
+        <li>Our team contacts the parent or guardian to confirm the registration before the membership is confirmed.</li>
         <li>Information given at registration must be true and kept up to date.</li>
-        <li>Keep your password private. Tell us straight away if you think someone else has used your account.</li>
       </ul>
 
       <h2>2. Community values</h2>
@@ -30,17 +29,20 @@ export default function TermsPage() {
         for children is not allowed.
       </p>
 
-      <h2>3. Ideas and challenge entries</h2>
-      <p>
-        Students keep ownership of their ideas and work. When a student takes part in a challenge, they give TinkerGram
-        permission to display the entry within the community and, with the guardian&apos;s separate permission, in our
-        public showcases. [Final wording to be confirmed when challenge submissions launch.]
-      </p>
+      <h2>3. Silly ideas and challenge entries</h2>
+      <ul>
+        <li>A student may share an idea only with their parent or guardian&apos;s agreement.</li>
+        <li>Students keep ownership of their ideas and work. Sharing an idea lets the TinkerGram team read it and respond.</li>
+        <li>We will not publish an idea, file or student&apos;s name without asking the parent or guardian first.</li>
+        <li>Files must be the student&apos;s own work and must not show other people&apos;s faces or personal details without
+          their permission. Only JPG, PNG, WEBP and PDF files up to 10 MB are accepted.</li>
+        <li>We may decline or delete submissions that are unsafe, unkind or not appropriate for children.</li>
+      </ul>
 
-      <h2>4. Suspension and closing an account</h2>
+      <h2>4. Ending a membership</h2>
       <p>
-        We may suspend or close a membership that breaks these terms or puts other members at risk. A guardian may close the
-        account at any time by writing to us; see the <Link href="/privacy" className="link">Privacy Policy</Link> for what
+        We may suspend or close a membership that breaks these terms or puts other members at risk. A guardian may end the
+        membership at any time by writing to us; see the <Link href="/privacy" className="link">Privacy Policy</Link> for what
         happens to the data.
       </p>
 

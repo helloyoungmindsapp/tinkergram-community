@@ -8,36 +8,39 @@ export const metadata: Metadata = { title: "Privacy Policy" };
 export default function PrivacyPage() {
   const contact = siteConfig.contact.email ?? "[privacy contact email]";
   return (
-    <LegalPage title="Privacy Policy" version="2026-12-v1" updated="8 December 2026">
+    <LegalPage title="Privacy Policy" version="2026-12-v2" updated="8 December 2026">
       <p>
         TinkerGram Community (&quot;TinkerGram&quot;, &quot;we&quot;) is an online community for school students, operated by
         [legal entity name] as part of {siteConfig.parentOrganisation.name}. This policy explains what personal data we collect
-        when a parent or guardian registers a student, why we collect it, and the choices you have. We aim to follow
-        India&apos;s Digital Personal Data Protection Act, 2023 and the rules made under it.
+        when a parent or guardian registers a student or when a student shares an idea, why we collect it, and the choices you
+        have. We aim to follow India&apos;s Digital Personal Data Protection Act, 2023 and the rules made under it.
       </p>
 
       <h2>1. Who registers</h2>
       <p>
-        Most of our members are under 18. A student cannot register themselves: a parent or lawful guardian creates the
-        account, gives consent on the child&apos;s behalf, and is the account holder. We do not knowingly process a
-        child&apos;s personal data without verifiable consent from their parent or guardian.
+        Most of our members are under 18. A parent or lawful guardian registers the student and gives consent on the
+        child&apos;s behalf. Ticking the consent boxes records that consent; a member of our team then contacts the parent or
+        guardian to confirm who they are. There are no online accounts or passwords.
       </p>
 
       <h2>2. What we collect</h2>
       <ul>
-        <li>Student: full name, age, city and state.</li>
-        <li>Parent / guardian: full name, email address, phone number, and an encrypted (hashed) password.</li>
-        <li>Optional: anything you choose to tell us about your hopes or concerns for your child.</li>
-        <li>Consent records: what you agreed to, which policy version, when, and how your identity as guardian was verified.</li>
-        <li>Security data: sign-in sessions and limited technical logs used to keep accounts safe.</li>
+        <li>Membership: student name, age, city and state; parent/guardian name, email address and phone number.</li>
+        <li>Optional: anything you choose to tell us about what you hope your child will explore, or any concerns.</li>
+        <li>Silly-idea submissions: student name, age, a parent/guardian email, the idea&apos;s title and description, and
+          an optional file (image or PDF) with its name, type and size.</li>
+        <li>Consent records: what was agreed, which policy version, when, and whether the guardian has been confirmed.</li>
+        <li>Limited technical logs (such as the time of a request) used to keep the service secure. We do not use
+          analytics, advertising or tracking tools.</li>
       </ul>
-      <p>We do not ask for school names, photographs, addresses, government ID numbers or payment details at registration.</p>
+      <p>We do not ask for school names, home addresses, government ID numbers or payment details.</p>
 
       <h2>3. Why we use it</h2>
       <ul>
-        <li>To create and manage the membership and give it a TinkerGram Member ID.</li>
-        <li>To verify that the person registering is the student&apos;s parent or guardian.</li>
-        <li>To send essential account emails (confirmation, password reset, membership status).</li>
+        <li>To record the membership and give it a TinkerGram membership reference.</li>
+        <li>To contact the parent or guardian and confirm they are the student&apos;s parent or guardian.</li>
+        <li>To read, respond to and celebrate students&apos; ideas. We will not publish an idea, a file or a student&apos;s
+          name without first asking the parent or guardian.</li>
         <li>To understand what families hope for, so we can design better challenges and keep students safe.</li>
       </ul>
 
@@ -45,41 +48,43 @@ export default function PrivacyPage() {
       <ul>
         <li>We do not sell personal data.</li>
         <li>We do not track children&apos;s behaviour, profile them, or show them targeted advertising.</li>
-        <li>We do not make a member&apos;s personal details public.</li>
+        <li>We do not make members&apos; details or uploaded files public.</li>
       </ul>
 
-      <h2>5. Who can see it</h2>
+      <h2>5. Where it is stored and who can see it</h2>
       <p>
-        Only you (through your dashboard) and authorised TinkerGram / YoungMinds team members whose role requires it. Their
-        access is role-based and sensitive actions are logged. We use service providers for hosting (DigitalOcean) and for
-        sending email [email provider], under contracts that require them to protect the data.
+        Registrations and idea submissions are stored in Google Sheets, and uploaded files in a private Google Drive folder,
+        in a Google account [or Google Workspace] controlled by TinkerGram. Only authorised TinkerGram / YoungMinds team members
+        whose role requires it can open them. Files are never shared by link. The website is hosted on DigitalOcean. Google
+        and DigitalOcean act as our service providers [data processing terms to be confirmed], and data may be stored on
+        their servers outside India.
       </p>
 
       <h2>6. How long we keep it</h2>
       <p>
-        For as long as the membership is active. If you close the account or withdraw consent, we delete or anonymise the
-        personal data within [30] days, except where the law requires us to keep a record (for example, a record of your
-        consent). Unconfirmed registrations are deleted after [30] days.
+        Membership details are kept for as long as the membership is active. Idea submissions and files are kept for
+        [period]. If you withdraw consent or ask us to erase your data, we delete it within [30] days, except where the law
+        requires us to keep a record (for example, a record of your consent).
       </p>
 
       <h2>7. Your rights</h2>
       <p>As parent or guardian you can, at any time:</p>
       <ul>
         <li>see the data we hold about you and your child, and ask us to correct or complete it;</li>
-        <li>withdraw consent, and ask us to erase the data;</li>
+        <li>withdraw consent, and ask us to erase the data, including any idea files;</li>
         <li>nominate another person to exercise these rights if you are unable to;</li>
-        <li>raise a grievance with us, and if unresolved, with the Data Protection Board of India.</li>
+        <li>raise a grievance with us and, if unresolved, with the Data Protection Board of India.</li>
       </ul>
       <p>
-        Write to <strong>{contact}</strong>. Grievance Officer: [name, email, postal address]. We respond within [the period
-        set by law].
+        Write to <strong>{contact}</strong> and quote your membership or submission reference if you have it. Grievance
+        Officer: [name, email, postal address]. We respond within [the period set by law].
       </p>
 
       <h2>8. Security</h2>
       <p>
-        Data is encrypted in transit (HTTPS), passwords are stored only as Argon2id hashes, sign-in is rate-limited, and the
-        database is not reachable from the internet. If a breach affecting your data occurs we will inform you and the
-        authorities as the law requires.
+        Data is encrypted in transit (HTTPS). Forms are protected against automated abuse, uploaded files are checked for
+        type and size, and the storage credentials are kept only on our server. If a breach affecting your data occurs we
+        will inform you and the authorities as the law requires.
       </p>
 
       <h2>9. Changes</h2>

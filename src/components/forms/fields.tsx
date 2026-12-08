@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type InputHTMLAttributes, type ReactNode } from "react";
+import { useId, type InputHTMLAttributes, type ReactNode } from "react";
 
 type FieldProps = {
   label: ReactNode;
@@ -45,55 +45,6 @@ export function TextField({ label, name, error, hint, optional, id: idProp, clas
   );
 }
 
-/** Password input with a show/hide toggle. */
-export function PasswordField(props: Omit<FieldProps, "type">) {
-  const [visible, setVisible] = useState(false);
-  const autoId = useId();
-  const id = props.id ?? `${props.name}-${autoId}`;
-  const { label, name, error, hint, className, inputClassName: _unused, ...input } = props;
-  void _unused;
-  const hintId = hint ? `${id}-hint` : undefined;
-  const errorId = error ? `${id}-error` : undefined;
-  return (
-    <div className={className}>
-      <label htmlFor={id} className="field-label">
-        {label}
-      </label>
-      <div className="relative">
-        <input
-          {...input}
-          id={id}
-          name={name}
-          type={visible ? "text" : "password"}
-          className="input pr-20"
-          aria-invalid={error ? true : undefined}
-          aria-describedby={[hintId, errorId].filter(Boolean).join(" ") || undefined}
-        />
-        <button
-          type="button"
-          onClick={() => setVisible((v) => !v)}
-          className="absolute inset-y-1.5 right-1.5 rounded-md px-3 text-sm font-bold text-brand hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-brand"
-          aria-pressed={visible}
-          aria-controls={id}
-        >
-          {visible ? "Hide" : "Show"}
-          <span className="sr-only"> password</span>
-        </button>
-      </div>
-      {hint && (
-        <p id={hintId} className="field-hint">
-          {hint}
-        </p>
-      )}
-      {error && (
-        <p id={errorId} className="field-error">
-          {error}
-        </p>
-      )}
-    </div>
-  );
-}
-
 export function Alert({ tone, children, title }: { tone: "error" | "success" | "info"; children: ReactNode; title?: string }) {
   const styles = {
     error: "border-danger/30 bg-danger-soft text-danger",
@@ -119,18 +70,5 @@ export function SubmitButton({ pending, children, pendingText, className = "btn-
       )}
       {pending ? pendingText : children}
     </button>
-  );
-}
-
-/** Centered card layout for auth pages. */
-export function AuthCard({ title, intro, children }: { title: string; intro?: ReactNode; children: ReactNode }) {
-  return (
-    <div className="container-page flex justify-center py-12 sm:py-16">
-      <div className="w-full max-w-md">
-        <h1 className="text-3xl font-black text-brand">{title}</h1>
-        {intro && <div className="mt-3 text-[16px] leading-relaxed text-brand-muted">{intro}</div>}
-        <div className="mt-8">{children}</div>
-      </div>
-    </div>
   );
 }

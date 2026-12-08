@@ -8,7 +8,7 @@ export const STUDENT_AGE = { min: 6, max: 19 } as const;
 
 export const PASSWORD_RULES = { minLength: 10, maxLength: 128 } as const;
 
-export const PARENT_CONCERNS_MAX = 2000;
+export const PARENT_EXPECTATIONS_MAX = 2000;
 
 /** Calling codes offered in the phone field. India first; others for families living abroad. */
 export const COUNTRY_CODES = [
@@ -40,29 +40,9 @@ export const OUTSIDE_INDIA = "Outside India";
 
 export const STATE_OPTIONS = [...INDIAN_STATES, OUTSIDE_INDIA] as const;
 
-export const MEMBERSHIP_STATUS_LABELS = {
-  PENDING_EMAIL_VERIFICATION: "Pending email verification",
-  PENDING_GUARDIAN_VERIFICATION: "Pending guardian verification",
-  ACTIVE: "Active",
-  SUSPENDED: "Suspended",
-  REJECTED: "Rejected",
+/** Recorded with every registration. A checkbox is a declaration, not verified consent: the team verifies the guardian afterwards. */
+export const CONSENT_STATUS = {
+  declared: "Declared online - guardian verification pending",
 } as const;
 
-export const CONSENT_STATUS_LABELS = {
-  PENDING: "Pending",
-  GIVEN: "Given (unverified)",
-  VERIFIED: "Verified",
-  WITHDRAWN: "Withdrawn",
-  REJECTED: "Rejected",
-} as const;
-
-/** Methods an administrator can record when verifying a guardian. */
-export const GUARDIAN_VERIFICATION_METHODS = {
-  phone_call: "Phone call with guardian",
-  video_call: "Video call with guardian",
-  id_document: "Identity document check",
-  digilocker: "DigiLocker / virtual token verification",
-  in_person: "In person",
-} as const;
-
-export type GuardianVerificationMethod = keyof typeof GUARDIAN_VERIFICATION_METHODS;
+export const GUARDIAN_VERIFICATION_PENDING = "Pending";

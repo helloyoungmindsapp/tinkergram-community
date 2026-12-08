@@ -18,7 +18,7 @@ export function clientIp(req: NextRequest): string {
 /**
  * CSRF protection for state-changing requests: the browser-supplied Origin
  * (or Sec-Fetch-Site) must show the request came from our own pages.
- * Combined with SameSite cookies this blocks cross-site form posts.
+ * There are no cookies or sessions, but this still stops other sites posting forms on a visitor's behalf.
  */
 export function isSameOrigin(req: NextRequest): boolean {
   const allowed = new Set([new URL(env().APP_URL).origin]);
@@ -70,9 +70,9 @@ export async function guardPost(req: NextRequest): Promise<{ body: Record<string
   return { body };
 }
 
-/** Logs unexpected errors without leaking details to the client. */
+/** Logs unexpected errors without leaking details (or personal data) to the client. */
 export function serverError(err: unknown) {
-  console.error("[api] unexpected error", err);
+  console.error("[tinkergram] unexpected error", err instanceof Error ? err.message : err);
   return NextResponse.json(
     { ok: false, code: "SERVER_ERROR", message: "Something went wrong on our side. Please try again." },
     { status: 500 },

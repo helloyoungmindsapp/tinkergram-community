@@ -1,80 +1,70 @@
 # Security and data protection
 
-## Authentication
+The site has no accounts, logins, passwords, sessions, database or admin area. It accepts two kinds of submission
+and writes them to Google storage that only the team can open.
 
-- **Passwords:** Argon2id (19 MiB, 2 iterations, parallelism 1 — OWASP minimum). Never stored or logged in plain text.
-  Unknown accounts still run a dummy Argon2 verification so response time does not reveal which emails exist.
-- **Sessions:** random 256-bit tokens in `HttpOnly` cookies; only the SHA-256 hash is stored. In production the cookies
-  use the `__Host-` prefix (forces `Secure`, `Path=/`, no `Domain`). Guardian cookie `SameSite=Lax` (so email links
-  work), admin cookie `SameSite=Strict`. Fixed lifetimes (14 days / 8 hours). Logout and password reset delete
-  sessions server-side.
-- **Guardian and admin accounts are separate** (tables, sessions, cookies). A guardian session can never authorise an
-  admin request (covered by tests).
-- **Tokens** for email verification (24 h) and password reset (30 min) are single-use, hashed at rest, consumed with an
-  atomic update, and invalidated when a newer one is issued.
-- **No account enumeration:** registration, password reset and resend-verification give the same answer whether or not
-  the email exists. Duplicate registration emails the existing owner instead.
+## Keeping data private
 
-## Brute force and abuse
+- **Write-only API.** `POST /api/membership` and `POST /api/ideas` store data and return only a reference number.
+  No endpoint reads records or files back (tests assert there is no `GET` handler).
+- **Separate storage.** Membership records, idea records and idea files live in three separate places (two
+  spreadsheets/tabs and one Drive folder). The app refuses to start if both record types point at the same tab.
+- **Google credentials stay on the server.** The service-account key (or OAuth refresh token) is read from a file/env on
+  the server; Google calls are made only by server code (`src/server/google/`). The production build was checked: no
+  Google endpoint, credential name or key material appears in the browser bundles.
+- **Private files.** Uploads go into the configured folder and inherit only its team-only sharing. The code never
+  creates a permission or a share link, stores the Drive **file ID** (not a URL), and sets
+  `copyRequiresWriterPermission`. After each upload the file's permissions are read; if it is reachable by
+  "anyone with the link" (e.g. the folder was shared by mistake) the file is deleted and the submission refused.
+  `npm run google:check` also checks the folder.
+- **Team access** is controlled in Google: share the spreadsheets and Shared Drive only with named team members;
+  Workspace admins should block external sharing for the Shared Drive (see GOOGLE_SETUP.md).
+- **No tracking.** No analytics, advertising or third-party scripts; fonts are self-hosted. API responses are
+  `Cache-Control: no-store`. Logs contain reference numbers and error reasons, never names, emails or idea text.
 
-Rate limits stored in PostgreSQL (shared across processes): login 10/15 min per IP and 5/15 min per email; admin login
-5/15 min per IP and per email; registration 5/hour per IP; reset/resend 3–5/hour; token endpoints 20/15 min. Nginx adds
-a second layer (`limit_req`) on auth endpoints. The app trusts `X-Real-IP`, which Nginx always overwrites, and listens
-only on 127.0.0.1.
+## Abuse and input handling
 
-## Web protections
+- **Cross-site requests**: both endpoints require the browser's `Origin` (or `Sec-Fetch-Site: same-origin`) to match
+  `APP_URL` → other websites cannot submit forms on a visitor's behalf.
+- **Validation** (server side, Zod): names (letters only), age 6–19, email, Indian mobile format / international
+  numbers, state list, length limits; control characters stripped from free text. Request bodies: 16 KB for
+  membership; 10 MB + 256 KB for ideas (checked from `Content-Length` before reading; Nginx caps at 11 MB).
+- **Uploads** are checked by their actual bytes: JPEG, PNG, WEBP or PDF signatures must match the extension
+  (renamed executables and mismatched files are refused); one file; 1 byte–10 MB; PDFs containing JavaScript,
+  launch actions or embedded files are refused (best effort, not an antivirus scan). File names are stripped of paths
+  and unsafe characters.
+- **Spam**: hidden honeypot field + minimum 3 s time-to-fill; rate limits of 10 registrations and 10 ideas per hour per
+  IP and 300 idea uploads per hour overall; Nginx adds a per-IP request limit on both endpoints.
+- **Spreadsheet safety**: rows are written with `RAW` input, so text such as `=HYPERLINK(...)` is stored as text and never
+  evaluated. If a sheet is downloaded as CSV and opened in Excel, open it via *Data → From Text* to keep it as text.
+- **Duplicates**: a per-form idempotency key returns the original reference on double clicks and retries; the same
+  student + guardian email (membership) or the same title + email (ideas) is refused with a friendly message.
+- Security headers: `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`,
+  `Cross-Origin-Opener-Policy`, HSTS (Nginx); no `X-Powered-By`.
 
-- **CSRF:** every state-changing endpoint checks `Origin` (or `Sec-Fetch-Site: same-origin`) against `APP_URL`, on top
-  of SameSite cookies. Covered by tests and verified with cross-site requests (HTTP 403).
-- **XSS:** React escapes all output; no `dangerouslySetInnerHTML`; email templates escape values.
-  `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, HSTS (Nginx).
-- **SQL injection:** Prisma parameterised queries; the one raw query (rate limiting) uses tagged-template parameters.
-- **Input validation:** all input re-validated server-side with Zod (lengths, character sets, ages 6–19, Indian mobile
-  format, state list); request bodies capped at 16 KB.
-- **CSV export:** admin-only, audited, formula-injection safe (cells beginning with `= + - @` are prefixed).
-- **API responses** never include password hashes, tokens or internal IDs; services use explicit field selection.
+## Children's data and consent
 
-## Access control (RBAC)
+TinkerGram serves children, so India's DPDP Act, 2023 and Rules require verifiable consent of a parent or lawful
+guardian, and prohibit tracking, behavioural monitoring and targeted advertising directed at children.
 
-| Permission | SUPER_ADMIN | ADMIN | VIEWER |
-| --- | :-: | :-: | :-: |
-| Overview, member list | ✓ | ✓ | ✓ |
-| Guardian email/phone, parent concerns | ✓ | ✓ | masked |
-| Verify guardian, change status | ✓ | ✓ | — |
-| CSV export | ✓ | ✓ | — |
+What the site does:
 
-There is no public admin sign-up and no default credentials. Admins are created by `npm run admin:create` on the
-server, which prints a one-time, 48-hour setup link. Audit log entries are written for admin logins (and failures),
-viewing a member record, status changes, guardian verification, exports and provisioning.
+- Membership is registered by a parent/guardian who declares guardianship and accepts the policies; the policy version
+  and timestamp are recorded.
+- Ideas require a box confirming the parent/guardian has agreed, and collect a parent email so the team can reach them.
+- **A ticked checkbox is recorded only as a declaration**: `Consent Status = "Declared online - guardian verification
+  pending"` and `Guardian Verification = "Pending"`. The success message tells families the team will contact them.
+  The team must confirm the guardian (and, for ideas, the guardian's agreement) before relying on the consent or
+  publishing anything, and record how and when in the sheet.
 
-## Children's data and DPDP
-
-TinkerGram processes data of children, so India's Digital Personal Data Protection Act, 2023 and the DPDP Rules require
-**verifiable consent of a parent or lawful guardian** before processing, and prohibit tracking, behavioural monitoring
-and targeted advertising directed at children.
-
-What the platform does:
-
-- Only a parent/guardian can register; they declare guardianship and accept the policies (version and timestamp stored).
-- The membership stays **pending** until (1) the guardian confirms their email and (2) in the default `manual_review`
-  mode, a team member verifies the guardian and records **how** (phone/video call, document, DigiLocker, in person),
-  **when** and **by whom**. Activation without a verified consent record is blocked in code.
-- No analytics, trackers, third-party scripts or advertising. Fonts are self-hosted.
-- Data collected is minimal (see DATABASE.md).
-
-What it does **not** claim:
-
-- A checkbox plus email confirmation is not treated as verifiable parental consent; `email_only` mode exists but is
-  documented as insufficient on its own.
-- The manual verification process (what staff check, how identity/age of the guardian is established, e.g. via
-  DigiLocker or a consent manager) must be defined with legal counsel. **This build has not had legal review and does
-  not claim legal compliance.**
-- Still to implement with legal input: self-service consent withdrawal and erasure, retention-period deletion jobs,
-  grievance officer details, breach-notification runbook.
+What it does **not** claim: legal compliance. The verification procedure, retention periods, data processing terms
+with Google, cross-border storage, grievance officer and erasure process must be settled with legal counsel. The
+Privacy Policy and Terms are marked as drafts.
 
 ## Operational
 
-- Secrets only in `/etc/tinkergram/tinkergram.env` (mode 640); nothing uses `NEXT_PUBLIC_`.
-- PostgreSQL bound to localhost with a least-privilege role owning only its database.
-- Daily `pg_dump` backups with 14-day retention; an off-Droplet copy is recommended (paid — needs approval, see DEPLOYMENT.md).
-- Recommended next: admin two-factor authentication (TOTP), automated dependency updates, uptime monitoring.
+- Secrets only in `/etc/tinkergram/` (mode 640). Rotate the service-account key if it is ever exposed (Cloud console →
+  service account → Keys).
+- The app runs as one PM2 process bound to 127.0.0.1 behind Nginx. Reference numbers depend on that single process.
+- Recommended: Google Workspace audit logs / Drive activity alerts on the TinkerGram Shared Drive, and uptime
+  monitoring on `/api/health`.

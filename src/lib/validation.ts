@@ -1,15 +1,10 @@
 import { z } from "zod";
-import {
-  COUNTRY_CODES,
-  PARENT_CONCERNS_MAX,
-  PASSWORD_RULES,
-  STATE_OPTIONS,
-  STUDENT_AGE,
-} from "@/config/membership";
+import { IDEA_DESCRIPTION, IDEA_TITLE_MAX } from "@/config/ideas";
+import { COUNTRY_CODES, PARENT_EXPECTATIONS_MAX, STATE_OPTIONS, STUDENT_AGE } from "@/config/membership";
 
 /**
  * Validation schemas. The server always re-validates; the client uses the same
- * schemas only to show friendly messages early.
+ * rules only to show friendly messages early.
  */
 
 // Letters (any script), spaces, dots, apostrophes and hyphens.
@@ -31,10 +26,18 @@ export const emailSchema = z
   .max(254, "That email address is too long.")
   .pipe(z.email("Please enter a valid email address."));
 
-export const passwordSchema = z
-  .string({ error: "Please enter a password." })
-  .min(PASSWORD_RULES.minLength, `Use at least ${PASSWORD_RULES.minLength} characters.`)
-  .max(PASSWORD_RULES.maxLength, `Use at most ${PASSWORD_RULES.maxLength} characters.`);
+const ageSchema = z.coerce
+  .number({ error: "Please enter the student's age." })
+  .int("Age must be a whole number.")
+  .min(STUDENT_AGE.min, `TinkerGram is for school students aged ${STUDENT_AGE.min}–${STUDENT_AGE.max}.`)
+  .max(STUDENT_AGE.max, `TinkerGram is for school students aged ${STUDENT_AGE.min}–${STUDENT_AGE.max}.`);
+
+/** Free text: trims, normalises line endings and strips control characters (keeps newlines and tabs). */
+const freeText = (max: number, tooLong: string) =>
+  z
+    .string()
+    .transform((s) => s.replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").trim())
+    .pipe(z.string().max(max, tooLong));
 
 const countryCodes = COUNTRY_CODES.map((c) => c.code) as [string, ...string[]];
 
@@ -52,15 +55,11 @@ export function normalisePhone(countryCode: string, local: string): { ok: true; 
   return { ok: true, e164: `${countryCode}${digits}` };
 }
 
-export const registrationSchema = z
+export const membershipSchema = z
   .object({
-    studentName: personName("student's full name"),
-    age: z.coerce
-      .number({ error: "Please enter the student's age." })
-      .int("Age must be a whole number.")
-      .min(STUDENT_AGE.min, `TinkerGram is for school students aged ${STUDENT_AGE.min}–${STUDENT_AGE.max}.`)
-      .max(STUDENT_AGE.max, `TinkerGram is for school students aged ${STUDENT_AGE.min}–${STUDENT_AGE.max}.`),
-    guardianName: personName("parent/guardian's full name"),
+    studentName: personName("student's name"),
+    age: ageSchema,
+    guardianName: personName("parent/guardian's name"),
     guardianEmail: emailSchema,
     countryCode: z.enum(countryCodes, { error: "Please choose a country code." }),
     phone: z.string({ error: "Please enter a phone number." }).trim().min(1, "Please enter a phone number.").max(20),
@@ -71,14 +70,9 @@ export const registrationSchema = z
       .max(80, "City name is too long.")
       .regex(/^[\p{L}\p{M} .'-]+$/u, "City can only contain letters, spaces, dots and hyphens."),
     state: z.enum(STATE_OPTIONS, { error: "Please choose your state or union territory." }),
-    parentConcerns: z
-      .string()
-      .trim()
-      .max(PARENT_CONCERNS_MAX, `Please keep this under ${PARENT_CONCERNS_MAX} characters.`)
+    parentExpectations: freeText(PARENT_EXPECTATIONS_MAX, `Please keep this under ${PARENT_EXPECTATIONS_MAX} characters.`)
       .optional()
-      .transform((s) => (s ? s : undefined)),
-    password: passwordSchema,
-    confirmPassword: z.string(),
+      .transform((s) => s ?? ""),
     confirmGuardian: z.literal(true, {
       error: "Please confirm that you are the student's parent or legal guardian.",
     }),
@@ -87,9 +81,6 @@ export const registrationSchema = z
     }),
   })
   .superRefine((v, ctx) => {
-    if (v.password !== v.confirmPassword) {
-      ctx.addIssue({ code: "custom", path: ["confirmPassword"], message: "Passwords do not match." });
-    }
     const phone = normalisePhone(v.countryCode, v.phone);
     if (!phone.ok) ctx.addIssue({ code: "custom", path: ["phone"], message: phone.message });
   })
@@ -98,19 +89,29 @@ export const registrationSchema = z
     return { ...v, phoneE164: phone.ok ? phone.e164 : "" };
   });
 
-export type RegistrationInput = z.input<typeof registrationSchema>;
-export type RegistrationData = z.output<typeof registrationSchema>;
+export type MembershipData = z.output<typeof membershipSchema>;
 
-export const loginSchema = z.object({
-  email: emailSchema,
-  password: z.string().min(1, "Please enter your password.").max(PASSWORD_RULES.maxLength),
+export const ideaSchema = z.object({
+  studentName: personName("student's name"),
+  age: ageSchema,
+  guardianEmail: emailSchema,
+  ideaTitle: freeText(IDEA_TITLE_MAX, `Please keep the title under ${IDEA_TITLE_MAX} characters.`).pipe(
+    z.string().min(3, "Please give your idea a title."),
+  ),
+  ideaDescription: freeText(IDEA_DESCRIPTION.max, `Please keep this under ${IDEA_DESCRIPTION.max} characters.`).pipe(
+    z.string().min(IDEA_DESCRIPTION.min, "Please tell us a little more about your idea."),
+  ),
+  guardianConsent: z.literal(true, {
+    error: "Please confirm that your parent or guardian has agreed to you sharing this idea.",
+  }),
 });
 
-export const tokenSchema = z.string().min(20).max(100).regex(/^[A-Za-z0-9_-]+$/);
+export type IdeaData = z.output<typeof ideaSchema>;
 
-export const resetPasswordSchema = z
-  .object({ token: tokenSchema, password: passwordSchema, confirmPassword: z.string() })
-  .refine((v) => v.password === v.confirmPassword, { path: ["confirmPassword"], message: "Passwords do not match." });
+/** Idempotency key generated by the browser for each form; lets retries return the original result. */
+export const submissionKeySchema = z
+  .string()
+  .regex(/^[A-Za-z0-9-]{16,64}$/);
 
 /** Flattens Zod issues into { field: firstMessage } for forms. */
 export function fieldErrors(error: z.ZodError): Record<string, string> {

@@ -1,6 +1,7 @@
 // PM2 process definition. Lives at /srv/tinkergram/ecosystem.config.cjs on the server.
 // `current` is a symlink to the active release (see deploy/scripts/deploy.sh).
 // Secrets are read from /etc/tinkergram/tinkergram.env (root-owned, mode 640), never from the repo.
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- PM2 loads this file as CommonJS
 const fs = require("node:fs");
 
 function readEnvFile(file) {

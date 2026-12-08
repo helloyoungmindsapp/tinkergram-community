@@ -42,10 +42,6 @@ export const siteConfig = {
     email: process.env.CONTACT_EMAIL?.trim() || null,
   },
 
-  links: {
-    /** "Submit a Silly Idea" hero button. */
-    submitSillyIdea: configuredUrl(process.env.SILLY_IDEA_URL),
-  },
 } as const;
 
 export type Challenge = {

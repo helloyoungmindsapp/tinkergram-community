@@ -1,7 +1,6 @@
-import Link from "next/link";
 import { ChallengeCard } from "@/components/home/ChallengeCard";
 import { HeroIllustration } from "@/components/home/HeroIllustration";
-import { ConfigurableLink } from "@/components/ui/ConfigurableLink";
+import { PopupLink } from "@/components/join/Popups";
 import { siteConfig, weeklyChallenges } from "@/config/site";
 
 export default function HomePage() {
@@ -23,16 +22,12 @@ export default function HomePage() {
               “No idea is a bad idea. Every great innovation can begin with a seemingly silly idea.”
             </blockquote>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-start">
-              <Link href="/register" className="btn-primary px-6 py-3 text-base">
+              <PopupLink kind="membership" href="/register" className="btn-primary px-6 py-3 text-base">
                 Join the Community
-              </Link>
-              <ConfigurableLink
-                href={siteConfig.links.submitSillyIdea}
-                className="btn-secondary px-6 py-3 text-base"
-                comingSoonText="Silly-idea submissions open soon!"
-              >
+              </PopupLink>
+              <PopupLink kind="idea" href="/submit-idea" className="btn-secondary px-6 py-3 text-base">
                 Submit a Silly Idea
-              </ConfigurableLink>
+              </PopupLink>
             </div>
             <p className="mt-5 text-sm font-semibold text-brand-muted">
               Free to join <span aria-hidden>·</span> A community by {siteConfig.parentOrganisation.name}

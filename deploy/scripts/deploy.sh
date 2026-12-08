@@ -9,10 +9,9 @@
 #   /srv/tinkergram/current  ->  symlink to the active release
 #   /etc/tinkergram/tinkergram.env   secrets (not in git)
 #
-# Steps: fetch -> install -> build -> back up DB -> migrate -> switch symlink ->
-# reload PM2 -> health check. If the health check fails, the symlink is switched
-# back and PM2 reloaded. Database migrations are additive by policy (see
-# docs/DEPLOYMENT.md), so the previous release keeps working after a rollback.
+# Steps: fetch -> install -> build -> switch symlink -> reload PM2 -> health check.
+# If the health check fails, the symlink is switched back and PM2 reloaded.
+# There is no database: records live in Google Sheets/Drive, so a rollback is code-only.
 set -euo pipefail
 
 BASE=/srv/tinkergram
@@ -45,12 +44,6 @@ cp -a .next/standalone/. "$RELEASE/"
 mkdir -p "$RELEASE/.next"
 cp -a .next/static "$RELEASE/.next/static"
 [ -d public ] && cp -a public "$RELEASE/public"
-
-log "backing up database before migrating"
-bash "$REPO/deploy/scripts/backup-db.sh" pre-deploy
-
-log "applying migrations"
-npx prisma migrate deploy
 
 PREVIOUS=$(readlink -f "$BASE/current" 2>/dev/null || true)
 ln -sfn "$RELEASE" "$BASE/current.tmp" && mv -Tf "$BASE/current.tmp" "$BASE/current"

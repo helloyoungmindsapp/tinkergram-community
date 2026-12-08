@@ -21,8 +21,6 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
-      # Tests start a real, throwaway PostgreSQL (embedded-postgres) and apply the migrations.
+      # Google Sheets/Drive are replaced by tests/fake-google.ts; the live Google test is not run in CI.
       - run: npm test
       - run: npm run build
-        env:
-          DATABASE_URL: postgresql://build:build@127.0.0.1:5432/unused
