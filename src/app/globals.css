@@ -175,3 +175,165 @@ body {
     @apply mb-4 list-disc space-y-1.5 pl-6;
   }
 }
+
+/* ---------------------------------------------------------------------------------------------
+   Hero benefit badges (BenefitList.tsx). Entrance: staggered pop. Play (hover / tap, once):
+   sparkles twinkle, cap tilts with a swinging tassel, people pop up with a connecting pulse.
+   Transform/opacity only; badges have a fixed size, so nothing moves the layout. The reduced-motion
+   rule above shortens all of these to an instant.
+   --------------------------------------------------------------------------------------------- */
+.benefit {
+  cursor: default;
+  -webkit-tap-highlight-color: transparent;
+}
+.benefit-badge {
+  animation: badge-in 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+.benefit-badge svg,
+.benefit-badge svg * {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes badge-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-20deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Free to join: sparkles */
+.benefit-sparkles[data-play] svg {
+  animation: benefit-sparkle 0.7s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.benefit-sparkles[data-play] .ic-spark-tl {
+  animation: benefit-twinkle 0.6s ease-out;
+}
+.benefit-sparkles[data-play] .ic-spark-br {
+  animation: benefit-twinkle 0.6s ease-out 0.12s;
+}
+@keyframes benefit-sparkle {
+  0% {
+    transform: none;
+  }
+  40% {
+    transform: rotate(-18deg) scale(1.2);
+  }
+  70% {
+    transform: rotate(8deg) scale(0.96);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes benefit-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+  35% {
+    opacity: 0.15;
+    transform: scale(0.4);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.35);
+  }
+}
+
+/* For school students: graduation cap */
+.benefit-cap[data-play] svg {
+  animation: benefit-tilt 0.75s cubic-bezier(0.3, 1.3, 0.5, 1);
+  transform-origin: 50% 70%;
+}
+.benefit-cap[data-play] .ic-cap-tassel {
+  transform-origin: top center;
+  animation: benefit-tassel 0.75s ease-out;
+}
+@keyframes benefit-tilt {
+  0% {
+    transform: none;
+  }
+  30% {
+    transform: translateY(-3px) rotate(-14deg);
+  }
+  60% {
+    transform: translateY(0) rotate(7deg);
+  }
+  80% {
+    transform: rotate(-3deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes benefit-tassel {
+  0%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: rotate(28deg);
+  }
+  55% {
+    transform: rotate(-20deg);
+  }
+  80% {
+    transform: rotate(8deg);
+  }
+}
+
+/* A community: people pop up, ring pulses outwards */
+.benefit-users[data-play] svg {
+  animation: benefit-gather 0.7s ease-out;
+}
+.benefit-users[data-play] .ic-users-front {
+  animation: benefit-hop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.benefit-users[data-play] .ic-users-back {
+  animation: benefit-hop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) 0.12s;
+}
+.benefit-users .benefit-badge::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 2px solid var(--color-sun);
+  opacity: 0;
+  pointer-events: none;
+}
+.benefit-users[data-play] .benefit-badge::after {
+  animation: benefit-pulse 0.7s ease-out;
+}
+@keyframes benefit-gather {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: scale(1.1);
+  }
+}
+@keyframes benefit-hop {
+  0%,
+  100% {
+    transform: none;
+  }
+  45% {
+    transform: translateY(-3px) scale(1.08);
+  }
+}
+@keyframes benefit-pulse {
+  0% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.75);
+  }
+}

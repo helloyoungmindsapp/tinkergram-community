@@ -1,15 +1,15 @@
 import { ChallengeCard } from "@/components/home/ChallengeCard";
-import { GraduationCapIcon, SparklesIcon, UsersIcon } from "@/components/ui/icons";
+import { BenefitList, type Benefit } from "@/components/home/BenefitList";
 import { IdeaBoard } from "@/components/home/IdeaBoard";
 import { PopupLink } from "@/components/join/Popups";
 import { siteConfig, weeklyChallenges } from "@/config/site";
 
 const MOTTO = "No idea is a bad idea. Every great innovation can begin with a seemingly silly idea.";
 
-const BENEFITS = [
-  { label: "Free to join", Icon: SparklesIcon },
-  { label: "For school students", Icon: GraduationCapIcon },
-  { label: `A community by ${siteConfig.parentOrganisation.name}`, Icon: UsersIcon },
+const BENEFITS: Benefit[] = [
+  { label: "Free to join", icon: "sparkles" },
+  { label: "For school students", icon: "cap" },
+  { label: `A community by ${siteConfig.parentOrganisation.name}`, icon: "users" },
 ];
 
 export default function HomePage() {
@@ -52,16 +52,7 @@ export default function HomePage() {
                 Submit a Silly Idea
               </PopupLink>
             </div>
-            <ul className="mt-8 flex flex-col gap-3 text-sm font-bold text-brand sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-3">
-              {BENEFITS.map(({ label, Icon }) => (
-                <li key={label} className="flex items-center gap-2 whitespace-nowrap">
-                  <span className="grid size-7 shrink-0 place-items-center rounded-full bg-sun text-brand shadow-[inset_0_-2px_0_rgb(0_0_0/0.08)]">
-                    <Icon size={15} />
-                  </span>
-                  {label}
-                </li>
-              ))}
-            </ul>
+            <BenefitList items={BENEFITS} />
           </div>
           <IdeaBoard motto={MOTTO} />
         </div>
