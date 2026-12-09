@@ -38,7 +38,7 @@ export function SiteFooter() {
 
       <div className="container-page grid gap-10 py-14 md:grid-cols-[1.5fr_1fr_1fr]">
         <div className="max-w-sm">
-          <Logo />
+          <Logo size="lg" />
           <p className="mt-5 text-[15px] leading-relaxed text-brand-muted">
             An open innovation and entrepreneurship community where school students explore, experiment and share
             ideas — however unusual.

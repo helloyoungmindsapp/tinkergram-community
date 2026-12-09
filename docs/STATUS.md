@@ -34,7 +34,7 @@ Branch `simplified-google`. The earlier full version (PostgreSQL, logins, dashbo
 | Item | Needed |
 | --- | --- |
 | Google | In the YoungMinds account: Cloud project, Sheets + Drive APIs, consent screen (`drive.file`, published), Desktop OAuth client; then the one-time authorisation and `npm run google:setup`. **Decided (8 Dec 2026): TinkerGram creates new spreadsheets** in its own folder; only the `drive.file` scope is used (no `--allow-existing-spreadsheets`). Steps: GOOGLE_SETUP.md. |
-| Logo | The original logo file is not in the project or on this computer (searched 9 Dec 2026). The header and footer show a temporary text placeholder until the file is added to `public/brand/` and set in `src/config/site.ts`. |
+| Logo | Done (9 Dec 2026): original `public/brand/tinkergram-logo.svg` in header, footer and favicon. |
 | DigitalOcean | Output of `deploy/scripts/inspect-server.sh` (or SSH access). Nothing deployed. |
 | Domain | DNS access for tinkergram.org. |
 | GitHub | Repository to push to. |

@@ -28,14 +28,15 @@ export const siteConfig = {
   parentOrganisation: { name: "YoungMinds.app", url: "https://youngminds.app" },
 
   /**
-   * Official logo. Place the original file in /public/brand/ and set its path
-   * and intrinsic size here. While `src` is null a plain text wordmark is shown.
+   * Official logo: the original TG symbol file, unmodified (public/brand/tinkergram-logo.svg).
+   * The file is an 810 × 1012.5 canvas with the symbol in a 190 × 206 area; `artwork` records
+   * where, so the site can frame the symbol with CSS without editing the file.
    */
   logo: {
-    src: null as string | null, // e.g. "/brand/tinkergram-logo.png"
-    width: 180,
-    height: 48,
+    src: "/brand/tinkergram-logo.svg",
     alt: "TinkerGram Community",
+    canvas: { width: 810, height: 1012.49997 },
+    artwork: { x: 310, y: 403, width: 190, height: 206 },
   },
 
   contact: {
