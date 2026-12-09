@@ -1,7 +1,7 @@
 /**
  * Where the site lives under its domain. Empty for a custom domain (https://tinkergram.org);
- * "/tinkergram-community-site" when served as a GitHub Pages project site
- * (https://<owner>.github.io/tinkergram-community-site/). Set at build time by the deploy workflow.
+ * "/tinkergram-community" when served as a GitHub Pages project site
+ * (https://<owner>.github.io/tinkergram-community/). Set at build time by the deploy workflow.
  *
  * next/link and Next's own assets add it automatically; plain <a> and <img> paths must use withBase().
  */

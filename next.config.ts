@@ -15,7 +15,7 @@ if (process.env.GITHUB_ACTIONS && !appsScriptUrl.startsWith("https://")) {
   throw new Error("Set the repository variable APPS_SCRIPT_URL (Settings → Secrets and variables → Actions → Variables).");
 }
 if (basePath && !/^\/[\w-]+$/.test(basePath)) {
-  throw new Error("NEXT_PUBLIC_BASE_PATH must be empty or like /tinkergram-community-site");
+  throw new Error("NEXT_PUBLIC_BASE_PATH must be empty or like /tinkergram-community");
 }
 
 const nextConfig: NextConfig = {
