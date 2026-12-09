@@ -1,0 +1,68 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Only what Pages needs: read the code, publish the site, prove the deployment's identity.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time; never cancel one that is already publishing.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # Gives the base path: "" when a custom domain (tinkergram.org) is set in Settings → Pages,
+      # otherwise "/tinkergram-community-site".
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      - run: npm ci
+
+      - run: npm run typecheck
+
+      - name: Build static site
+        run: npm run build
+        env:
+          NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          NEXT_PUBLIC_APPS_SCRIPT_URL: ${{ vars.APPS_SCRIPT_URL }}
+          CHALLENGE_CHRISTMAS_2050_URL: ${{ vars.CHALLENGE_CHRISTMAS_2050_URL }}
+          CHALLENGE_2027_UPGRADE_URL: ${{ vars.CHALLENGE_2027_UPGRADE_URL }}
+          CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
+
+      - name: Check the export
+        run: |
+          for f in index.html 404.html register.html submit-idea.html privacy.html terms.html .nojekyll robots.txt sitemap.xml brand/tinkergram-logo.svg; do
+            test -e "out/$f" || { echo "missing out/$f"; exit 1; }
+          done
+          if grep -rlE "refresh_token|client_secret|PRIVATE KEY|postgres(ql)?://" out; then echo "unexpected secret-like text in out/"; exit 1; fi
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

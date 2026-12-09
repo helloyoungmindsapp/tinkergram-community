@@ -1,0 +1,342 @@
+@import "tailwindcss";
+
+/*
+ * TinkerGram design tokens.
+ * Brand colours: Primary Indigo #3F408C, Accent Yellow #FED700, White #FFFFFF.
+ * Every other value below is a tint/shade of those, used for text hierarchy,
+ * borders, surfaces and states. Yellow is kept for highlights and key actions.
+ */
+@theme {
+  --color-brand: #3f408c;
+  --color-brand-dark: #2f3070;
+  --color-brand-ink: #24255a;
+  --color-brand-night: #1d1e4a;
+  --color-brand-muted: #5f6094;
+  --color-brand-soft: #eef0fa;
+  --color-brand-line: #dcdeef;
+  --color-paper: #f6f7fc;
+  --color-sun: #fed700;
+  --color-sun-dark: #e8c400;
+  --color-sun-soft: #fff7cc;
+  --color-danger: #b3261e;
+  --color-danger-soft: #fdecea;
+  --color-success: #1f7a4a;
+  --color-success-soft: #e6f4ec;
+
+  --font-sans: var(--font-nunito), ui-rounded, "Segoe UI", system-ui, sans-serif;
+  --font-display: var(--font-rounded), var(--font-nunito), "Segoe UI", system-ui, sans-serif;
+
+  --animate-rise: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-pop: pop 0.28s cubic-bezier(0.2, 0.8, 0.25, 1) both;
+  --animate-fade: fade 0.2s ease-out both;
+  --animate-drop: drop 0.22s ease-out both;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: translateY(16px) scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes drop {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+  /* Keeps anchored sections clear of the sticky header. */
+  scroll-padding-top: 5.5rem;
+}
+
+/* Restrained motion only, and none at all for people who ask for less. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  background: #fff;
+  color: var(--color-brand-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Reusable component styles. Defined as Tailwind utilities so they can be composed. */
+@utility container-page {
+  @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+}
+
+/* Buttons: pill-shaped, with a firm "pressable" edge instead of glows or gradients. */
+@utility btn {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-[15px] font-extrabold transition duration-200 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60;
+}
+@utility btn-primary {
+  @apply btn bg-sun text-brand-night shadow-[inset_0_-3px_0_var(--color-sun-dark)] hover:-translate-y-0.5 hover:bg-[#ffdd1f] hover:shadow-[inset_0_-3px_0_var(--color-sun-dark),0_8px_18px_-10px_rgba(63,64,140,0.55)];
+}
+@utility btn-secondary {
+  @apply btn border-2 border-brand bg-white text-brand hover:-translate-y-0.5 hover:bg-brand-soft;
+}
+@utility btn-indigo {
+  @apply btn bg-brand text-white shadow-[inset_0_-3px_0_var(--color-brand-night)] hover:-translate-y-0.5 hover:bg-brand-dark hover:shadow-[inset_0_-3px_0_var(--color-brand-night),0_8px_18px_-10px_rgba(29,30,74,0.6)];
+}
+@utility btn-ghost {
+  @apply btn px-3 text-brand hover:bg-brand-soft;
+}
+
+@utility field-label {
+  @apply mb-1.5 block text-[15px] font-bold text-brand-ink;
+}
+@utility field-hint {
+  @apply mt-1 text-sm text-brand-muted;
+}
+@utility field-error {
+  @apply mt-1.5 text-sm font-semibold text-danger;
+}
+@utility input {
+  @apply block min-h-12 w-full rounded-xl border-2 border-brand-line bg-white px-3.5 py-2.5 text-base text-brand-ink transition-colors placeholder:text-brand-muted/70 hover:border-brand/40 focus:border-brand focus:ring-4 focus:ring-sun/45 focus:outline-none;
+  &[aria-invalid="true"] {
+    @apply border-danger focus:ring-danger/15;
+  }
+}
+@utility link {
+  @apply font-bold text-brand underline decoration-sun decoration-2 underline-offset-4 hover:decoration-brand;
+}
+@utility eyebrow {
+  @apply text-sm font-extrabold tracking-[0.12em] text-brand-muted uppercase;
+}
+/* Small pill label, e.g. "Open challenges". */
+@utility chip {
+  @apply inline-flex items-center gap-2 rounded-full border border-brand-line bg-white px-3 py-1 text-[13px] font-extrabold tracking-[0.06em] text-brand uppercase;
+}
+@utility panel {
+  @apply rounded-2xl border border-brand-line bg-white;
+}
+/* Fine dot grid, a nod to graph paper and the tinkerer's workbench. */
+@utility bg-dots {
+  background-image: radial-gradient(rgb(63 64 140 / 0.16) 1.2px, transparent 1.3px);
+  background-size: 22px 22px;
+}
+@utility bg-dots-light {
+  background-image: radial-gradient(rgb(255 255 255 / 0.14) 1.2px, transparent 1.3px);
+  background-size: 22px 22px;
+}
+@utility prose-legal {
+  & h2 {
+    @apply mt-10 mb-3 font-display text-2xl font-bold text-brand;
+  }
+  & h3 {
+    @apply mt-6 mb-2 text-lg font-bold text-brand-ink;
+  }
+  & p,
+  & li {
+    @apply leading-relaxed text-brand-ink/90;
+  }
+  & p {
+    @apply mb-4;
+  }
+  & ul {
+    @apply mb-4 list-disc space-y-1.5 pl-6;
+  }
+}
+/* ---------------------------------------------------------------------------------------------
+   Hero benefit badges (BenefitList.tsx): small animated SVG icons, looping on their own like GIFs.
+   Each loop is a short movement followed by a rest, and the three badges are offset (--stagger) so
+   they never move together. Transform/opacity only on fixed-size badges: no layout shift.
+   Reduced motion: no loops at all (see the end of this block).
+   --------------------------------------------------------------------------------------------- */
+.benefit-badge {
+  animation: badge-in 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+.benefit-badge svg,
+.benefit-badge svg * {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation-iteration-count: infinite;
+  animation-delay: var(--stagger, 0s);
+}
+@keyframes badge-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-20deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Free to join: the small stars twinkle in turn; the big one turns gently now and then. */
+.benefit-sparkles svg {
+  animation: loop-sparkle 4.8s ease-in-out infinite;
+}
+.benefit-sparkles .ic-spark-tl {
+  animation: loop-twinkle 2.4s ease-in-out infinite;
+}
+.benefit-sparkles .ic-spark-br {
+  animation: loop-twinkle 2.4s ease-in-out infinite;
+  animation-delay: calc(var(--stagger, 0s) + 1.2s);
+}
+@keyframes loop-sparkle {
+  0%,
+  55%,
+  100% {
+    transform: none;
+  }
+  70% {
+    transform: rotate(-14deg) scale(1.08);
+  }
+  85% {
+    transform: rotate(6deg) scale(0.98);
+  }
+}
+@keyframes loop-twinkle {
+  0%,
+  60%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+  20% {
+    opacity: 0.2;
+    transform: scale(0.45);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1.3);
+  }
+}
+
+/* For school students: the cap floats up and down with a slight tilt; the tassel sways with it. */
+.benefit-cap svg {
+  animation: loop-float 3.6s ease-in-out infinite;
+  transform-origin: 50% 70%;
+}
+.benefit-cap .ic-cap-tassel {
+  transform-origin: top center;
+  animation: loop-tassel 3.6s ease-in-out infinite;
+}
+@keyframes loop-float {
+  0%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: translateY(-2px) rotate(-7deg);
+  }
+  60% {
+    transform: translateY(0.5px) rotate(4deg);
+  }
+}
+@keyframes loop-tassel {
+  0%,
+  100% {
+    transform: none;
+  }
+  35% {
+    transform: rotate(18deg);
+  }
+  65% {
+    transform: rotate(-12deg);
+  }
+}
+
+/* A community: one person pops up, then the other joins, then a ring pulses out around them. */
+.benefit-users .ic-users-front {
+  animation: loop-hop-a 4.2s ease-in-out infinite;
+}
+.benefit-users .ic-users-back {
+  animation: loop-hop-b 4.2s ease-in-out infinite;
+}
+.benefit-users .benefit-badge::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 2px solid var(--color-sun);
+  opacity: 0;
+  pointer-events: none;
+  animation: loop-pulse 4.2s ease-out infinite;
+  animation-delay: var(--stagger, 0s);
+}
+@keyframes loop-hop-a {
+  0%,
+  22%,
+  100% {
+    transform: none;
+  }
+  11% {
+    transform: translateY(-2.5px) scale(1.06);
+  }
+}
+@keyframes loop-hop-b {
+  0%,
+  14%,
+  36%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: translateY(-2.5px) scale(1.06);
+  }
+}
+@keyframes loop-pulse {
+  0%,
+  36% {
+    opacity: 0;
+    transform: scale(1);
+  }
+  40% {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+  62%,
+  100% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .benefit-badge svg,
+  .benefit-badge svg *,
+  .benefit-badge::after {
+    animation: none !important;
+  }
+}

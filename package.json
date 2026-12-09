@@ -1,0 +1,32 @@
+{
+  "name": "tinkergram-community-site",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "dev:win": "next dev --webpack",
+    "build": "next build",
+    "build:win": "next build --webpack",
+    "postbuild": "node scripts/flatten-prefetch.mjs",
+    "postbuild:win": "node scripts/flatten-prefetch.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@next/swc-wasm-nodejs": "^16.5.1",
+    "@tailwindcss/postcss": "^4.3.3",
+    "@types/node": "^22.20.7",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}
