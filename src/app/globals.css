@@ -4,16 +4,17 @@
  * TinkerGram design tokens.
  * Brand colours: Primary Indigo #3F408C, Accent Yellow #FED700, White #FFFFFF.
  * Every other value below is a tint/shade of those, used for text hierarchy,
- * borders and states. The logo's own small dots are part of the logo artwork
- * and are not used as interface colours.
+ * borders, surfaces and states. Yellow is kept for highlights and key actions.
  */
 @theme {
   --color-brand: #3f408c;
   --color-brand-dark: #2f3070;
   --color-brand-ink: #24255a;
+  --color-brand-night: #1d1e4a;
   --color-brand-muted: #5f6094;
   --color-brand-soft: #eef0fa;
   --color-brand-line: #dcdeef;
+  --color-paper: #f6f7fc;
   --color-sun: #fed700;
   --color-sun-dark: #e8c400;
   --color-sun-soft: #fff7cc;
@@ -23,6 +24,51 @@
   --color-success-soft: #e6f4ec;
 
   --font-sans: var(--font-nunito), ui-rounded, "Segoe UI", system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-nunito), "Segoe UI", system-ui, sans-serif;
+
+  --animate-rise: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-pop: pop 0.28s cubic-bezier(0.2, 0.8, 0.25, 1) both;
+  --animate-fade: fade 0.2s ease-out both;
+  --animate-drop: drop 0.22s ease-out both;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: translateY(16px) scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes drop {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
 }
 
 html {
@@ -31,9 +77,17 @@ html {
   scroll-padding-top: 5.5rem;
 }
 
+/* Restrained motion only, and none at all for people who ask for less. */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
@@ -44,25 +98,28 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Reusable component styles. Defined as Tailwind utilities so they can be composed with @apply. */
+/* Reusable component styles. Defined as Tailwind utilities so they can be composed. */
 @utility container-page {
   @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
 }
+
+/* Buttons: pill-shaped, with a firm "pressable" edge instead of glows or gradients. */
 @utility btn {
-  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-[15px] font-bold transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-60;
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-[15px] font-extrabold transition duration-200 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60;
 }
 @utility btn-primary {
-  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-[15px] font-bold transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-60 bg-sun text-brand-ink hover:bg-sun-dark;
+  @apply btn bg-sun text-brand-night shadow-[inset_0_-3px_0_var(--color-sun-dark)] hover:-translate-y-0.5 hover:bg-[#ffdd1f] hover:shadow-[inset_0_-3px_0_var(--color-sun-dark),0_8px_18px_-10px_rgba(63,64,140,0.55)];
 }
 @utility btn-secondary {
-  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-[15px] font-bold transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-60 border-2 border-brand text-brand hover:bg-brand-soft;
+  @apply btn border-2 border-brand bg-white text-brand hover:-translate-y-0.5 hover:bg-brand-soft;
 }
 @utility btn-indigo {
-  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-[15px] font-bold transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-60 bg-brand text-white hover:bg-brand-dark;
+  @apply btn bg-brand text-white shadow-[inset_0_-3px_0_var(--color-brand-night)] hover:-translate-y-0.5 hover:bg-brand-dark hover:shadow-[inset_0_-3px_0_var(--color-brand-night),0_8px_18px_-10px_rgba(29,30,74,0.6)];
 }
 @utility btn-ghost {
-  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-[15px] font-bold transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-60 px-3 text-brand hover:bg-brand-soft;
+  @apply btn px-3 text-brand hover:bg-brand-soft;
 }
+
 @utility field-label {
   @apply mb-1.5 block text-[15px] font-bold text-brand-ink;
 }
@@ -73,7 +130,7 @@ body {
   @apply mt-1.5 text-sm font-semibold text-danger;
 }
 @utility input {
-  @apply block min-h-12 w-full rounded-lg border-2 border-brand-line bg-white px-3.5 py-2.5 text-base text-brand-ink placeholder:text-brand-muted/70 focus:border-brand focus:ring-3 focus:ring-brand/15 focus:outline-none;
+  @apply block min-h-12 w-full rounded-xl border-2 border-brand-line bg-white px-3.5 py-2.5 text-base text-brand-ink transition-colors placeholder:text-brand-muted/70 hover:border-brand/40 focus:border-brand focus:ring-4 focus:ring-sun/45 focus:outline-none;
   &[aria-invalid="true"] {
     @apply border-danger focus:ring-danger/15;
   }
@@ -84,12 +141,25 @@ body {
 @utility eyebrow {
   @apply text-sm font-extrabold tracking-[0.12em] text-brand-muted uppercase;
 }
+/* Small pill label, e.g. "Open challenges". */
+@utility chip {
+  @apply inline-flex items-center gap-2 rounded-full border border-brand-line bg-white px-3 py-1 text-[13px] font-extrabold tracking-[0.06em] text-brand uppercase;
+}
 @utility panel {
-  @apply rounded-xl border border-brand-line bg-white;
+  @apply rounded-2xl border border-brand-line bg-white;
+}
+/* Fine dot grid, a nod to graph paper and the tinkerer's workbench. */
+@utility bg-dots {
+  background-image: radial-gradient(rgb(63 64 140 / 0.16) 1.2px, transparent 1.3px);
+  background-size: 22px 22px;
+}
+@utility bg-dots-light {
+  background-image: radial-gradient(rgb(255 255 255 / 0.14) 1.2px, transparent 1.3px);
+  background-size: 22px 22px;
 }
 @utility prose-legal {
   & h2 {
-    @apply mt-10 mb-3 text-xl font-extrabold text-brand;
+    @apply mt-10 mb-3 font-display text-2xl font-bold text-brand;
   }
   & h3 {
     @apply mt-6 mb-2 text-lg font-bold text-brand-ink;

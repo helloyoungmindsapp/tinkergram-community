@@ -1,57 +1,94 @@
 import { ChallengeCard } from "@/components/home/ChallengeCard";
-import { HeroIllustration } from "@/components/home/HeroIllustration";
+import { IdeaBoard } from "@/components/home/IdeaBoard";
 import { PopupLink } from "@/components/join/Popups";
 import { siteConfig, weeklyChallenges } from "@/config/site";
+
+const MOTTO = "No idea is a bad idea. Every great innovation can begin with a seemingly silly idea.";
 
 export default function HomePage() {
   return (
     <>
       {/* Hero */}
-      <section className="overflow-hidden">
-        <div className="container-page grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:py-20">
-          <div>
-            <h1 className="text-[2.6rem] leading-[1.05] font-black tracking-tight text-brand sm:text-6xl">
-              TinkerGram{" "}
-              <span className="relative inline-block whitespace-nowrap">
-                <span className="relative z-10">Community</span>
-                <span aria-hidden className="absolute inset-x-0 bottom-1 z-0 h-3 rounded-sm bg-sun sm:bottom-2 sm:h-4" />
+      <section className="relative overflow-hidden">
+        <div aria-hidden className="bg-dots absolute inset-y-0 left-0 w-1/2 [mask-image:linear-gradient(to_right,black,transparent)] opacity-60" />
+        <div className="container-page relative grid items-center gap-12 pt-10 pb-20 sm:pt-14 sm:pb-24 lg:grid-cols-[1.08fr_1fr] lg:gap-10 lg:pt-16 lg:pb-28">
+          <div className="animate-rise">
+            <p className="chip">
+              <span aria-hidden className="h-2 w-2 rounded-full bg-sun ring-2 ring-sun/30" />
+              Open innovation community
+            </p>
+            <h1 className="mt-6 font-display text-[3.1rem] leading-[0.95] font-extrabold tracking-[-0.035em] text-brand sm:text-7xl lg:text-[5.4rem]">
+              TinkerGram
+              <br />
+              <span className="relative inline-block">
+                <span aria-hidden className="absolute -inset-x-2 bottom-[0.08em] h-[0.42em] -rotate-1 rounded-md bg-sun" />
+                <span className="relative">Community</span>
               </span>
             </h1>
-            <p className="mt-5 max-w-xl text-xl leading-snug font-bold text-brand-ink sm:text-2xl">{siteConfig.tagline}</p>
-            <blockquote className="mt-6 max-w-xl border-l-4 border-sun pl-4 text-lg leading-relaxed text-brand-muted">
-              “No idea is a bad idea. Every great innovation can begin with a seemingly silly idea.”
-            </blockquote>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-start">
-              <PopupLink kind="membership" href="/register" className="btn-primary px-6 py-3 text-base">
-                Join the Community
+            <p className="mt-7 max-w-xl text-xl leading-snug font-bold text-brand-ink sm:text-[1.6rem] sm:leading-[1.3]">
+              {siteConfig.tagline}
+            </p>
+            <p className="mt-4 max-w-lg text-[17px] leading-relaxed text-brand-muted">
+              Explore technology, take on weekly challenges and share your most unusual ideas with fellow young tinkerers.
+            </p>
+            <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <PopupLink kind="membership" href="/register" className="btn-primary px-7 py-3.5 text-base">
+                Become a Member
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
               </PopupLink>
-              <PopupLink kind="idea" href="/submit-idea" className="btn-secondary px-6 py-3 text-base">
+              <PopupLink kind="idea" href="/submit-idea" className="btn-indigo px-7 py-3.5 text-base">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1.1 2V16h5v-.2c.1-.8.5-1.5 1.1-2A6 6 0 0 0 12 3Z" />
+                </svg>
                 Submit a Silly Idea
               </PopupLink>
             </div>
-            <p className="mt-5 text-sm font-semibold text-brand-muted">
-              Free to join <span aria-hidden>·</span> A community by {siteConfig.parentOrganisation.name}
-            </p>
+            <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm font-bold text-brand-muted">
+              {["Free to join", "For school students", `A community by ${siteConfig.parentOrganisation.name}`].map((t) => (
+                <li key={t} className="flex items-center gap-2">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3F408C" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                    <path d="m5 12.5 4.5 4.5L19 7.5" />
+                  </svg>
+                  {t}
+                </li>
+              ))}
+            </ul>
           </div>
-          <div className="mx-auto w-full max-w-[540px]">
-            <HeroIllustration className="h-auto w-full" />
-          </div>
+          <IdeaBoard motto={MOTTO} />
         </div>
+
+        {/* Soft wave into the challenges section */}
+        <svg aria-hidden viewBox="0 0 1440 80" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 h-10 w-full text-paper sm:h-16">
+          <path d="M0 80 V44 C 240 4 480 4 720 36 C 960 68 1200 70 1440 24 V80 Z" fill="currentColor" />
+        </svg>
       </section>
 
       {/* This Week in TinkerGram */}
-      <section id="challenges" aria-labelledby="challenges-heading" className="border-t border-brand-line bg-brand-soft/50">
-        <div className="container-page py-14 sm:py-20">
-          <div className="max-w-2xl">
-            <p className="eyebrow">Open challenges</p>
-            <h2 id="challenges-heading" className="mt-2 text-3xl font-black text-brand sm:text-4xl">
-              This Week in TinkerGram
-            </h2>
-            <p className="mt-3 text-lg leading-relaxed text-brand-ink/85">
-              Explore this week&apos;s open challenges. Think differently, experiment and share your ideas.
+      <section id="challenges" aria-labelledby="challenges-heading" className="relative bg-paper">
+        <div className="container-page py-16 sm:py-24">
+          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+            <div className="max-w-2xl">
+              <p className="chip">
+                <span aria-hidden className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sun opacity-70 motion-reduce:hidden" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-sun-dark" />
+                </span>
+                Open challenges
+              </p>
+              <h2 id="challenges-heading" className="mt-4 font-display text-4xl font-extrabold tracking-[-0.03em] text-brand sm:text-5xl">
+                This Week in TinkerGram
+              </h2>
+              <p className="mt-4 text-lg leading-relaxed text-brand-ink/85">
+                Explore this week&apos;s open challenges. Think differently, experiment and share your ideas.
+              </p>
+            </div>
+            <p className="max-w-xs text-[15px] leading-relaxed font-semibold text-brand-muted md:text-right">
+              Pick one, or try both. There are no wrong answers, only interesting ones.
             </p>
           </div>
-          <div className="mt-10 grid gap-6 md:grid-cols-2 lg:gap-8">
+          <div className="mt-12 grid gap-7 md:grid-cols-2 lg:gap-9">
             {weeklyChallenges.map((c, i) => (
               <ChallengeCard key={c.slug} challenge={c} index={i} />
             ))}

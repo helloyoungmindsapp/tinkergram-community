@@ -95,7 +95,7 @@ export function Upgrade2027Cover() {
       </g>
 
       {/* 2027 with upgrade arrow */}
-      <text x="40" y="104" fontSize="78" fontWeight="900" fill={INDIGO} fontFamily="inherit" letterSpacing="-2">
+      <text x="40" y="104" fontSize="78" fontWeight="900" fill={INDIGO} style={{ fontFamily: "var(--font-display)" }} letterSpacing="-2">
         2027
       </text>
       <g>
@@ -106,7 +106,7 @@ export function Upgrade2027Cover() {
       {/* progress bar */}
       <rect x="40" y="118" width="230" height="16" rx="8" fill="#fff" stroke={INDIGO} strokeWidth="3" />
       <rect x="44" y="122" width="168" height="8" rx="4" fill={INDIGO} />
-      <text x="40" y="150" fontSize="11" fontWeight="800" fill={INDIGO} fontFamily="inherit" letterSpacing="1.5">
+      <text x="40" y="150" fontSize="11" fontWeight="800" fill={INDIGO} style={{ fontFamily: "var(--font-display)" }} letterSpacing="1.5">
         UPGRADING… 73%
       </text>
 

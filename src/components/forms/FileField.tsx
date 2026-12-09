@@ -59,7 +59,7 @@ export function FileField({
         onChange={(e) => choose(e.target.files)}
       />
       {file ? (
-        <div className="flex items-center gap-4 rounded-lg border-2 border-brand-line p-3">
+        <div className="flex items-center gap-4 rounded-xl border-2 border-brand-line bg-paper p-3">
           <div className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-md bg-brand-soft">
             {isImage && preview ? (
               // eslint-disable-next-line @next/next/no-img-element -- local blob preview, never uploaded anywhere
@@ -92,7 +92,7 @@ export function FileField({
           onClick={() => inputRef.current?.click()}
           aria-labelledby={`${id}-label ${id}-choose`}
           aria-describedby={describedBy}
-          className={`flex w-full flex-col items-center gap-1 rounded-lg border-2 border-dashed px-4 py-6 text-center hover:bg-brand-soft/60 focus-visible:outline-3 focus-visible:outline-brand ${error ? "border-danger" : "border-brand-line"}`}
+          className={`flex w-full flex-col items-center gap-1 rounded-xl border-2 border-dashed bg-paper px-4 py-7 text-center transition-colors hover:border-brand/50 hover:bg-brand-soft focus-visible:outline-3 focus-visible:outline-brand ${error ? "border-danger" : "border-brand-line"}`}
         >
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#3F408C" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <path d="M12 16V4M7 9l5-5 5 5" />

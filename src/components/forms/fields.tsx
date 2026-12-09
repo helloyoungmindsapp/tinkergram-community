@@ -52,14 +52,14 @@ export function Alert({ tone, children, title }: { tone: "error" | "success" | "
     info: "border-brand-line bg-brand-soft text-brand-ink",
   }[tone];
   return (
-    <div role={tone === "error" ? "alert" : "status"} className={`rounded-lg border px-4 py-3 text-[15px] leading-relaxed ${styles}`}>
+    <div role={tone === "error" ? "alert" : "status"} className={`rounded-xl border px-4 py-3 text-[15px] leading-relaxed ${styles}`}>
       {title && <p className="font-extrabold">{title}</p>}
       <div className={title ? "mt-1" : ""}>{children}</div>
     </div>
   );
 }
 
-export function SubmitButton({ pending, children, pendingText, className = "btn-primary w-full text-base" }: { pending: boolean; children: ReactNode; pendingText: string; className?: string }) {
+export function SubmitButton({ pending, children, pendingText, className = "btn-primary w-full py-3.5 text-base" }: { pending: boolean; children: ReactNode; pendingText: string; className?: string }) {
   return (
     <button type="submit" className={className} disabled={pending} aria-busy={pending}>
       {pending && (

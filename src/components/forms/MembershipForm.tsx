@@ -167,7 +167,7 @@ export function MembershipForm({ exploreAction }: { exploreAction: (label: React
       </Group>
 
       <Group step={5} title="Parent / guardian consent">
-        <div className="rounded-lg bg-brand-soft p-4 text-[15px] leading-relaxed text-brand-ink">
+        <div className="rounded-xl border-l-4 border-sun bg-brand-soft p-4 text-[15px] leading-relaxed text-brand-ink">
           TinkerGram is for school students, most of whom are under 18, so a parent or lawful guardian must register them.
           Ticking the boxes below records your consent; our team then contacts you to confirm you are the student&apos;s parent
           or guardian. You can withdraw consent at any time.

@@ -5,7 +5,7 @@ export function LegalPage({ title, version, updated, children }: { title: string
   return (
     <div className="container-page py-12 sm:py-16">
       <article className="mx-auto max-w-3xl">
-        <h1 className="text-3xl font-black text-brand sm:text-4xl">{title}</h1>
+        <h1 className="font-display text-4xl font-extrabold tracking-[-0.03em] text-brand sm:text-5xl">{title}</h1>
         <p className="mt-3 text-sm text-brand-muted">
           Version {version} · Last updated {updated}
         </p>
