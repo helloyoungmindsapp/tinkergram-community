@@ -39,7 +39,7 @@ export function ChallengeCard({ challenge, index }: { challenge: Challenge; inde
           <span aria-hidden className={`h-2 w-2 rounded-full ${a.dot}`} />
           {challenge.theme}
         </p>
-        <h3 className="mt-3 font-display text-[1.9rem] leading-tight font-extrabold tracking-[-0.025em] text-brand sm:text-[2.15rem]">
+        <h3 className="mt-3 font-display text-[1.9rem] leading-tight font-extrabold tracking-[-0.005em] text-brand sm:text-[2.15rem]">
           {challenge.title}
         </h3>
         <p className="mt-3 flex-1 text-[16.5px] leading-relaxed text-brand-ink/85">{challenge.intro}</p>

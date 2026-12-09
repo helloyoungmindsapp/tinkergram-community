@@ -1,12 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Nunito } from "next/font/google";
+import { Fredoka, Nunito } from "next/font/google";
 import { siteConfig } from "@/config/site";
 import "./globals.css";
 
 // Both self-hosted by next/font at build time (no runtime request to Google).
-// Nunito: friendly, highly readable body text. Bricolage Grotesque: characterful display headings.
+// Nunito: friendly, highly readable body text. Fredoka: bold, rounded geometric display face for the
+// brand name and headings (closest web match to the TinkerGram lettering reference).
 const nunito = Nunito({ subsets: ["latin"], variable: "--font-nunito", display: "swap" });
-const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage", display: "swap", weight: ["600", "700", "800"] });
+const display = Fredoka({ subsets: ["latin"], variable: "--font-rounded", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),

@@ -43,6 +43,11 @@ export const siteConfig = {
     email: process.env.CONTACT_EMAIL?.trim() || null,
   },
 
+  /** Official social profiles (handle supplied by the TinkerGram team). */
+  social: {
+    instagram: { handle: "@tinkergram__community", url: "https://www.instagram.com/tinkergram__community/" },
+  },
+
 } as const;
 
 export type Challenge = {

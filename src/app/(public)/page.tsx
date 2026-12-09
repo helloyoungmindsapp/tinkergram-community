@@ -1,9 +1,16 @@
 import { ChallengeCard } from "@/components/home/ChallengeCard";
+import { GraduationCapIcon, SparklesIcon, UsersIcon } from "@/components/ui/icons";
 import { IdeaBoard } from "@/components/home/IdeaBoard";
 import { PopupLink } from "@/components/join/Popups";
 import { siteConfig, weeklyChallenges } from "@/config/site";
 
 const MOTTO = "No idea is a bad idea. Every great innovation can begin with a seemingly silly idea.";
+
+const BENEFITS = [
+  { label: "Free to join", Icon: SparklesIcon },
+  { label: "For school students", Icon: GraduationCapIcon },
+  { label: `A community by ${siteConfig.parentOrganisation.name}`, Icon: UsersIcon },
+];
 
 export default function HomePage() {
   return (
@@ -11,13 +18,13 @@ export default function HomePage() {
       {/* Hero */}
       <section className="relative overflow-hidden">
         <div aria-hidden className="bg-dots absolute inset-y-0 left-0 w-1/2 [mask-image:linear-gradient(to_right,black,transparent)] opacity-60" />
-        <div className="container-page relative grid items-center gap-12 pt-10 pb-20 sm:pt-14 sm:pb-24 lg:grid-cols-[1.08fr_1fr] lg:gap-10 lg:pt-16 lg:pb-28">
+        <div className="container-page relative grid items-center gap-12 pt-10 pb-20 sm:pt-14 sm:pb-24 lg:grid-cols-[1.15fr_1fr] lg:gap-10 lg:pt-16 lg:pb-28">
           <div className="animate-rise">
             <p className="chip">
               <span aria-hidden className="h-2 w-2 rounded-full bg-sun ring-2 ring-sun/30" />
               Open innovation community
             </p>
-            <h1 className="mt-6 font-display text-[3.1rem] leading-[0.95] font-extrabold tracking-[-0.035em] text-brand sm:text-7xl lg:text-[5.4rem]">
+            <h1 className="mt-6 font-display text-[3.1rem] leading-[0.95] font-extrabold tracking-[-0.005em] text-brand sm:text-7xl lg:text-[5.4rem]">
               TinkerGram
               <br />
               <span className="relative inline-block">
@@ -45,13 +52,13 @@ export default function HomePage() {
                 Submit a Silly Idea
               </PopupLink>
             </div>
-            <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm font-bold text-brand-muted">
-              {["Free to join", "For school students", `A community by ${siteConfig.parentOrganisation.name}`].map((t) => (
-                <li key={t} className="flex items-center gap-2">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3F408C" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                    <path d="m5 12.5 4.5 4.5L19 7.5" />
-                  </svg>
-                  {t}
+            <ul className="mt-8 flex flex-col gap-3 text-sm font-bold text-brand sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-3">
+              {BENEFITS.map(({ label, Icon }) => (
+                <li key={label} className="flex items-center gap-2 whitespace-nowrap">
+                  <span className="grid size-7 shrink-0 place-items-center rounded-full bg-sun text-brand shadow-[inset_0_-2px_0_rgb(0_0_0/0.08)]">
+                    <Icon size={15} />
+                  </span>
+                  {label}
                 </li>
               ))}
             </ul>
@@ -77,7 +84,7 @@ export default function HomePage() {
                 </span>
                 Open challenges
               </p>
-              <h2 id="challenges-heading" className="mt-4 font-display text-4xl font-extrabold tracking-[-0.03em] text-brand sm:text-5xl">
+              <h2 id="challenges-heading" className="mt-4 font-display text-4xl font-extrabold tracking-[-0.005em] text-brand sm:text-5xl">
                 This Week in TinkerGram
               </h2>
               <p className="mt-4 text-lg leading-relaxed text-brand-ink/85">

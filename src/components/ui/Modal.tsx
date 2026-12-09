@@ -109,7 +109,7 @@ export function Modal({
         <div className="bg-dots relative flex items-start justify-between gap-4 border-b border-brand-line bg-paper px-5 pt-6 pb-5 sm:px-9 sm:pt-8 sm:pb-6">
           <div aria-hidden className="absolute inset-x-0 top-0 h-1.5 bg-sun" />
           <div>
-            <h2 id={titleId} className="font-display text-[1.75rem] leading-tight font-extrabold tracking-[-0.03em] text-brand sm:text-[2.1rem]">
+            <h2 id={titleId} className="font-display text-[1.75rem] leading-tight font-extrabold tracking-[-0.005em] text-brand sm:text-[2.1rem]">
               {title}
             </h2>
             {description && (
