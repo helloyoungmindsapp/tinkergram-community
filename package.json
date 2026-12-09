@@ -7,14 +7,13 @@
     "dev:win": "next dev --webpack",
     "build": "next build",
     "build:win": "next build --webpack",
-    "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:google": "vitest run --config vitest.google.config.ts",
-    "google:authorize": "tsx scripts/google-authorize.ts",
-    "google:setup": "tsx scripts/google-setup.ts",
-    "google:check": "tsx scripts/google-check.ts"
+    "dev:backend": "tsx scripts/mock-backend.ts",
+    "preview:static": "tsx scripts/serve-static.ts",
+    "postbuild": "node scripts/flatten-prefetch.mjs",
+    "postbuild:win": "node scripts/flatten-prefetch.mjs"
   },
   "dependencies": {
     "next": "16.5.1",
@@ -32,7 +31,6 @@
     "@types/node": "^22.20.7",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "dotenv": "^18.0.10",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
     "jsdom": "^31.0.1",

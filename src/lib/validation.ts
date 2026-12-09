@@ -3,7 +3,8 @@ import { IDEA_DESCRIPTION, IDEA_TITLE_MAX } from "@/config/ideas";
 import { COUNTRY_CODES, PARENT_EXPECTATIONS_MAX, STATE_OPTIONS, STUDENT_AGE } from "@/config/membership";
 
 /**
- * Validation schemas. The server always re-validates; the client uses the same
+ * Validation schemas used in the browser for instant feedback. The backend (apps-script/Validation.js)
+ * always re-validates with the same rules; the browser uses these
  * rules only to show friendly messages early.
  */
 

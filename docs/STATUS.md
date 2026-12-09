@@ -1,49 +1,27 @@
-# Project status — 8 December 2026 (simplified Google version)
+# Project status — 9 December 2026 (static site + Google Apps Script)
 
-Branch `simplified-google`. The earlier full version (PostgreSQL, logins, dashboards, admin area) is preserved on
-`main` and is not part of this branch.
+Branch `apps-script-static`, made from `simplified-google`. `main` (full version with PostgreSQL and logins) and
+`simplified-google` (Node server + OAuth) are untouched. Nothing is deployed.
 
-## Completed and verified (automated tests and manual browser check — see TESTING.md)
+## Done and verified — simulated or local only
 
-- Homepage preserved; Login removed. "Join Community" / "Join the Community" open the **Become a Member** popup;
-  "Submit a Silly Idea" opens the **Got a Silly Idea?** popup. Full-page versions at `/register` and `/submit-idea`.
-- Accessible modal: labelled dialog, focus moved in and trapped, Escape and close button, focus returned, background
-  scroll locked and page inert; full-screen panel on phones, centred card on larger screens.
-- Membership form (student, guardian, location, optional expectations, two consent boxes with Privacy/Terms links),
-  server-side validation, loading/error states, success screen with "Welcome to TinkerGram!", the reference and
-  "Explore Challenges".
-- Idea form with one optional JPG/JPEG/PNG/WEBP/PDF up to 10 MB, preview / filename, replace / remove, success screen
-  "Your idea has landed at TinkerGram!" with the reference.
-- Server: Google Sheets (membership, ideas) and Drive (files) clients using the existing YoungMinds Google account
-  via server-side OAuth (`drive.file` scope only; refresh token in a mode-640 file on the server); one-time
-  authorisation helper (`npm run google:authorize`, PKCE, loopback) and storage creation (`npm run google:setup`); sequential references (`TG000001`, `SI-2026-00001`); idempotent submissions and duplicate refusal;
-  content-based file checks; rate limiting, honeypot, timing check, cross-site protection; Drive/Sheets failure
-  handling with clean-up and an orphaned-upload journal; public-folder detection.
-- Local disk storage for development. `npm run google:check` setup/check script. Docs updated, Privacy/Terms drafts
-  updated for no accounts, Google storage and idea uploads.
+- Homepage, logo, typography, animated icons, challenges, footer, Instagram link, responsive layouts and both popups
+  unchanged in appearance.
+- Static export builds (`out/`, all pages prerendered, ~2.3 MB, no secrets in the output); security headers via
+  `public/_headers`; checked locally with `npm run preview:static`.
+- Apps Script backend in `apps-script/`: validation, file checks (JPG/PNG/WEBP/PDF/DOCX, 10 MB), references, retries,
+  duplicates, rate limits, private-folder check, failure clean-up, one-time setup and self-check.
+- Website sends both forms to the Apps Script URL; in-browser validation matches the backend.
+- 77 automated tests pass (60 backend tests on **simulated** Google, 17 UI tests). Typecheck and lint clean.
+- Browser end-to-end against the **simulated** backend: a registration (TG000001) and an idea with a PNG
+  (SI-2026-00001) submitted from the built static site under its Content-Security-Policy.
+- Removed: Node API routes, OAuth server code and scripts, DigitalOcean/Nginx/PM2 deploy kit.
 
-## Built but not verified against the real service
+## Not yet verified against real Google
 
-- **Google Sheets and Drive**: verified only against a faithful fake of the Google APIs (105 tests, including the
-  OAuth refresh-token flow and `google:setup`). `google:authorize`, `google:setup` and the live test
-  (`npm run test:google`) have not been run against Google: no credentials yet.
-- Deployment kit (Nginx with 11 MB upload limit, PM2, deploy/rollback scripts) — no server access yet.
+Nothing has run in the YoungMinds Google account yet. See ARCHITECTURE.md → "Remaining tasks" for the exact list.
 
-## Pending from you
+## Not implemented (by design)
 
-| Item | Needed |
-| --- | --- |
-| Google | In the YoungMinds account: Cloud project, Sheets + Drive APIs, consent screen (`drive.file`, published), Desktop OAuth client; then the one-time authorisation and `npm run google:setup`. **Decided (8 Dec 2026): TinkerGram creates new spreadsheets** in its own folder; only the `drive.file` scope is used (no `--allow-existing-spreadsheets`). Steps: GOOGLE_SETUP.md. |
-| Logo | Done (9 Dec 2026): original `public/brand/tinkergram-logo.svg` in header, footer and favicon. |
-| DigitalOcean | Output of `deploy/scripts/inspect-server.sh` (or SSH access). Nothing deployed. |
-| Domain | DNS access for tinkergram.org. |
-| GitHub | Repository to push to. |
-| Links | Both challenge URLs, contact email. (The silly-idea URL is no longer needed — ideas are submitted on the site.) |
-| Legal | Review of Privacy Policy/Terms (drafts), guardian-confirmation procedure, retention, Google as processor and storage outside India, grievance officer. |
-| Team process | Who calls families to confirm guardianship, and how it is recorded in the sheet (`Guardian Verification`, `Consent Status`). |
-
-## Not implemented (by design in this version)
-
-- Login, passwords, member accounts, dashboards, admin area, PostgreSQL (removed as requested).
-- Emails to families (no email provider in this version; the team contacts families directly).
-- Automated guardian verification; malware/antivirus scanning of uploads; multiple attachments.
+Login, passwords, parent/student accounts, dashboards, admin area, PostgreSQL, Supabase, portfolios, community
+management, emails to families, antivirus scanning, multiple attachments.

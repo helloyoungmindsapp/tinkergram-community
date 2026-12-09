@@ -1,133 +1,58 @@
-# Deploying to DigitalOcean (tinkergram.org)
+# Deployment — Cloudflare Pages (static site)
 
-Target: one Node.js process behind Nginx on a Droplet, fully separate from anything else running there. There is no
-database on the server; records and files are stored in Google (see GOOGLE_SETUP.md).
+The site is a static export (`next build` → `out/`). There is no server to run: Cloudflare Pages serves the files and
+the forms post straight to the Google Apps Script web app (see GOOGLE_APPS_SCRIPT.md).
 
 ```
-Internet ──443──▶ Nginx (own server blocks for tinkergram.org / www)
-                    └──▶ 127.0.0.1:3100  Next.js standalone server (PM2, user "tinkergram", ONE instance)
-                                           └──▶ Google Sheets + Google Drive APIs (HTTPS)
+Visitor ──HTTPS──▶ Cloudflare Pages (tinkergram.org, static files + _headers)
+   │
+   └──form POST (JSON)──▶ Apps Script web app (runs as YoungMinds) ──▶ Google Sheets + private Drive folder
 ```
 
-> **Status:** not deployed. No DigitalOcean access was available, so nothing below has been run on a real server.
+**Nothing below has been done yet.** Each step that creates an account, costs money or changes DNS needs approval.
 
-## Rules
+## 1. GitHub
 
-- Do not modify, stop or reconfigure any other application, site or certificate on the server.
-- Do not purchase resources (Droplet resize, new Droplet, App Platform) without written approval.
-- Do not change DNS for youngminds.app.
+Push this branch to a private repository (any account the team controls). CI (`.github/workflows/ci.yml`) runs
+typecheck, lint, the offline tests and the static build.
 
-## 0. Inspect first (read-only)
+## 2. Cloudflare Pages project (free plan is enough)
 
-Run `deploy/scripts/inspect-server.sh` on the Droplet and share the output. It changes nothing.
+Workers & Pages → Create → Pages → Connect to Git → the repository, then:
 
-## 1. Decide where to host
-
-| Finding | Decision |
+| Setting | Value |
 | --- | --- |
-| ≥ 1 GB RAM free (2 GB total recommended for building), ≥ 3 GB disk free, port 3100 free, Nginx present | Host on the existing Droplet. |
-| Less memory | Add a 2 GB swap file (free), or build in CI and upload the release, or resize (paid — needs approval). |
-| Apache/Caddy on 80/443 | Add a TinkerGram vhost to that server instead of installing Nginx. |
-| No Droplet | Create one (Ubuntu 24.04, 1–2 GB) — paid, needs approval. |
+| Production branch | the branch you choose to publish (e.g. `apps-script-static`, or `main` after merging) |
+| Framework preset | None |
+| Build command | `npm run build` |
+| Build output directory | `out` |
+| Environment variables (Production and Preview) | `NODE_VERSION=22`, `NEXT_PUBLIC_APPS_SCRIPT_URL=<web app /exec URL>`, `CHALLENGE_CHRISTMAS_2050_URL`, `CHALLENGE_2027_UPGRADE_URL`, `CONTACT_EMAIL` |
 
-## 2. Packages, user and folders
+The build fails on Cloudflare if `NEXT_PUBLIC_APPS_SCRIPT_URL` is missing or not an Apps Script `/exec` URL, so a
+site with broken forms cannot be published by accident. Values are read at build time: change → **Retry deployment**.
 
-```bash
-# Node.js 22 LTS — skip if node >= 22.12 already exists
-curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
-sudo apt-get install -y nodejs nginx certbot python3-certbot-nginx git
-sudo npm install -g pm2
+Check the `*.pages.dev` address first: both forms, the security headers (`curl -I`), a 404 page, a phone.
 
-sudo adduser --system --group --home /srv/tinkergram --shell /bin/bash tinkergram
-sudo mkdir -p /srv/tinkergram/releases /etc/tinkergram /var/log/tinkergram /var/lib/tinkergram /var/www/certbot
-sudo chown -R tinkergram:tinkergram /srv/tinkergram /var/log/tinkergram /var/lib/tinkergram
-sudo chmod 700 /var/lib/tinkergram
-```
+## 3. Domain (GoDaddy) — needs approval
 
-## 3. Code, environment and Google authorisation
+Cloudflare Pages can serve the bare domain `tinkergram.org` only if the domain's DNS is hosted by Cloudflare. So:
 
-```bash
-sudo -u tinkergram git clone https://github.com/<org>/tinkergram.git /srv/tinkergram/repo
-sudo cp /srv/tinkergram/repo/.env.example /etc/tinkergram/tinkergram.env
-sudo nano /etc/tinkergram/tinkergram.env       # see docs/ENVIRONMENT.md
-sudo chown root:tinkergram /etc/tinkergram/tinkergram.env && sudo chmod 640 /etc/tinkergram/tinkergram.env
-sudo cp /srv/tinkergram/repo/deploy/ecosystem.config.cjs /srv/tinkergram/
-cd /srv/tinkergram/repo && sudo -u tinkergram npm ci
-```
+- **Recommended — move DNS to Cloudflare (free; the domain stays registered at GoDaddy):** add `tinkergram.org` to
+  Cloudflare, check that every existing record (especially any email `MX`/`TXT`) was copied, then replace the two
+  nameservers at GoDaddy with Cloudflare's. Then add `tinkergram.org` and `www.tinkergram.org` in Pages → Custom domains.
+- **Alternative — keep DNS at GoDaddy:** only `www.tinkergram.org` can point to Pages (a `CNAME` to
+  `<project>.pages.dev`); the bare domain would use GoDaddy's forwarding to `https://www.tinkergram.org`.
 
-Then follow [GOOGLE_SETUP.md](GOOGLE_SETUP.md) steps 5–7 on the server:
+Before changing anything, export the current GoDaddy DNS records so they can be restored.
 
-1. Authorise the YoungMinds account once (`npm run google:authorize` through an SSH tunnel). This writes
-   `/etc/tinkergram/google-oauth.json` (`root:tinkergram`, mode 640).
-2. Create the folder and spreadsheets (`npm run google:setup`) and paste the three printed IDs into the env file.
-3. Run `npm run google:check`.
+## Rollback
 
-Production values: `APP_URL=https://tinkergram.org`, `STORAGE_DRIVER=google`, `LOCAL_DATA_DIR=/var/lib/tinkergram`,
-`GOOGLE_AUTH_MODE=oauth`, `GOOGLE_OAUTH_CREDENTIALS_FILE=/etc/tinkergram/google-oauth.json`, and the three IDs from
-`google:setup`.
+Pages → Deployments → any earlier deployment → **Rollback to this deployment** (instant). The Apps Script has its own
+versions: Manage deployments → edit → choose an earlier version.
 
-```bash
-sudo -u tinkergram bash -c 'set -a; . /etc/tinkergram/tinkergram.env; set +a; npm run google:check'
-```
-
-## 4. First deploy
-
-```bash
-sudo -u tinkergram bash /srv/tinkergram/repo/deploy/scripts/deploy.sh main
-sudo -u tinkergram pm2 startup systemd   # prints one sudo command; run it so PM2 starts on boot
-```
-
-The deploy script: fetch → `npm ci` → build → switch the `current` symlink → `pm2 reload` → health check
-`/api/health` → automatic rollback to the previous release if unhealthy. Keeps 5 releases. Keep PM2 at **one
-instance** (reference numbers are allocated in-process).
-
-## 5. Domain, Nginx and HTTPS
+## Local check of the exported site
 
 ```
-tinkergram.org.      A     <droplet IPv4>
-www.tinkergram.org.  CNAME tinkergram.org.
+npm run build            # with NEXT_PUBLIC_APPS_SCRIPT_URL set
+npm run preview:static   # serves out/ on http://localhost:4173 with the _headers rules
 ```
-
-```bash
-sudo cp /srv/tinkergram/repo/deploy/nginx/tinkergram-proxy.conf /etc/nginx/snippets/
-# Temporary: only the port-80 server block from tinkergram.conf, to answer the ACME challenge
-sudo certbot certonly --webroot -w /var/www/certbot -d tinkergram.org -d www.tinkergram.org
-sudo cp /srv/tinkergram/repo/deploy/nginx/tinkergram.conf /etc/nginx/sites-available/tinkergram.conf
-sudo ln -s /etc/nginx/sites-available/tinkergram.conf /etc/nginx/sites-enabled/
-sudo nginx -t && sudo systemctl reload nginx     # reload, never restart: other sites stay up
-```
-
-`http://` and `www` redirect (301) to `https://tinkergram.org`; HSTS on. Request bodies are limited to 64 KB except
-`/api/ideas` (11 MB). Both form endpoints have an Nginx rate limit.
-
-## 6. Firewall
-
-Only if `ufw` is already in use, or after confirming no other service needs more ports:
-`sudo ufw allow OpenSSH && sudo ufw allow 'Nginx Full' && sudo ufw enable`. Port 3100 stays closed (127.0.0.1 only).
-
-## 7. Backups
-
-There is no server database to back up. The data lives in Google:
-
-- Sheets keeps version history automatically; Drive keeps deleted files in trash for 30 days.
-- Recommended: a scheduled export of both spreadsheets (e.g. weekly download to a restricted backup folder by the
-  team).
-- On the server, back up `/etc/tinkergram/` (config and OAuth credentials file) securely. If lost, simply re-run
-  `npm run google:authorize`; the data in Google is unaffected, and check `/var/lib/tinkergram/orphaned-uploads.jsonl`
-  via `npm run google:check`.
-
-## 8. Logs and rollback
-
-- App: `/var/log/tinkergram/app.log`, `error.log` (`pm2 logs tinkergram`); add `pm2 install pm2-logrotate`.
-  Lines starting `[tinkergram]` are storage failures (reference numbers only, no personal data).
-- Nginx: `/var/log/nginx/tinkergram.*.log`.
-- Roll back: `sudo -u tinkergram bash /srv/tinkergram/repo/deploy/scripts/rollback.sh` (code only; no data migration).
-
-## 9. Post-deploy checklist
-
-- [ ] `https://tinkergram.org` loads; `http://` and `https://www.` redirect to it; HSTS present
-- [ ] Join Community popup: submit a clearly-marked test family → row appears in the membership sheet
-- [ ] Submit a Silly Idea with a small image → row in the ideas sheet, file in `Silly Idea Submissions/<year>/`,
-      file **not** shared by link
-- [ ] A 9 MB file uploads; an 11 MB file is refused with a friendly message
-- [ ] `npm run google:check` passes; delete the test rows and file afterwards

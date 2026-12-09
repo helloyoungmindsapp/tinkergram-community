@@ -21,6 +21,9 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
-      # Google Sheets/Drive are replaced by tests/fake-google.ts; the live Google test is not run in CI.
+      # Offline: the Apps Script code runs in a SIMULATED Google runtime (tools/apps-script-sim.ts).
       - run: npm test
       - run: npm run build
+        env:
+          NEXT_PUBLIC_APPS_SCRIPT_URL: https://script.google.com/macros/s/CI-PLACEHOLDER/exec
+      - run: test -f out/index.html && test -f out/_headers

@@ -1,18 +1,18 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef } from "react";
-import { ACCEPT_ATTRIBUTE, ALLOWED_UPLOADS, MAX_UPLOAD_BYTES, fileExtension, formatBytes } from "@/config/ideas";
+import { ACCEPT_ATTRIBUTE, ALLOWED_UPLOADS, IMAGE_EXTENSIONS, MAX_UPLOAD_BYTES, fileExtension, formatBytes } from "@/config/ideas";
 
-/** Quick client-side check for instant feedback; the server re-checks the actual file contents. */
+/** Quick check in the browser for instant feedback; the backend re-checks the actual file contents. */
 export function clientFileProblem(file: File): string | null {
-  if (!(fileExtension(file.name) in ALLOWED_UPLOADS)) return "Please choose a JPG, PNG, WEBP image or a PDF.";
+  if (!(fileExtension(file.name) in ALLOWED_UPLOADS)) return "Please choose a JPG, PNG or WEBP image, a PDF or a Word (DOCX) document.";
   if (file.size === 0) return "That file is empty. Please choose another one.";
   if (file.size > MAX_UPLOAD_BYTES) return `That file is ${formatBytes(file.size)}. The limit is ${formatBytes(MAX_UPLOAD_BYTES)}.`;
   return null;
 }
 
 /**
- * Optional single attachment with preview (images) or filename (PDF), and Replace / Remove.
+ * Optional single attachment with preview (images) or file type (PDF, Word), and Replace / Remove.
  * The chosen file is held in state and appended to the form data on submit.
  */
 export function FileField({
@@ -26,7 +26,8 @@ export function FileField({
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const id = useId();
-  const isImage = !!file && fileExtension(file.name) !== "pdf";
+  const ext = file ? fileExtension(file.name) : "";
+  const isImage = (IMAGE_EXTENSIONS as readonly string[]).includes(ext);
   // Local preview URL for images, released when the file changes or the form closes.
   const preview = useMemo(() => (file && isImage ? URL.createObjectURL(file) : null), [file, isImage]);
   useEffect(() => () => {
@@ -65,8 +66,8 @@ export function FileField({
               // eslint-disable-next-line @next/next/no-img-element -- local blob preview, never uploaded anywhere
               <img src={preview} alt="Preview of your chosen image" className="h-full w-full object-cover" />
             ) : (
-              <span className="text-sm font-black text-brand" aria-hidden>
-                PDF
+              <span className="text-sm font-black text-brand uppercase" aria-hidden>
+                {ext === "docx" ? "DOC" : ext}
               </span>
             )}
           </div>
@@ -104,7 +105,7 @@ export function FileField({
         </button>
       )}
       <p id={`${id}-hint`} className="field-hint">
-        A sketch, photo or document: JPG, PNG, WEBP or PDF, up to {formatBytes(MAX_UPLOAD_BYTES)}. One file.
+        A drawing, photo or document: JPG, PNG, WEBP, PDF or Word (DOCX), up to {formatBytes(MAX_UPLOAD_BYTES)}. One file.
       </p>
       {error && (
         <p id={`${id}-error`} className="field-error" role="alert">

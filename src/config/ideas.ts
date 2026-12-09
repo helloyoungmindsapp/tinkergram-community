@@ -1,4 +1,4 @@
-/** Silly-idea submission rules shared by the form (client) and the server. No secrets. */
+/** Silly-idea submission rules for the form. The backend (apps-script/Config.js) holds the same values. No secrets. */
 
 export const IDEA_TITLE_MAX = 120;
 export const IDEA_DESCRIPTION = { min: 10, max: 3000 } as const;
@@ -13,12 +13,16 @@ export const ALLOWED_UPLOADS = {
   png: "image/png",
   webp: "image/webp",
   pdf: "application/pdf",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 } as const;
+
+export const IMAGE_EXTENSIONS = ["jpg", "jpeg", "png", "webp"] as const;
 
 export type AllowedMime = (typeof ALLOWED_UPLOADS)[keyof typeof ALLOWED_UPLOADS];
 
 /** For the file input's `accept` attribute. */
-export const ACCEPT_ATTRIBUTE = ".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf";
+export const ACCEPT_ATTRIBUTE =
+  ".jpg,.jpeg,.png,.webp,.pdf,.docx,image/jpeg,image/png,image/webp,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
 export const IDEA_CONSENT_STATUS = "Declared online - guardian confirmation pending";
 

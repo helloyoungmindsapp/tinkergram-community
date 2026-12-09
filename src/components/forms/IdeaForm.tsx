@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { IDEA_DESCRIPTION, IDEA_TITLE_MAX } from "@/config/ideas";
 import { STUDENT_AGE } from "@/config/membership";
-import { postForm } from "@/lib/api-client";
+import { backend, type IdeaInput } from "@/lib/backend";
+import { fieldErrors, ideaSchema } from "@/lib/validation";
 import { FileField } from "./FileField";
 import { Alert, SubmitButton, TextField } from "./fields";
 import { Checkbox, focusFirstError, Honeypot, SuccessPanel, useSubmissionMeta } from "./form-parts";
@@ -23,22 +24,37 @@ export function IdeaForm({ doneAction }: { doneAction: (label: ReactNode) => Rea
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (pending) return;
-    const source = new FormData(e.currentTarget);
-    const fd = new FormData();
-    for (const name of ["studentName", "age", "guardianEmail", "ideaTitle", "ideaDescription", "guardianConsent", "website"]) {
-      const v = source.get(name);
-      if (typeof v === "string") fd.set(name, v);
-    }
-    fd.set("startedAt", meta.startedAt);
-    fd.set("submissionKey", meta.key());
-    if (file) fd.set("file", file, file.name);
-
-    setPending(true);
+    const fd = new FormData(e.currentTarget);
+    const text = (name: string) => {
+      const v = fd.get(name);
+      return typeof v === "string" ? v : "";
+    };
+    const input: IdeaInput = {
+      studentName: text("studentName"),
+      age: text("age"),
+      guardianEmail: text("guardianEmail"),
+      ideaTitle: text("ideaTitle"),
+      ideaDescription: text("ideaDescription"),
+      guardianConsent: fd.get("guardianConsent") === "on",
+      website: text("website"),
+      fillMs: meta.fillMs(),
+      submissionKey: meta.key(),
+    };
     setFormError(null);
+    // Instant feedback in the browser (before any upload); the backend re-validates everything.
+    const local = ideaSchema.safeParse(input);
+    if (!local.success) {
+      const fields = { ...fieldErrors(local.error), ...(errors.file ? { file: errors.file } : {}) };
+      setErrors(fields);
+      setFormError("Please check the highlighted fields.");
+      focusFirstError(formRef.current, fields);
+      return;
+    }
+    setPending(true);
     setErrors({});
-    const res = await postForm("/api/ideas", fd);
+    const res = await backend.submitIdea(input, file);
     setPending(false);
-    if (res.ok && typeof res.reference === "string") {
+    if (res.ok) {
       setReference(res.reference);
       return;
     }

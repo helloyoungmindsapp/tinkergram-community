@@ -64,8 +64,9 @@ export function useSubmissionMeta() {
     startedAt.current = Date.now();
   }, []);
   return {
-    get startedAt() {
-      return String(startedAt.current);
+    /** Milliseconds since the form was opened. */
+    fillMs() {
+      return startedAt.current ? Date.now() - startedAt.current : 0;
     },
     key() {
       key.current ??= crypto.randomUUID();

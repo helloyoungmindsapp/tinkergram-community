@@ -1,5 +1,5 @@
 /**
- * Membership rules shared by the registration form (client) and the server-side validation.
+ * Membership rules shared by the registration form (client) and the Apps Script backend (apps-script/Config.js must match).
  * Contains no secrets, so it is safe to import anywhere.
  */
 

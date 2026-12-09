@@ -55,9 +55,9 @@ export default function PrivacyPage() {
       <p>
         Registrations and idea submissions are stored in Google Sheets, and uploaded files in a private Google Drive folder,
         in a Google account [or Google Workspace] controlled by TinkerGram. Only authorised TinkerGram / YoungMinds team members
-        whose role requires it can open them. Files are never shared by link. The website is hosted on DigitalOcean. Google
-        and DigitalOcean act as our service providers [data processing terms to be confirmed], and data may be stored on
-        their servers outside India.
+        whose role requires it can open them. Files are never shared by link. The website is hosted on Cloudflare Pages, and
+        forms are received by a Google Apps Script service in the same Google account. Google and Cloudflare act as our
+        service providers [data processing terms to be confirmed], and data may be stored on their servers outside India.
       </p>
 
       <h2>6. How long we keep it</h2>
@@ -83,7 +83,8 @@ export default function PrivacyPage() {
       <h2>8. Security</h2>
       <p>
         Data is encrypted in transit (HTTPS). Forms are protected against automated abuse, uploaded files are checked for
-        type and size, and the storage credentials are kept only on our server. If a breach affecting your data occurs we
+        type and size, and access to the stored data stays inside TinkerGram&rsquo;s Google account: no passwords or keys are
+        placed in the website. If a breach affecting your data occurs we
         will inform you and the authorities as the law requires.
       </p>
 

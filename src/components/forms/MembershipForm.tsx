@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { COUNTRY_CODES, INDIAN_STATES, OUTSIDE_INDIA, PARENT_EXPECTATIONS_MAX, STUDENT_AGE } from "@/config/membership";
-import { postJson } from "@/lib/api-client";
+import { backend, type MembershipInput } from "@/lib/backend";
+import { fieldErrors, membershipSchema } from "@/lib/validation";
 import { Alert, SubmitButton, TextField } from "./fields";
 import { Checkbox, focusFirstError, Group, Honeypot, SuccessPanel, useSubmissionMeta } from "./form-parts";
 
@@ -24,28 +25,41 @@ export function MembershipForm({ exploreAction }: { exploreAction: (label: React
     e.preventDefault();
     if (pending) return; // duplicate clicks while a request is in flight
     const fd = new FormData(e.currentTarget);
-    const body = {
-      studentName: fd.get("studentName"),
-      age: fd.get("age"),
-      guardianName: fd.get("guardianName"),
-      guardianEmail: fd.get("guardianEmail"),
-      countryCode: fd.get("countryCode"),
-      phone: fd.get("phone"),
-      city: fd.get("city"),
-      state: fd.get("state"),
-      parentExpectations: fd.get("parentExpectations"),
+    const text = (name: string) => {
+      const v = fd.get(name);
+      return typeof v === "string" ? v : "";
+    };
+    const input: MembershipInput = {
+      studentName: text("studentName"),
+      age: text("age"),
+      guardianName: text("guardianName"),
+      guardianEmail: text("guardianEmail"),
+      countryCode: text("countryCode"),
+      phone: text("phone"),
+      city: text("city"),
+      state: text("state"),
+      parentExpectations: text("parentExpectations"),
       confirmGuardian: fd.get("confirmGuardian") === "on",
       acceptPolicies: fd.get("acceptPolicies") === "on",
-      website: fd.get("website"),
-      startedAt: meta.startedAt,
+      website: text("website"),
+      fillMs: meta.fillMs(),
       submissionKey: meta.key(),
     };
-    setPending(true);
     setFormError(null);
+    // Instant feedback in the browser; the backend re-validates everything.
+    const local = membershipSchema.safeParse(input);
+    if (!local.success) {
+      const fields = fieldErrors(local.error);
+      setErrors(fields);
+      setFormError("Please check the highlighted fields.");
+      focusFirstError(formRef.current, fields);
+      return;
+    }
+    setPending(true);
     setErrors({});
-    const res = await postJson("/api/membership", body);
+    const res = await backend.submitMembership(input);
     setPending(false);
-    if (res.ok && typeof res.reference === "string") {
+    if (res.ok) {
       setReference(res.reference);
       return;
     }

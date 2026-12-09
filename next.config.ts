@@ -1,24 +1,24 @@
 import type { NextConfig } from "next";
 
-const securityHeaders = [
-  { key: "X-Content-Type-Options", value: "nosniff" },
-  { key: "X-Frame-Options", value: "DENY" },
-  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), interest-cohort=()" },
-  { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
-];
+/**
+ * Static export for Cloudflare Pages: `next build` writes plain HTML/CSS/JS to out/.
+ * There is no server: forms post directly to the Google Apps Script web app (apps-script/).
+ * Security headers are in public/_headers (applied by Cloudflare Pages).
+ */
+const appsScriptUrl = process.env.NEXT_PUBLIC_APPS_SCRIPT_URL?.trim() ?? "";
+
+if (appsScriptUrl && !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(appsScriptUrl) && !/^http:\/\/localhost:\d+\/?$/.test(appsScriptUrl)) {
+  throw new Error("NEXT_PUBLIC_APPS_SCRIPT_URL must be the web app URL: https://script.google.com/macros/s/<deployment id>/exec");
+}
+// A Cloudflare Pages build (CF_PAGES=1) without the backend URL would publish forms that cannot submit.
+if (process.env.CF_PAGES && !appsScriptUrl.startsWith("https://")) {
+  throw new Error("Set NEXT_PUBLIC_APPS_SCRIPT_URL (the Apps Script /exec URL) in the Cloudflare Pages build settings.");
+}
 
 const nextConfig: NextConfig = {
-  // Self-contained server bundle for PM2 on the Droplet (see docs/DEPLOYMENT.md).
-  output: "standalone",
+  output: "export",
+  images: { unoptimized: true },
   poweredByHeader: false,
-  async headers() {
-    return [
-      { source: "/:path*", headers: securityHeaders },
-      // Form submissions carry personal data: never cache API responses.
-      { source: "/api/:path*", headers: [{ key: "Cache-Control", value: "no-store" }, { key: "X-Robots-Tag", value: "noindex" }] },
-    ];
-  },
 };
 
 export default nextConfig;

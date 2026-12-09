@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/** UI tests for the two popups (jsdom + Testing Library). The API is mocked with a fake fetch. */
+/** UI tests for the two popups (jsdom + Testing Library). The Apps Script backend is replaced by a fake fetch. */
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
@@ -15,6 +15,8 @@ vi.mock("next/link", () => ({
     </a>
   ),
 }));
+
+const BACKEND_URL = "https://script.google.com/macros/s/TEST-DEPLOYMENT/exec";
 
 type Reply = { status: number; body: Record<string, unknown> };
 let replies: Reply[] = [];
@@ -161,8 +163,10 @@ describe("Become a Member popup", () => {
     expect(document.activeElement).toBe(screen.getByText("Welcome to TinkerGram!"));
 
     const sent = JSON.parse(String(requests[0].init.body));
-    expect(requests[0].url).toBe("/api/membership");
-    expect(sent).toMatchObject({ studentName: "Aarav Sharma", state: "Maharashtra", confirmGuardian: true, acceptPolicies: true });
+    expect(requests[0].url).toBe(BACKEND_URL);
+    expect(requests[0].init.headers).toEqual({ "Content-Type": "text/plain;charset=utf-8" });
+    expect(sent).toMatchObject({ type: "membership", studentName: "Aarav Sharma", state: "Maharashtra", confirmGuardian: true, acceptPolicies: true, website: "" });
+    expect(typeof sent.fillMs).toBe("number");
     expect(sent.submissionKey).toMatch(/^[0-9a-f-]{36}$/);
 
     await user.click(screen.getByRole("button", { name: "Explore Challenges" }));
@@ -220,6 +224,15 @@ describe("Become a Member popup", () => {
   });
 });
 
+async function fillIdea(user: ReturnType<typeof userEvent.setup>, q: ReturnType<typeof within>) {
+  await user.type(q.getByLabelText("Student name"), "Meera Iyer");
+  await user.type(q.getByLabelText("Age"), "10");
+  await user.type(q.getByLabelText("Parent / guardian email"), "parent@example.com");
+  await user.type(q.getByLabelText("Idea title"), "Singing umbrella");
+  await user.type(q.getByLabelText("Tell us about your idea"), "It plays a song when raindrops land on it.");
+  await user.click(q.getByLabelText(/My parent or guardian knows/));
+}
+
 describe("Submit a Silly Idea popup", () => {
   const png = () => new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3])], "sketch.png", { type: "image/png" });
   const fileInput = () => screen.getByRole("dialog").querySelector<HTMLInputElement>('input[type="file"]')!;
@@ -251,7 +264,7 @@ describe("Submit a Silly Idea popup", () => {
     const user = renderPage();
     await user.click(screen.getByRole("link", { name: "Submit a Silly Idea" }));
     fireEvent.change(fileInput(), { target: { files: [new File(["GIF89a"], "funny.gif", { type: "image/gif" })] } });
-    expect(await screen.findByText("Please choose a JPG, PNG, WEBP image or a PDF.")).toBeTruthy();
+    expect(await screen.findByText("Please choose a JPG, PNG or WEBP image, a PDF or a Word (DOCX) document.")).toBeTruthy();
 
     const big = new File([new Uint8Array(10 * 1024 * 1024 + 1)], "huge.png", { type: "image/png" });
     fireEvent.change(fileInput(), { target: { files: [big] } });
@@ -259,7 +272,7 @@ describe("Submit a Silly Idea popup", () => {
     expect(screen.queryByText("huge.png")).toBeNull();
   });
 
-  it("submits the idea with its file as multipart form data and shows the success message", async () => {
+  it("submits the idea with its file (base64) to the backend and shows the success message", async () => {
     const user = renderPage();
     await user.click(screen.getByRole("link", { name: "Submit a Silly Idea" }));
     const q = within(screen.getByRole("dialog"));
@@ -277,21 +290,32 @@ describe("Submit a Silly Idea popup", () => {
     expect(screen.getByText(/no idea is too silly to explore/)).toBeTruthy();
     expect(screen.getByText("SI-2026-00001")).toBeTruthy();
 
-    const body = requests[0].init.body as FormData;
-    expect(requests[0].url).toBe("/api/ideas");
-    expect(body.get("ideaTitle")).toBe("Singing umbrella");
-    expect(body.get("guardianConsent")).toBe("on");
-    expect((body.get("file") as File).name).toBe("sketch.png");
+    const body = JSON.parse(String(requests[0].init.body));
+    expect(requests[0].url).toBe(BACKEND_URL);
+    expect(body).toMatchObject({ type: "idea", ideaTitle: "Singing umbrella", guardianConsent: true });
+    expect(body.file.name).toBe("sketch.png");
+    expect(Buffer.from(body.file.base64, "base64")).toEqual(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]));
   });
 
   it("shows a clear message when Google Drive is unavailable", async () => {
     const user = renderPage();
     await user.click(screen.getByRole("link", { name: "Submit a Silly Idea" }));
     const q = within(screen.getByRole("dialog"));
-    await user.type(q.getByLabelText("Student name"), "Meera Iyer");
-    replies.push({ status: 503, body: { ok: false, code: "DRIVE_UNAVAILABLE", message: "We couldn't upload your file right now, so your idea hasn't been submitted yet." } });
+    await fillIdea(user, q);
+    replies.push({ status: 200, body: { ok: false, code: "DRIVE_UNAVAILABLE", message: "We couldn't upload your file right now, so your idea hasn't been submitted yet." } });
     await user.click(q.getByRole("button", { name: "Submit my idea" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("hasn't been submitted yet");
     expect(screen.queryByText("Your idea has landed at TinkerGram!")).toBeNull();
+  });
+
+  it("checks the form in the browser first and sends nothing while fields are invalid", async () => {
+    const user = renderPage();
+    await user.click(screen.getByRole("link", { name: "Submit a Silly Idea" }));
+    const q = within(screen.getByRole("dialog"));
+    await user.type(q.getByLabelText("Student name"), "Meera Iyer");
+    await user.click(q.getByRole("button", { name: "Submit my idea" }));
+    expect(await screen.findByText("Please check the highlighted fields.")).toBeTruthy();
+    expect(q.getByLabelText("Idea title")).toHaveAttribute("aria-invalid", "true");
+    expect(requests).toHaveLength(0);
   });
 });
