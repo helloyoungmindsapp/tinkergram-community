@@ -1,8 +1,22 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "@/config/site";
+import { challengeHref, challenges } from "@/content/challenges";
+import { happeningHref, happenings } from "@/content/happenings";
 
 export const dynamic = "force-static";
 
+/** Every page, including one entry per challenge and per What's Happening item. */
 export default function sitemap(): MetadataRoute.Sitemap {
-  return ["", "/register", "/submit-idea", "/privacy", "/terms"].map((p) => ({ url: `${siteConfig.url}${p}` }));
+  const paths = [
+    "/",
+    "/challenges/",
+    "/whats-happening/",
+    "/submit-idea/",
+    "/register/",
+    "/privacy/",
+    "/terms/",
+    ...challenges.map((c) => challengeHref(c.slug)),
+    ...happenings.map((h) => happeningHref(h.slug)),
+  ];
+  return paths.map((p) => ({ url: `${siteConfig.url}${p}` }));
 }

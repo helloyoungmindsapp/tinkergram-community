@@ -48,7 +48,7 @@ jobs:
 
       - name: Check the export
         run: |
-          for f in index.html 404.html register.html submit-idea.html privacy.html terms.html .nojekyll robots.txt sitemap.xml brand/tinkergram-logo.svg; do
+          for f in index.html 404.html register/index.html submit-idea/index.html privacy/index.html terms/index.html challenges/index.html whats-happening/index.html .nojekyll robots.txt sitemap.xml brand/tinkergram-logo.svg; do
             test -e "out/$f" || { echo "missing out/$f"; exit 1; }
           done
           if grep -rlE "refresh_token|client_secret|PRIVATE KEY|postgres(ql)?://" out; then echo "unexpected secret-like text in out/"; exit 1; fi

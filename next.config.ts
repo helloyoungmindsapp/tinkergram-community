@@ -20,6 +20,9 @@ if (basePath && !/^\/[\w-]+$/.test(basePath)) {
 
 const nextConfig: NextConfig = {
   output: "export",
+  // Every page is exported as <path>/index.html, so /challenges/<slug>/ works when shared, opened directly or
+  // refreshed on GitHub Pages (which also redirects /challenges/<slug> to it).
+  trailingSlash: true,
   basePath: basePath || undefined,
   images: { unoptimized: true },
   poweredByHeader: false,

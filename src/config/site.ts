@@ -10,7 +10,7 @@ import { withBase } from "@/lib/base-path";
  * Never invent a destination URL here.
  */
 
-function configuredUrl(value: string | undefined): string | null {
+export function configuredUrl(value: string | undefined): string | null {
   if (!value) return null;
   try {
     const url = new URL(value.trim());
@@ -51,42 +51,3 @@ export const siteConfig = {
   },
 
 } as const;
-
-export type Challenge = {
-  slug: string;
-  title: string;
-  intro: string;
-  /** Configured destination, or null for "coming soon". */
-  url: string | null;
-  cover: "christmas-2050" | "upgrade-2027";
-  /** Presentation only: short theme label, the three steps shown on the card, and the card's accent. */
-  theme: string;
-  steps: [string, string, string];
-  accent: "indigo" | "sun";
-};
-
-/** "This Week in TinkerGram" challenges. Each has its own configurable destination. */
-export const weeklyChallenges: Challenge[] = [
-  {
-    slug: "christmas-in-2050",
-    title: "Christmas in 2050",
-    intro:
-      "Snow-making drones? Gifts printed at home? Imagine how families will celebrate Christmas in 2050 — and invent one thing that would make it better.",
-    url: configuredUrl(process.env.CHALLENGE_CHRISTMAS_2050_URL),
-    cover: "christmas-2050",
-    theme: "Future thinking",
-    steps: ["Imagine", "Invent", "Share"],
-    accent: "indigo",
-  },
-  {
-    slug: "the-2027-upgrade",
-    title: "The 2027 Upgrade",
-    intro:
-      "If you could ship one upgrade to your school, street or city in 2027, what would it be? Spot a problem, design the fix, and show how it works.",
-    url: configuredUrl(process.env.CHALLENGE_2027_UPGRADE_URL),
-    cover: "upgrade-2027",
-    theme: "Real-world fix",
-    steps: ["Spot", "Design", "Show"],
-    accent: "sun",
-  },
-];

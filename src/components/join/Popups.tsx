@@ -27,11 +27,8 @@ export function PopupProvider({ children }: { children: ReactNode }) {
 
   const exploreChallenges = useCallback(() => {
     setKind(null);
-    // Wait for the modal to restore scrolling before moving to the challenges section.
-    requestAnimationFrame(() => {
-      if (pathname === "/") document.getElementById("challenges")?.scrollIntoView({ behavior: "smooth", block: "start" });
-      else router.push("/#challenges");
-    });
+    // Close the popup and open the Challenges page (already there: just close).
+    if (pathname?.replace(/\/$/, "") !== "/challenges") router.push("/challenges/");
   }, [pathname, router]);
 
   const value = useMemo(() => ({ open }), [open]);

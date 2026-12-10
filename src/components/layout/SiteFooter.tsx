@@ -3,6 +3,7 @@ import { PopupLink } from "@/components/join/Popups";
 import { Logo } from "@/components/ui/Logo";
 import { ArrowUpRightIcon, InstagramIcon } from "@/components/ui/icons";
 import { siteConfig } from "@/config/site";
+import { FooterBand } from "./FooterBand";
 
 const HEADING = "text-[13px] font-extrabold uppercase tracking-[0.14em] text-brand";
 const LINK =
@@ -13,36 +14,9 @@ export function SiteFooter() {
   const { contact, parentOrganisation, social } = siteConfig;
   return (
     <footer className="mt-auto bg-white">
-      {/* Invitation band */}
-      <div className="container-page pt-14 sm:pt-20">
-        <div className="bg-dots-light relative overflow-hidden rounded-[2rem] bg-brand px-6 py-10 text-white sm:px-12 sm:py-12">
-          <div aria-hidden className="absolute -top-24 -right-24 h-44 w-44 rounded-full border-[22px] border-sun" />
-          <div className="relative grid items-center gap-8 xl:grid-cols-[1.3fr_1fr]">
-            <div>
-              <h2 className="font-display text-3xl leading-tight font-extrabold tracking-[-0.005em] sm:text-4xl">
-                Got an idea that sounds a little silly?
-              </h2>
-              <p className="mt-3 max-w-xl text-lg leading-relaxed text-white/80">
-                Those are often the best ones. Share it with TinkerGram, or join the community to take on every new challenge.
-              </p>
-            </div>
-            <div className="flex flex-col gap-3 sm:flex-row xl:justify-end">
-              <PopupLink kind="idea" href="/submit-idea" className="btn-primary px-6 py-3 text-base whitespace-nowrap">
-                Submit a Silly Idea
-              </PopupLink>
-              <PopupLink
-                kind="membership"
-                href="/register"
-                className="btn border-2 border-white/70 px-6 py-3 text-base whitespace-nowrap text-white hover:-translate-y-0.5 hover:border-white hover:bg-white/10"
-              >
-                Become a Member
-              </PopupLink>
-            </div>
-          </div>
-        </div>
-      </div>
+      <FooterBand />
 
-      <div className="container-page grid gap-12 pt-16 pb-14 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1.2fr] lg:gap-16">
+      <div className="container-page grid gap-12 pt-16 pb-14 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1.1fr_1.2fr] lg:gap-12">
         {/* Brand */}
         <div className="max-w-sm sm:col-span-2 lg:col-span-1">
           <Logo size="lg" withName />
@@ -58,26 +32,56 @@ export function SiteFooter() {
             Explore
           </h2>
           <ul className="mt-5 space-y-3.5">
+            {[
+              { href: "/", label: "Home" },
+              { href: "/whats-happening/", label: "What's Happening" },
+              { href: "/challenges/", label: "Challenges" },
+            ].map((l) => (
+              <li key={l.href}>
+                <Link className={LINK} href={l.href}>
+                  {l.label}
+                </Link>
+              </li>
+            ))}
             <li>
-              <Link className={LINK} href="/">
-                Home
-              </Link>
+              <PopupLink kind="idea" href="/submit-idea/" className={LINK}>
+                Submit an Idea
+              </PopupLink>
             </li>
             <li>
-              <Link className={LINK} href="/#challenges">
-                Challenges
-              </Link>
-            </li>
-            <li>
-              <PopupLink kind="membership" href="/register" className={LINK}>
+              <PopupLink kind="membership" href="/register/" className={LINK}>
                 Become a Member
               </PopupLink>
             </li>
           </ul>
         </nav>
 
+        {/* Parents */}
+        <nav aria-labelledby="footer-parents">
+          <h2 id="footer-parents" className={HEADING}>
+            Parents &amp; guardians
+          </h2>
+          <ul className="mt-5 space-y-3.5">
+            <li>
+              <Link className={LINK} href="/#parents">
+                How we keep students safe
+              </Link>
+            </li>
+            <li>
+              <Link className={LINK} href="/privacy/">
+                Privacy Policy
+              </Link>
+            </li>
+            <li>
+              <Link className={LINK} href="/terms/">
+                Terms and Conditions
+              </Link>
+            </li>
+          </ul>
+        </nav>
+
         {/* Follow */}
-        <div>
+        <div className="sm:col-span-2 lg:col-span-1">
           <h2 className={HEADING}>Follow us</h2>
           <a
             href={social.instagram.url}
@@ -121,12 +125,12 @@ export function SiteFooter() {
           </div>
           <ul className="flex flex-wrap gap-x-6 gap-y-2 font-semibold">
             <li>
-              <Link className={LINK_SMALL} href="/privacy">
+              <Link className={LINK_SMALL} href="/privacy/">
                 Privacy Policy
               </Link>
             </li>
             <li>
-              <Link className={LINK_SMALL} href="/terms">
+              <Link className={LINK_SMALL} href="/terms/">
                 Terms and Conditions
               </Link>
             </li>
