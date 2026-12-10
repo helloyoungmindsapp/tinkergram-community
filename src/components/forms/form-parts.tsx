@@ -6,14 +6,14 @@ import { useEffect, useRef, type ReactNode } from "react";
 export function Group({ step, title, description, children }: { step: number; title: string; description?: string; children: ReactNode }) {
   return (
     <fieldset className="min-w-0">
-      <legend className="flex items-center gap-3 font-display text-xl font-bold tracking-[-0.005em] text-brand">
-        <span aria-hidden className="grid h-8 w-8 place-items-center rounded-full bg-sun text-sm font-black text-brand-ink">
+      <legend className="h-display flex w-full items-center gap-3 border-b-2 border-brand pb-3 text-[1.35rem] text-brand">
+        <span aria-hidden className="grid size-8 place-items-center rounded-full border-2 border-brand-night bg-sun font-mono text-sm font-bold text-brand-night">
           {step}
         </span>
         {title}
       </legend>
       {description && <p className="mt-2 text-[15px] text-brand-muted">{description}</p>}
-      <div className="mt-4 grid gap-5">{children}</div>
+      <div className="mt-5 grid gap-5">{children}</div>
     </fieldset>
   );
 }
@@ -101,17 +101,17 @@ export function SuccessPanel({
   }, []);
   return (
     <div className="py-2 text-center sm:py-6" role="status" aria-live="polite">
-      <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-sun" aria-hidden>
+      <div className="mx-auto grid size-16 place-items-center rounded-lg border-2 border-brand-night bg-sun shadow-[3px_3px_0_var(--color-brand-night)]" aria-hidden>
         <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#24255a" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
           <path d="m5 12.5 4.5 4.5L19 7.5" />
         </svg>
       </div>
-      <h3 ref={ref} tabIndex={-1} className="mt-5 font-display text-2xl font-extrabold tracking-[-0.005em] text-brand outline-none sm:text-3xl">
+      <h3 ref={ref} tabIndex={-1} className="h-display mt-6 text-2xl text-brand outline-none sm:text-3xl">
         {heading}
       </h3>
       <div className="mx-auto mt-3 max-w-md text-[16px] leading-relaxed text-brand-ink">{children}</div>
-      <div className="mx-auto mt-6 max-w-xs rounded-xl border-2 border-dashed border-brand-line bg-brand-soft/60 px-4 py-3">
-        <p className="text-xs font-extrabold tracking-[0.12em] text-brand-muted uppercase">{referenceLabel}</p>
+      <div className="mx-auto mt-6 max-w-xs rounded-lg border-2 border-dashed border-brand bg-paper px-4 py-3">
+        <p className="tag text-brand-muted">{referenceLabel}</p>
         <p className="mt-1 font-mono text-2xl font-black tracking-wider text-brand select-all">{reference}</p>
       </div>
       <p className="mt-2 text-sm text-brand-muted">Please keep this reference for your records.</p>

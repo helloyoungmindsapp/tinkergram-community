@@ -1,8 +1,12 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowLeft, ArrowRight } from "./glyphs";
+import { Ruler, Tag } from "./Kit";
 
-/** Top of an inner page: eyebrow chip, big title, intro, optional actions and artwork. */
+/**
+ * Top of an inner page: a blueprint band (indigo with a white grid) with the page's label, title and intro,
+ * optional actions, and optional artwork on the right. Ends in a ruler strip.
+ */
 export function PageHero({
   eyebrow,
   title,
@@ -10,6 +14,7 @@ export function PageHero({
   children,
   aside,
   back,
+  compact = false,
 }: {
   eyebrow: string;
   title: ReactNode;
@@ -17,37 +22,37 @@ export function PageHero({
   children?: ReactNode;
   aside?: ReactNode;
   back?: { href: string; label: string };
+  compact?: boolean;
 }) {
   return (
-    <section className="relative overflow-hidden border-b border-brand-line/70 bg-paper">
-      <div aria-hidden className="bg-dots absolute inset-0 [mask-image:linear-gradient(to_bottom,black,transparent_85%)] opacity-70" />
-      <div aria-hidden className="absolute -right-20 -bottom-24 h-64 w-64 rounded-full border-[28px] border-sun/80 sm:h-80 sm:w-80" />
-      <div className={`container-page relative py-12 sm:py-16 ${aside ? "grid items-center gap-10 lg:grid-cols-[1.25fr_1fr]" : ""}`}>
+    <section className="blueprint relative overflow-hidden">
+      <div
+        className={`container-page relative ${compact ? "pt-10 pb-14 sm:pt-12 sm:pb-16" : "pt-12 pb-16 sm:pt-16 sm:pb-24"} ${aside ? "grid items-center gap-12 lg:grid-cols-[1.15fr_1fr] lg:gap-16" : ""}`}
+      >
         <div className="max-w-3xl">
           {back && (
-            <Link href={back.href} className="-mt-2 mb-4 inline-flex items-center gap-1.5 py-2.5 text-sm font-extrabold text-brand-muted hover:text-brand">
+            <Link href={back.href} className="-mt-2 mb-6 inline-flex min-h-11 items-center gap-2 text-sm font-extrabold text-white/75 hover:text-white">
               <ArrowLeft size={16} />
               {back.label}
             </Link>
           )}
-          <p className="chip">
-            <span aria-hidden className="h-2 w-2 rounded-full bg-sun ring-2 ring-sun/30" />
-            {eyebrow}
-          </p>
-          <h1 className="mt-5 font-display text-[2.6rem] leading-[1.02] font-extrabold tracking-[-0.005em] text-brand sm:text-6xl">{title}</h1>
-          {intro && <div className="mt-5 max-w-2xl text-lg leading-relaxed text-brand-ink/85 sm:text-xl">{intro}</div>}
-          {children && <div className="mt-8">{children}</div>}
+          <Tag light index="TG">{eyebrow}</Tag>
+          <h1 className={`h-display mt-5 leading-[0.98] text-white ${compact ? "text-[2.5rem] sm:text-[3.4rem]" : "text-[2.75rem] sm:text-6xl lg:text-[4.4rem]"}`}>{title}</h1>
+          {intro && <div className="mt-6 max-w-2xl text-lg leading-relaxed text-white/80 sm:text-xl">{intro}</div>}
+          {children && <div className="mt-9">{children}</div>}
         </div>
         {aside}
       </div>
+      <Ruler light className="absolute inset-x-0 bottom-0" />
     </section>
   );
 }
 
-/** Section title block with an optional "see all" link on the right. */
+/** Section title block: annotation label, big title, intro, and an optional link on the right. */
 export function SectionHeading({
   id,
   eyebrow,
+  index,
   title,
   intro,
   link,
@@ -55,41 +60,51 @@ export function SectionHeading({
 }: {
   id: string;
   eyebrow: string;
+  index?: string;
   title: ReactNode;
   intro?: ReactNode;
   link?: { href: string; label: string };
   invert?: boolean;
 }) {
   return (
-    <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
-      <div className="max-w-2xl">
-        <p className={`text-[13px] font-extrabold tracking-[0.14em] uppercase ${invert ? "text-sun" : "text-brand-muted"}`}>{eyebrow}</p>
-        <h2 id={id} className={`mt-3 font-display text-[2.15rem] leading-[1.08] font-extrabold tracking-[-0.005em] sm:text-5xl ${invert ? "text-white" : "text-brand"}`}>
+    <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+      <div className="max-w-3xl">
+        <Tag light={invert} index={index}>
+          {eyebrow}
+        </Tag>
+        <h2 id={id} className={`h-display mt-4 text-[2.25rem] leading-[1.02] sm:text-5xl lg:text-[3.35rem] ${invert ? "text-white" : "text-brand"}`}>
           {title}
         </h2>
-        {intro && <p className={`mt-4 text-lg leading-relaxed ${invert ? "text-white/80" : "text-brand-ink/85"}`}>{intro}</p>}
+        {intro && <p className={`mt-5 max-w-2xl text-lg leading-relaxed ${invert ? "text-white/80" : "text-brand-ink/80"}`}>{intro}</p>}
       </div>
-      {link && (
-        <Link
-          href={link.href}
-          className={`group inline-flex min-h-11 shrink-0 items-center gap-1.5 font-extrabold underline decoration-2 underline-offset-[6px] ${invert ? "text-white decoration-sun" : "text-brand decoration-sun hover:decoration-brand"}`}
-        >
-          {link.label}
-          <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
-        </Link>
-      )}
+      {link && <ArrowLink href={link.href} invert={invert}>{link.label}</ArrowLink>}
     </div>
   );
 }
 
-/** Friendly placeholder for a list with nothing in it yet. Never filled with made-up items. */
-export function EmptyState({ icon, title, children }: { icon: ReactNode; title: string; children?: ReactNode }) {
+/** Text link with an arrow and a yellow underline. */
+export function ArrowLink({ href, children, invert = false, className = "" }: { href: string; children: ReactNode; invert?: boolean; className?: string }) {
   return (
-    <div className="flex flex-col items-start gap-4 rounded-[1.5rem] border-2 border-dashed border-brand-line bg-white p-6 sm:flex-row sm:items-center sm:p-8">
-      <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-sun-soft text-brand">{icon}</span>
+    <Link
+      href={href}
+      className={`group inline-flex min-h-11 shrink-0 items-center gap-2 font-extrabold underline decoration-sun decoration-[3px] underline-offset-[7px] ${invert ? "text-white" : "text-brand hover:decoration-brand"} ${className}`}
+    >
+      {children}
+      <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
+    </Link>
+  );
+}
+
+/** Placeholder for a list with nothing in it yet. Never filled with made-up items. */
+export function EmptyState({ icon, title, children, invert = false }: { icon: ReactNode; title: string; children?: ReactNode; invert?: boolean }) {
+  return (
+    <div
+      className={`flex flex-col items-start gap-5 rounded-xl border-2 border-dashed p-6 sm:flex-row sm:items-center sm:p-8 ${invert ? "border-white/30 text-white" : "border-brand/25 bg-white"}`}
+    >
+      <span className="grid size-14 shrink-0 place-items-center rounded-lg border-2 border-brand-night bg-sun text-brand-night shadow-[3px_3px_0_var(--color-brand-night)]">{icon}</span>
       <div>
-        <p className="font-display text-xl font-bold text-brand">{title}</p>
-        {children && <div className="mt-1.5 text-[15.5px] leading-relaxed text-brand-muted">{children}</div>}
+        <p className={`h-display text-2xl ${invert ? "text-white" : "text-brand"}`}>{title}</p>
+        {children && <div className={`mt-1.5 text-[16px] leading-relaxed ${invert ? "text-white/75" : "text-brand-ink/75"}`}>{children}</div>}
       </div>
     </div>
   );

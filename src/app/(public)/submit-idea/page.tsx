@@ -17,7 +17,11 @@ export default function SubmitIdeaPage() {
   return (
     <FormPage
       eyebrow="Submit an Idea"
-      title="Got a Silly Idea?"
+      title={
+        <>
+          Got a <span className="hl text-brand-night">Silly</span> Idea?
+        </>
+      }
       intro="Every great innovation starts with an idea. Share yours with TinkerGram. No idea is too silly!"
       aside={
         <>

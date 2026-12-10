@@ -47,7 +47,7 @@ export function HappeningCover({ category, image, eager = false }: { category: H
         <path d="M40 60 C 120 40, 150 150, 250 120" stroke={fg} strokeWidth="3" strokeDasharray="2 10" strokeLinecap="round" fill="none" opacity="0.7" />
       </svg>
       <div className="absolute inset-0 grid place-items-center">
-        <span className="grid size-20 place-items-center rounded-3xl bg-white shadow-[0_16px_30px_-18px_rgba(0,0,0,0.5)] -rotate-6 sm:size-24" style={{ color: "#3F408C" }}>
+        <span className="grid size-20 place-items-center rounded-xl border-2 border-[#1D1E4A] bg-white shadow-[4px_4px_0_#1D1E4A] -rotate-6 sm:size-24" style={{ color: "#3F408C" }}>
           <Icon size={44} strokeWidth={2} />
         </span>
       </div>

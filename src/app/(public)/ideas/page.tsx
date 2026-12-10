@@ -21,9 +21,7 @@ export default function IdeasPage() {
         eyebrow="Ideas from the community"
         title={
           <>
-            Made by young tinkerers.
-            <br className="hidden sm:block" />{" "}
-            <span className="text-brand-muted">Shared with permission.</span>
+            Made by young tinkerers. <span className="hl text-brand-night">Pinned</span> with permission.
           </>
         }
         intro="Drawings, models, designs and big plans from TinkerGram members. Get inspired, then make your own."
@@ -39,16 +37,16 @@ export default function IdeasPage() {
           </PopupLink>
           <Link
             href="/challenges/"
-            className="btn-secondary px-6 py-3 text-base"
+            className="btn-light px-6 py-3 text-base"
           >
             Explore Challenges
           </Link>
         </div>
       </PageHero>
 
-      <section aria-label="Ideas" className="container-page py-14 sm:py-20">
+      <section aria-label="Ideas" className="bg-grid bg-paper"><div className="container-page section-y">
         {items.length ? (
-          <ul className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
             {items.map((item, i) => (
               <li key={item.id}>
                 <ShowcaseCard item={item} index={i} />
@@ -56,16 +54,16 @@ export default function IdeasPage() {
             ))}
           </ul>
         ) : (
-          <div className="mx-auto max-w-2xl">
+          <div className="max-w-3xl">
             <ShowcaseEmpty />
           </div>
         )}
-        <p className="mx-auto mt-14 flex max-w-2xl items-start gap-3 rounded-2xl bg-brand-soft p-5 text-[15px] leading-relaxed text-brand-ink">
+        <p className="mt-16 flex max-w-2xl items-start gap-3 border-l-4 border-sun bg-white p-5 text-[15px] leading-relaxed text-brand-ink">
           <Shield size={22} className="mt-0.5 shrink-0 text-brand" />
           We only show an idea after the student&apos;s parent or guardian says
           yes, and never show surnames, schools, faces or contact details.
         </p>
-      </section>
+      </div></section>
     </>
   );
 }

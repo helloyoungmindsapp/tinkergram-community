@@ -1,6 +1,11 @@
 @import "tailwindcss";
 
 /*
+ * TinkerGram design system: "the workshop blueprint" (see docs/DESIGN-SYSTEM.md).
+ * Paper (white + faint graph grid) and Blueprint (indigo + white grid) surfaces alternate; yellow is the
+ * highlighter and the action colour, never a large background. Corners are small (6–12px), edges are
+ * hairlines, buttons have a firm offset shadow like a stamped part.
+ *
  * TinkerGram design tokens.
  * Brand colours: Primary Indigo #3F408C, Accent Yellow #FED700, White #FFFFFF.
  * Every other value below is a tint/shade of those, used for text hierarchy,
@@ -25,6 +30,8 @@
 
   --font-sans: var(--font-nunito), ui-rounded, "Segoe UI", system-ui, sans-serif;
   --font-display: var(--font-rounded), var(--font-nunito), "Segoe UI", system-ui, sans-serif;
+  /* Annotation labels only ("01 / DISCOVER"): the system monospace, no extra web font. */
+  --font-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
 
   --animate-rise: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-pop: pop 0.28s cubic-bezier(0.2, 0.8, 0.25, 1) both;
@@ -98,57 +105,30 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Reusable component styles. Defined as Tailwind utilities so they can be composed. */
+/* ---------------------------------------------------------------------------------------------
+   Layout
+   --------------------------------------------------------------------------------------------- */
 @utility container-page {
-  @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+  @apply mx-auto w-full max-w-[76rem] px-5 sm:px-8 lg:px-10;
+}
+@utility section-y {
+  @apply py-20 sm:py-28;
 }
 
-/* Buttons: pill-shaped, with a firm "pressable" edge instead of glows or gradients. */
-@utility btn {
-  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-[15px] font-extrabold transition duration-200 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60;
+/* Surfaces. Paper: white with a faint graph grid. Blueprint: indigo with a white grid. */
+@utility bg-grid {
+  background-image:
+    linear-gradient(rgb(63 64 140 / 0.075) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(63 64 140 / 0.075) 1px, transparent 1px);
+  background-size: 32px 32px;
 }
-@utility btn-primary {
-  @apply btn bg-sun text-brand-night shadow-[inset_0_-3px_0_var(--color-sun-dark)] hover:-translate-y-0.5 hover:bg-[#ffdd1f] hover:shadow-[inset_0_-3px_0_var(--color-sun-dark),0_8px_18px_-10px_rgba(63,64,140,0.55)];
+@utility bg-grid-light {
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.075) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.075) 1px, transparent 1px);
+  background-size: 32px 32px;
 }
-@utility btn-secondary {
-  @apply btn border-2 border-brand bg-white text-brand hover:-translate-y-0.5 hover:bg-brand-soft;
-}
-@utility btn-indigo {
-  @apply btn bg-brand text-white shadow-[inset_0_-3px_0_var(--color-brand-night)] hover:-translate-y-0.5 hover:bg-brand-dark hover:shadow-[inset_0_-3px_0_var(--color-brand-night),0_8px_18px_-10px_rgba(29,30,74,0.6)];
-}
-@utility btn-ghost {
-  @apply btn px-3 text-brand hover:bg-brand-soft;
-}
-
-@utility field-label {
-  @apply mb-1.5 block text-[15px] font-bold text-brand-ink;
-}
-@utility field-hint {
-  @apply mt-1 text-sm text-brand-muted;
-}
-@utility field-error {
-  @apply mt-1.5 text-sm font-semibold text-danger;
-}
-@utility input {
-  @apply block min-h-12 w-full rounded-xl border-2 border-brand-line bg-white px-3.5 py-2.5 text-base text-brand-ink transition-colors placeholder:text-brand-muted/70 hover:border-brand/40 focus:border-brand focus:ring-4 focus:ring-sun/45 focus:outline-none;
-  &[aria-invalid="true"] {
-    @apply border-danger focus:ring-danger/15;
-  }
-}
-@utility link {
-  @apply font-bold text-brand underline decoration-sun decoration-2 underline-offset-4 hover:decoration-brand;
-}
-@utility eyebrow {
-  @apply text-sm font-extrabold tracking-[0.12em] text-brand-muted uppercase;
-}
-/* Small pill label, e.g. "Open challenges". */
-@utility chip {
-  @apply inline-flex items-center gap-2 rounded-full border border-brand-line bg-white px-3 py-1 text-[13px] font-extrabold tracking-[0.06em] text-brand uppercase;
-}
-@utility panel {
-  @apply rounded-2xl border border-brand-line bg-white;
-}
-/* Fine dot grid, a nod to graph paper and the tinkerer's workbench. */
+/* Kept for small illustrations. */
 @utility bg-dots {
   background-image: radial-gradient(rgb(63 64 140 / 0.16) 1.2px, transparent 1.3px);
   background-size: 22px 22px;
@@ -157,9 +137,93 @@ body {
   background-image: radial-gradient(rgb(255 255 255 / 0.14) 1.2px, transparent 1.3px);
   background-size: 22px 22px;
 }
+@utility blueprint {
+  @apply bg-grid-light bg-brand text-white;
+}
+
+/* ---------------------------------------------------------------------------------------------
+   Type
+   --------------------------------------------------------------------------------------------- */
+@utility h-display {
+  @apply font-display font-bold tracking-[-0.02em];
+}
+/* Annotation label: "01 / DISCOVER". */
+@utility tag {
+  @apply font-mono text-[12px] font-semibold tracking-[0.12em] uppercase;
+}
+@utility eyebrow {
+  @apply tag text-brand-muted;
+}
+/* Yellow highlighter block behind a word or two (full letter height, so it reads on dark backgrounds too). */
+@utility hl {
+  background-image: linear-gradient(177deg, transparent 14%, var(--color-sun) 14%, var(--color-sun) 92%, transparent 92%);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding-inline: 0.08em;
+}
+@utility link {
+  @apply font-bold text-brand underline decoration-sun decoration-[3px] underline-offset-4 hover:decoration-brand;
+}
+
+/* ---------------------------------------------------------------------------------------------
+   Buttons: small corners and a firm offset shadow, like a part stamped out of card. They lift on hover
+   and press flat when clicked.
+   --------------------------------------------------------------------------------------------- */
+@utility btn {
+  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-[10px] border-2 border-transparent px-5 py-2.5 text-[15px] leading-tight font-extrabold transition-[transform,box-shadow,background-color,border-color] duration-150 ease-out focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-sun disabled:cursor-not-allowed disabled:opacity-60;
+}
+@utility btn-press {
+  @apply shadow-[3px_3px_0_var(--color-brand-night)] hover:-translate-x-px hover:-translate-y-px hover:shadow-[5px_5px_0_var(--color-brand-night)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_var(--color-brand-night)];
+}
+@utility btn-primary {
+  @apply btn btn-press border-brand-night bg-sun text-brand-night hover:bg-[#ffdf2e];
+}
+@utility btn-secondary {
+  @apply btn btn-press border-brand-night bg-white text-brand;
+}
+@utility btn-indigo {
+  @apply btn btn-press border-brand-night bg-brand text-white hover:bg-brand-dark;
+}
+/* Outline button for indigo and night backgrounds. */
+@utility btn-light {
+  @apply btn border-white/60 text-white hover:border-white hover:bg-white/10;
+}
+@utility btn-ghost {
+  @apply btn min-h-11 px-3 text-brand hover:bg-brand-soft;
+}
+
+/* ---------------------------------------------------------------------------------------------
+   Forms
+   --------------------------------------------------------------------------------------------- */
+@utility field-label {
+  @apply mb-1.5 block text-[15px] font-extrabold text-brand-ink;
+}
+@utility field-hint {
+  @apply mt-1.5 text-sm leading-snug text-brand-muted;
+}
+@utility field-error {
+  @apply mt-1.5 text-sm font-bold text-danger;
+}
+@utility input {
+  @apply block min-h-12 w-full rounded-lg border-2 border-brand-line bg-white px-3.5 py-2.5 text-base text-brand-ink transition-[border-color,box-shadow] placeholder:text-brand-muted/65 hover:border-brand/45 focus:border-brand focus:shadow-[3px_3px_0_var(--color-sun)] focus:outline-none;
+  &[aria-invalid="true"] {
+    @apply border-danger focus:shadow-[3px_3px_0_rgb(179_38_30/0.25)];
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------
+   Small parts
+   --------------------------------------------------------------------------------------------- */
+/* Label chip: square-ish, monospace. */
+@utility chip {
+  @apply tag inline-flex items-center gap-2 rounded-md border border-brand-line bg-white px-2.5 py-1 text-brand;
+}
+@utility panel {
+  @apply rounded-xl border border-brand-line bg-white;
+}
 @utility prose-legal {
   & h2 {
-    @apply mt-10 mb-3 font-display text-2xl font-bold text-brand;
+    @apply mt-12 mb-3 font-display text-2xl font-bold text-brand;
   }
   & h3 {
     @apply mt-6 mb-2 text-lg font-bold text-brand-ink;
@@ -175,168 +239,26 @@ body {
     @apply mb-4 list-disc space-y-1.5 pl-6;
   }
 }
+
 /* ---------------------------------------------------------------------------------------------
-   Hero benefit badges (BenefitList.tsx): small animated SVG icons, looping on their own like GIFs.
-   Each loop is a short movement followed by a rest, and the three badges are offset (--stagger) so
-   they never move together. Transform/opacity only on fixed-size badges: no layout shift.
-   Reduced motion: no loops at all (see the end of this block).
+   "Free to join" badge: fades almost out and back in, slowly, forever. Readable when visible; switched
+   off entirely for people who ask for reduced motion.
    --------------------------------------------------------------------------------------------- */
-.benefit-badge {
-  animation: badge-in 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+.free-badge {
+  animation: badge-breathe 2.8s ease-in-out infinite;
 }
-.benefit-badge svg,
-.benefit-badge svg * {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation-iteration-count: infinite;
-  animation-delay: var(--stagger, 0s);
-}
-@keyframes badge-in {
-  from {
-    opacity: 0;
-    transform: scale(0.4) rotate(-20deg);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/* Free to join: the small stars twinkle in turn; the big one turns gently now and then. */
-.benefit-sparkles svg {
-  animation: loop-sparkle 4.8s ease-in-out infinite;
-}
-.benefit-sparkles .ic-spark-tl {
-  animation: loop-twinkle 2.4s ease-in-out infinite;
-}
-.benefit-sparkles .ic-spark-br {
-  animation: loop-twinkle 2.4s ease-in-out infinite;
-  animation-delay: calc(var(--stagger, 0s) + 1.2s);
-}
-@keyframes loop-sparkle {
+@keyframes badge-breathe {
   0%,
-  55%,
-  100% {
-    transform: none;
-  }
-  70% {
-    transform: rotate(-14deg) scale(1.08);
-  }
-  85% {
-    transform: rotate(6deg) scale(0.98);
-  }
-}
-@keyframes loop-twinkle {
-  0%,
-  60%,
   100% {
     opacity: 1;
-    transform: none;
   }
-  20% {
-    opacity: 0.2;
-    transform: scale(0.45);
-  }
-  40% {
-    opacity: 1;
-    transform: scale(1.3);
+  50% {
+    opacity: 0.12;
   }
 }
-
-/* For school students: the cap floats up and down with a slight tilt; the tassel sways with it. */
-.benefit-cap svg {
-  animation: loop-float 3.6s ease-in-out infinite;
-  transform-origin: 50% 70%;
-}
-.benefit-cap .ic-cap-tassel {
-  transform-origin: top center;
-  animation: loop-tassel 3.6s ease-in-out infinite;
-}
-@keyframes loop-float {
-  0%,
-  100% {
-    transform: none;
-  }
-  30% {
-    transform: translateY(-2px) rotate(-7deg);
-  }
-  60% {
-    transform: translateY(0.5px) rotate(4deg);
-  }
-}
-@keyframes loop-tassel {
-  0%,
-  100% {
-    transform: none;
-  }
-  35% {
-    transform: rotate(18deg);
-  }
-  65% {
-    transform: rotate(-12deg);
-  }
-}
-
-/* A community: one person pops up, then the other joins, then a ring pulses out around them. */
-.benefit-users .ic-users-front {
-  animation: loop-hop-a 4.2s ease-in-out infinite;
-}
-.benefit-users .ic-users-back {
-  animation: loop-hop-b 4.2s ease-in-out infinite;
-}
-.benefit-users .benefit-badge::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 9999px;
-  border: 2px solid var(--color-sun);
-  opacity: 0;
-  pointer-events: none;
-  animation: loop-pulse 4.2s ease-out infinite;
-  animation-delay: var(--stagger, 0s);
-}
-@keyframes loop-hop-a {
-  0%,
-  22%,
-  100% {
-    transform: none;
-  }
-  11% {
-    transform: translateY(-2.5px) scale(1.06);
-  }
-}
-@keyframes loop-hop-b {
-  0%,
-  14%,
-  36%,
-  100% {
-    transform: none;
-  }
-  25% {
-    transform: translateY(-2.5px) scale(1.06);
-  }
-}
-@keyframes loop-pulse {
-  0%,
-  36% {
-    opacity: 0;
-    transform: scale(1);
-  }
-  40% {
-    opacity: 0.85;
-    transform: scale(1);
-  }
-  62%,
-  100% {
-    opacity: 0;
-    transform: scale(1.7);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .benefit-badge svg,
-  .benefit-badge svg *,
-  .benefit-badge::after {
+  .free-badge {
     animation: none !important;
+    opacity: 1;
   }
 }

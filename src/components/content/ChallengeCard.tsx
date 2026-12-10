@@ -1,78 +1,72 @@
 import Link from "next/link";
 import { challengeHref, formatChallengeDate, statusAt, type Challenge } from "@/content/challenges";
-import { ArrowRight, Calendar, Flag, Trophy, Users } from "@/components/ui/glyphs";
+import { ArrowRight } from "@/components/ui/glyphs";
 import { ChallengeCover } from "./Covers";
 import { ChallengeStatusPill } from "./LiveStatus";
-import { StatusBadge } from "./StatusBadge";
-
-const ACCENTS = {
-  indigo: { dot: "bg-brand", step: "bg-brand text-white", cta: "btn-indigo" },
-  sun: { dot: "bg-sun-dark", step: "bg-sun text-brand-night", cta: "btn-primary" },
-} as const;
 
 /**
- * Challenge card: the whole card opens the challenge's own page. Optional details (age group, difficulty,
- * deadline) appear only when the challenge defines them.
+ * A challenge as a spec-sheet row: the cover on the left, the brief on the right. The whole row opens the
+ * challenge's page. Optional details (age group, difficulty, reward) appear only when they are filled in.
  */
 export function ChallengeCard({ challenge, headingLevel = 3, builtAt = new Date().toISOString() }: { challenge: Challenge; headingLevel?: 2 | 3; builtAt?: string }) {
-  const a = ACCENTS[challenge.accent];
   const H = headingLevel === 2 ? "h2" : "h3";
   const done = statusAt(challenge, new Date(builtAt)) === "completed";
   const short = { day: "numeric", month: "short" } as const;
   const meta = [
-    challenge.opens && challenge.closes && {
-      icon: Calendar,
-      text: `${formatChallengeDate(challenge.opens, short)} – ${formatChallengeDate(challenge.closes, short)}`,
-    },
-    challenge.reward && { icon: Trophy, text: challenge.reward.headline },
-    challenge.ageGroup && { icon: Users, text: challenge.ageGroup },
-    challenge.difficulty && { icon: Flag, text: challenge.difficulty },
-  ].filter(Boolean) as { icon: typeof Users; text: string }[];
+    challenge.opens && challenge.closes && `${formatChallengeDate(challenge.opens, short)} – ${formatChallengeDate(challenge.closes, short)}`,
+    challenge.reward?.headline,
+    challenge.ageGroup,
+    challenge.difficulty,
+  ].filter(Boolean) as string[];
 
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-[1.75rem] bg-white ring-1 ring-brand-line transition duration-300 ease-out focus-within:ring-2 focus-within:ring-brand hover:-translate-y-1.5 hover:shadow-[0_28px_50px_-30px_rgba(36,37,90,0.55)] hover:ring-brand/25">
-      <div className={`relative aspect-[16/10] overflow-hidden ${done ? "grayscale-[35%]" : ""}`}>
-        <div className="h-full w-full transition-transform duration-700 ease-out group-hover:scale-[1.04]">
+    <article className="group relative grid overflow-hidden rounded-xl border-2 border-brand bg-white transition-[transform,box-shadow] duration-200 focus-within:shadow-[6px_6px_0_var(--color-sun)] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_var(--color-sun)] md:grid-cols-[0.95fr_1.05fr]">
+      <div className={`relative aspect-[16/10] overflow-hidden border-b-2 border-brand md:aspect-auto md:min-h-[22rem] md:border-r-2 md:border-b-0 ${done ? "grayscale-[40%]" : ""}`}>
+        <div className="absolute inset-0 transition-transform duration-700 ease-out group-hover:scale-[1.03]">
           <ChallengeCover challenge={challenge} />
-        </div>
-        <div className="absolute inset-x-0 top-0 flex items-center justify-between gap-2 p-4 sm:p-5">
-          <StatusBadge tone="plain" className="tracking-[0.06em] uppercase">{challenge.theme}</StatusBadge>
-          <ChallengeStatusPill challenge={challenge} builtAt={builtAt} />
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col p-6 sm:p-7">
-        <H className="font-display text-[1.75rem] leading-tight font-extrabold tracking-[-0.005em] text-brand sm:text-[2rem]">
+      <div className="flex flex-col p-6 sm:p-8">
+        <div className="flex flex-wrap items-center gap-3">
+          <ChallengeStatusPill challenge={challenge} builtAt={builtAt} />
+          <span className="tag text-brand-muted">{challenge.theme}</span>
+        </div>
+        <H className="h-display mt-5 text-[2rem] leading-[1.02] text-brand sm:text-[2.5rem]">
           <Link href={challengeHref(challenge.slug)} className="outline-none after:absolute after:inset-0 after:z-10 after:content-['']">
             {challenge.title}
           </Link>
         </H>
-        <p className="mt-3 flex-1 text-[16px] leading-relaxed text-brand-ink/85">{challenge.intro}</p>
+        {challenge.question && <p className="mt-2 font-display text-lg font-semibold text-brand-ink">{challenge.question}</p>}
+        <p className="mt-3 flex-1 text-[16px] leading-relaxed text-brand-ink/80">{challenge.intro}</p>
 
         {meta.length > 0 && (
-          <ul className="mt-5 flex flex-wrap gap-2">
-            {meta.map(({ icon: Icon, text }) => (
-              <li key={text} className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3 py-1 text-sm font-bold text-brand">
-                <Icon size={15} />
-                {text}
-              </li>
+          <p className="tag mt-6 flex flex-wrap gap-x-4 gap-y-1 text-brand">
+            {meta.map((m, i) => (
+              <span key={m} className="flex items-center gap-4">
+                {i > 0 && <span aria-hidden className="text-brand-line">/</span>}
+                {m}
+              </span>
             ))}
-          </ul>
+          </p>
         )}
 
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-4 border-t border-dashed border-brand-line pt-5">
-          <ol aria-label="Challenge steps" className="flex items-center gap-2 text-sm font-bold text-brand-ink">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t-2 border-dashed border-brand-line pt-5">
+          <ol aria-label="Challenge steps" className="tag flex flex-wrap items-center gap-x-3 gap-y-1 text-brand-muted">
             {challenge.steps.map((s, i) => (
-              <li key={s} className="flex items-center gap-2">
-                <span aria-hidden className={`grid h-6 w-6 place-items-center rounded-full text-xs font-black ${a.step}`}>{i + 1}</span>
-                {s}
-                {i < challenge.steps.length - 1 && <span aria-hidden className="ml-0.5 text-brand-line">—</span>}
+              <li key={s} className="flex items-center gap-3">
+                <span>
+                  <span className="text-brand">{String(i + 1).padStart(2, "0")}</span> {s}
+                </span>
+                {i < challenge.steps.length - 1 && <span aria-hidden>→</span>}
               </li>
             ))}
           </ol>
-          <span aria-hidden className={`${done ? "btn-secondary" : a.cta} pointer-events-none shrink-0 whitespace-nowrap`}>
-            {done ? "See the challenge" : "Explore Challenge"}
-            <ArrowRight size={18} className="transition-transform duration-200 group-hover:translate-x-0.5" />
+          <span aria-hidden className="inline-flex items-center gap-2 font-extrabold text-brand">
+            {done ? "See the challenge" : "Explore challenge"}
+            <span className="grid size-9 place-items-center rounded-lg border-2 border-brand-night bg-sun text-brand-night transition-transform group-hover:translate-x-1">
+              <ArrowRight size={18} />
+            </span>
           </span>
         </div>
       </div>

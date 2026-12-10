@@ -53,7 +53,7 @@ export function Alert({ tone, children, title }: { tone: "error" | "success" | "
     info: "border-brand-line bg-brand-soft text-brand-ink",
   }[tone];
   return (
-    <div role={tone === "error" ? "alert" : "status"} className={`rounded-xl border px-4 py-3 text-[15px] leading-relaxed ${styles}`}>
+    <div role={tone === "error" ? "alert" : "status"} className={`rounded-lg border-2 border-l-[6px] px-4 py-3 text-[15px] leading-relaxed ${styles}`}>
       {title && <p className="font-extrabold">{title}</p>}
       <div className={title ? "mt-1" : ""}>{children}</div>
     </div>

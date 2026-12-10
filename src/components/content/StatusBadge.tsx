@@ -1,16 +1,16 @@
 type Tone = "live" | "soon" | "done" | "plain";
 
 const TONES: Record<Tone, string> = {
-  live: "bg-sun text-brand-night",
-  soon: "bg-brand text-white",
-  done: "bg-white text-brand-muted ring-1 ring-brand-line",
-  plain: "bg-white/95 text-brand",
+  live: "bg-sun text-brand-night border-brand-night",
+  soon: "bg-white text-brand border-brand",
+  done: "bg-white text-brand-muted border-brand-line",
+  plain: "bg-white text-brand border-brand-line",
 };
 
 /** Small status pill used on cards and detail pages ("Open now", "Coming up", "Completed"). */
 export function StatusBadge({ tone, children, className = "" }: { tone: Tone; children: React.ReactNode; className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[13px] font-extrabold shadow-sm ${TONES[tone]} ${className}`}>
+    <span className={`tag inline-flex items-center gap-2 rounded-md border-2 px-2.5 py-1 font-bold whitespace-nowrap ${TONES[tone]} ${className}`}>
       {tone === "live" && (
         <span aria-hidden className="relative flex h-1.5 w-1.5">
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand-night opacity-40 motion-reduce:hidden" />

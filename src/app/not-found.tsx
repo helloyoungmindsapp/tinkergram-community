@@ -1,13 +1,22 @@
 import Link from "next/link";
 import { Logo } from "@/components/ui/Logo";
+import { Ruler } from "@/components/ui/Kit";
 
 export default function NotFound() {
   return (
-    <main id="main" className="container-page flex flex-1 flex-col items-start justify-center gap-4 py-20">
-      <Logo size="lg" />
-      <h1 className="mt-6 font-display text-3xl font-extrabold tracking-[-0.005em] text-brand">This page doesn&apos;t exist (yet!)</h1>
-      <p className="text-lg text-brand-muted">Maybe it&apos;s a silly idea waiting to happen. For now, let&apos;s head home.</p>
-      <Link href="/" className="btn-primary mt-2">Back to TinkerGram</Link>
+    <main id="main" className="blueprint relative flex flex-1 flex-col">
+      <div className="container-page flex flex-1 flex-col items-start justify-center gap-5 py-24">
+        <Logo size="lg" withName light />
+        <p className="tag mt-8 text-sun">Error 404 · Part not found</p>
+        <h1 className="h-display text-[2.6rem] leading-[1] sm:text-6xl">
+          This page doesn&apos;t exist <span className="hl text-brand-night">(yet!)</span>
+        </h1>
+        <p className="max-w-xl text-lg text-white/75">Maybe it&apos;s a silly idea waiting to happen. For now, let&apos;s head back to the workshop.</p>
+        <Link href="/" className="btn-primary mt-3 px-6 py-3 text-base">
+          Back to TinkerGram
+        </Link>
+      </div>
+      <Ruler light />
     </main>
   );
 }

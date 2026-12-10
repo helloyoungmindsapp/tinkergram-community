@@ -9,7 +9,7 @@ import { Check, Copy, Share, WhatsApp } from "@/components/ui/glyphs";
  * Share a challenge or update: WhatsApp, copy the link (for Instagram and anywhere else), and the phone's own
  * share sheet where the browser has one. Plain links only: no third-party scripts, tracking or counters.
  */
-export function ShareBar({ path, title }: { path: string; title: string }) {
+export function ShareBar({ path, title, light = false }: { path: string; title: string; light?: boolean }) {
   const [url, setUrl] = useState(`${siteConfig.url}${withBase(path)}`);
   const [copied, setCopied] = useState(false);
   const [canShare, setCanShare] = useState(false);
@@ -31,7 +31,7 @@ export function ShareBar({ path, title }: { path: string; title: string }) {
   }
 
   const text = `${title} — TinkerGram Community`;
-  const btn = "btn min-h-11 border-2 border-brand-line bg-white px-4 text-brand hover:-translate-y-0.5 hover:border-brand";
+  const btn = light ? "btn-light min-h-11 px-4" : "btn min-h-11 border-brand-line bg-white px-4 text-brand hover:border-brand";
 
   return (
     <div className="flex flex-wrap items-center gap-2.5">

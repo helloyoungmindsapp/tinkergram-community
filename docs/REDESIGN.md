@@ -30,19 +30,22 @@ The journey every page supports: **Discover → Explore → Participate → Crea
 Header: **Home · What's Happening · Submit an Idea · [Become a Member]** (yellow CTA). Challenges is reached from the
 homepage, What's Happening, the footer and every "Explore Challenges" button after a form is sent.
 
-## Homepage order (update 2: content update, December 2026)
+## Homepage order (update 3: full UI redesign, December 2026)
 
-1. Hero: headline, tagline, Become a Member / Explore Challenges, collage.
-2. Explore & get inspired: the featured challenge (cover, status, intro, missions, Explore Challenge) beside
-   "Ideas from the community" (approved work, or an empty state; labelled demo cards in the review preview only).
-3. How TinkerGram works: Discover → Explore → Experiment → Create → Share.
-4. What you'll get into: tinkering, innovation, creative problem-solving, real-world challenges, prototyping,
-   entrepreneurship.
-5. Which one sounds like you? Explorers, Creators, Builders (no ages).
-6. What's Happening and Instagram.
-7. Become a Member call to action.
+See `docs/DESIGN-SYSTEM.md` for the visual system and the audit.
 
-The Parents & Guardians section was removed; guardian information stays on /register/, the Privacy Policy and Terms.
+1. Hero: headline, tagline, actions, the "flying lamp" blueprint drawing and the Free to join badge.
+2. Live strip: every open or upcoming challenge, with its status.
+3. Inside TinkerGram: Discover → Explore → Experiment → Create → Share, following one example question.
+4. Featured challenge (with its missions), plus any other open challenge.
+5. Ideas from the community: the pinboard (approved work only; labelled demo cards in review builds).
+6. What you'll practise: tinkering, innovation, creative problem-solving, real-world challenges,
+   prototyping, entrepreneurship.
+7. Which one sounds like you? Explorers, Creators, Builders (no ages).
+8. What's Happening and Instagram.
+9. Become a member.
+
+Header: logo (home) · Challenges · Ideas · What's Happening · [Submit an Idea] · [Become a Member].
 
 ## Build flags
 

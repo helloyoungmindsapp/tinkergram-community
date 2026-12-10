@@ -166,7 +166,7 @@ export function MissionEntryForm({ challenge }: { challenge: Challenge }) {
           const n = String(i + 1).padStart(2, "0");
           const err = errors[`mission${i + 1}`];
           return (
-            <div key={m.title} className="rounded-2xl border border-brand-line bg-paper p-4 sm:p-5">
+            <div key={m.title} className="rounded-lg border-2 border-brand-line bg-paper p-4 sm:p-5">
               <label htmlFor={`m-${i}`} className="field-label">
                 <span className="mr-2 rounded-full bg-brand px-2.5 py-0.5 text-xs font-black tracking-wide text-sun">MISSION {n}</span>
                 {m.title}

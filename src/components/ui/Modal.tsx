@@ -96,7 +96,7 @@ export function Modal({
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-stretch justify-center sm:items-center sm:p-6">
-      <div aria-hidden className="absolute inset-0 animate-fade bg-brand-night/65 backdrop-blur-[2px]" />
+      <div aria-hidden className="absolute inset-0 animate-fade bg-brand-night/70" />
       <div
         ref={panelRef}
         role="dialog"
@@ -104,16 +104,15 @@ export function Modal({
         aria-labelledby={titleId}
         aria-describedby={description ? descId : undefined}
         tabIndex={-1}
-        className="relative flex h-dvh w-full animate-pop flex-col overflow-hidden bg-white shadow-2xl shadow-brand-night/40 outline-none sm:h-auto sm:max-h-[calc(100dvh-3rem)] sm:max-w-2xl sm:rounded-[1.75rem]"
+        className="relative flex h-dvh w-full animate-pop flex-col overflow-hidden bg-white outline-none sm:h-auto sm:max-h-[calc(100dvh-3rem)] sm:max-w-2xl sm:rounded-xl sm:border-2 sm:border-brand-night sm:shadow-[8px_8px_0_var(--color-brand-night)]"
       >
-        <div className="bg-dots relative flex items-start justify-between gap-4 border-b border-brand-line bg-paper px-5 pt-6 pb-5 sm:px-9 sm:pt-8 sm:pb-6">
-          <div aria-hidden className="absolute inset-x-0 top-0 h-1.5 bg-sun" />
+        <div className="blueprint relative flex items-start justify-between gap-4 border-b-4 border-sun px-5 pt-6 pb-5 sm:px-9 sm:pt-8 sm:pb-6">
           <div>
-            <h2 id={titleId} className="font-display text-[1.75rem] leading-tight font-extrabold tracking-[-0.005em] text-brand sm:text-[2.1rem]">
+            <h2 id={titleId} className="h-display text-[1.85rem] leading-tight text-white sm:text-[2.2rem]">
               {title}
             </h2>
             {description && (
-              <p id={descId} className="mt-2 max-w-md text-[15.5px] leading-relaxed text-brand-ink/80">
+              <p id={descId} className="mt-2 max-w-md text-[15.5px] leading-relaxed text-white/80">
                 {description}
               </p>
             )}
@@ -121,7 +120,7 @@ export function Modal({
           <button
             type="button"
             onClick={onClose}
-            className="-mr-1 grid h-11 w-11 shrink-0 place-items-center rounded-full border border-brand-line bg-white text-brand transition-colors hover:border-brand/40 hover:bg-brand-soft focus-visible:outline-3 focus-visible:outline-brand"
+            className="-mr-1 grid h-11 w-11 shrink-0 place-items-center rounded-[10px] border-2 border-white/50 text-white transition-colors hover:border-white hover:bg-white/10 focus-visible:outline-3 focus-visible:outline-sun"
             aria-label="Close"
           >
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden>

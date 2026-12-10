@@ -3,6 +3,7 @@ import Link from "next/link";
 import { AsideCard, FormPage } from "@/components/join/FormPage";
 import { StandaloneMembershipForm } from "@/components/join/StandaloneForms";
 import { Check } from "@/components/ui/glyphs";
+import { FreeBadge } from "@/components/ui/Kit";
 
 export const metadata: Metadata = {
   title: "Become a Member",
@@ -23,7 +24,12 @@ export default function RegisterPage() {
   return (
     <FormPage
       eyebrow="Free membership"
-      title="Become a Member"
+      title={
+        <>
+          Become a <span className="hl text-brand-night">Member</span>
+        </>
+      }
+      badge={<FreeBadge size="lg" />}
       intro="Join young tinkerers who explore, experiment and share ideas. It's free. A parent or guardian fills this in with the student."
       aside={
         <>

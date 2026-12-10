@@ -17,29 +17,29 @@ export function ChallengeSections({ builtAt }: { builtAt: string }) {
 
   return (
     <>
-      <section aria-labelledby="active" className="container-page py-14 sm:py-20">
-        <SectionHeading id="active" eyebrow={`${active.length} open now`} title="Active challenges" intro="Open for ideas right now. Pick one, or try them all." />
+      <section aria-labelledby="active" className="bg-grid bg-white"><div className="container-page section-y">
+        <SectionHeading id="active" index="01" eyebrow={`${active.length} open now`} title="Active challenges" intro="Open for ideas right now. Pick one, or try them all." />
         {active.length ? (
-          <div className="mt-10 grid gap-7 md:grid-cols-2 lg:gap-9">
+          <div className="mt-12 grid gap-8">
             {active.map((c) => (
               <ChallengeCard key={c.slug} challenge={c} builtAt={builtAt} />
             ))}
           </div>
         ) : (
-          <div className="mt-10">
+          <div className="mt-12">
             <EmptyState icon={<Bulb size={26} />} title="No challenge is open right now">
               The next one is on its way. Meanwhile, you can share any idea you like.
             </EmptyState>
           </div>
         )}
-      </section>
+      </div></section>
 
-      <section aria-labelledby="upcoming" className="bg-paper">
-        <div className="container-page py-14 sm:py-20">
-          <SectionHeading id="upcoming" eyebrow="Next up" title="Upcoming challenges" />
-          <div className="mt-10">
+      <section aria-labelledby="upcoming" className="border-y-2 border-brand bg-paper">
+        <div className="container-page section-y">
+          <SectionHeading id="upcoming" index="02" eyebrow="Next up" title="Upcoming challenges" />
+          <div className="mt-12">
             {upcoming.length ? (
-              <div className="grid gap-7 md:grid-cols-2 lg:gap-9">
+              <div className="grid gap-8">
                 {upcoming.map((c) => (
                   <ChallengeCard key={c.slug} challenge={c} builtAt={builtAt} />
                 ))}
@@ -61,11 +61,11 @@ export function ChallengeSections({ builtAt }: { builtAt: string }) {
         </div>
       </section>
 
-      <section aria-labelledby="completed" className="container-page py-14 sm:py-20">
-        <SectionHeading id="completed" eyebrow="Archive" title="Completed challenges" />
-        <div className="mt-10">
+      <section aria-labelledby="completed" className="container-page section-y">
+        <SectionHeading id="completed" index="03" eyebrow="Archive" title="Completed challenges" />
+        <div className="mt-12">
           {completed.length ? (
-            <div className="grid gap-7 md:grid-cols-2 lg:gap-9">
+            <div className="grid gap-8">
               {completed.map((c) => (
                 <ChallengeCard key={c.slug} challenge={c} builtAt={builtAt} />
               ))}

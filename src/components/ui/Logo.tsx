@@ -16,12 +16,15 @@ export function Logo({
   className = "",
   size = "md",
   withName = false,
+  light = false,
 }: {
   href?: string;
   className?: string;
   size?: keyof typeof SIZES;
   /** Show the brand lockup: the symbol, then "TinkerGram" over "Community" in the display face. */
   withName?: boolean;
+  /** White name text, for dark backgrounds (the symbol then sits on a white tile). */
+  light?: boolean;
 }) {
   const { src, canvas, artwork } = siteConfig.logo;
   const pct = (n: number, of: number) => `${(n / of) * 100}%`;
@@ -31,7 +34,7 @@ export function Logo({
       aria-label={`${siteConfig.name} home`}
       className={`inline-flex shrink-0 items-center gap-2.5 rounded-lg sm:gap-3 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-brand ${className}`}
     >
-      <span className={`relative block overflow-hidden ${SIZES[size]}`} style={{ aspectRatio: `${artwork.width} / ${artwork.height}` }}>
+      <span className={`relative block overflow-hidden ${SIZES[size]} ${light ? "rounded-md bg-white ring-4 ring-white" : ""}`} style={{ aspectRatio: `${artwork.width} / ${artwork.height}` }}>
         {/* eslint-disable-next-line @next/next/no-img-element -- vector logo shown as-is; no optimisation wanted */}
         <img
           src={src}
@@ -50,7 +53,7 @@ export function Logo({
         />
       </span>
       {withName && (
-        <span className="flex flex-col font-display text-brand" aria-hidden>
+        <span className={`flex flex-col font-display ${light ? "text-white" : "text-brand"}`} aria-hidden>
           <span className="text-[1.45rem] leading-none font-bold tracking-[-0.01em] sm:text-[1.7rem]">TinkerGram</span>
           <span className="mt-1 text-[0.8rem] leading-none font-semibold tracking-[0.02em] sm:text-[0.9rem]">Community</span>
         </span>

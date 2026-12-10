@@ -1,9 +1,10 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Ruler, Tag } from "@/components/ui/Kit";
 
 /**
- * Full-page form layout (/register, /submit-idea): title, then the form card, with an optional side panel of
- * guidance. On phones the guidance follows the form, so the form is the first thing on screen.
+ * Full-page form layout (/register, /submit-idea): a short blueprint header, then the form on a paper sheet
+ * with a column of notes beside it. On phones the notes follow the form, so the form comes first.
  */
 export function FormPage({
   eyebrow,
@@ -11,40 +12,57 @@ export function FormPage({
   intro,
   children,
   aside,
+  badge,
 }: {
   eyebrow: string;
-  title: string;
+  title: ReactNode;
   intro: string;
   children: ReactNode;
   aside?: ReactNode;
+  badge?: ReactNode;
 }) {
   return (
-    <div className="relative">
-      <div aria-hidden className="bg-dots absolute inset-x-0 top-0 h-72 [mask-image:linear-gradient(to_bottom,black,transparent)] opacity-60" />
-      <div className="container-page relative py-10 sm:py-14">
-        <div className={aside ? "grid gap-8 lg:grid-cols-[1fr_22rem] lg:gap-12" : "mx-auto max-w-2xl"}>
-          <div className="min-w-0">
-            <p className="chip">
-              <span aria-hidden className="h-2 w-2 rounded-full bg-sun ring-2 ring-sun/30" />
+    <>
+      <section className="blueprint relative overflow-hidden">
+        <div className="container-page relative flex items-end justify-between gap-8 pt-10 pb-24 sm:pt-14 sm:pb-28">
+          <div className="max-w-2xl">
+            <Tag light index="TG">
               {eyebrow}
-            </p>
-            <h1 className="mt-4 font-display text-4xl font-extrabold tracking-[-0.005em] text-brand sm:text-5xl">{title}</h1>
-            <p className="mt-3 max-w-2xl text-lg leading-relaxed text-brand-muted">{intro}</p>
-            <div className="panel mt-8 p-5 shadow-[0_24px_50px_-36px_rgba(36,37,90,0.5)] sm:p-9">{children}</div>
+            </Tag>
+            <h1 className="h-display mt-4 text-[2.6rem] leading-[1] sm:text-6xl">{title}</h1>
+            <p className="mt-5 text-lg leading-relaxed text-white/80">{intro}</p>
           </div>
-          {aside && <aside className="space-y-5 lg:sticky lg:top-28 lg:self-start lg:pt-[7.5rem]">{aside}</aside>}
+          {badge && <div className="hidden shrink-0 sm:block">{badge}</div>}
+        </div>
+        <Ruler light className="absolute inset-x-0 bottom-0" />
+      </section>
+      <div className="bg-grid bg-paper">
+        <div className="container-page pb-20">
+          <div className={aside ? "grid gap-12 lg:grid-cols-[1fr_21rem] lg:gap-14" : "mx-auto max-w-2xl"}>
+            <div className="relative z-10 -mt-14 min-w-0">
+              <div className="rounded-xl border-2 border-brand bg-white p-5 shadow-[6px_6px_0_var(--color-brand)] sm:p-9">{children}</div>
+            </div>
+            {aside && <aside className="space-y-8 lg:sticky lg:top-28 lg:self-start lg:pt-10">{aside}</aside>}
+          </div>
         </div>
       </div>
-    </div>
+    </>
   );
 }
 
-/** A side-panel card for FormPage. */
+/** A note beside the form. "brand" is the one highlighted note; the rest are plain ruled sections. */
 export function AsideCard({ title, children, tone = "plain" }: { title: string; children: ReactNode; tone?: "plain" | "brand" }) {
+  if (tone === "brand")
+    return (
+      <div className="blueprint rounded-xl p-6">
+        <h2 className="tag text-sun">{title}</h2>
+        <div className="mt-4">{children}</div>
+      </div>
+    );
   return (
-    <div className={tone === "brand" ? "rounded-2xl bg-brand p-6 text-white" : "panel p-6"}>
-      <h2 className={`text-[13px] font-extrabold tracking-[0.14em] uppercase ${tone === "brand" ? "text-sun" : "text-brand-muted"}`}>{title}</h2>
-      <div className="mt-4">{children}</div>
+    <div className="border-t-2 border-brand pt-5">
+      <h2 className="tag text-brand">{title}</h2>
+      <div className="mt-3">{children}</div>
     </div>
   );
 }

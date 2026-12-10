@@ -170,7 +170,7 @@ export function IdeaForm({ doneAction, challengeSlug = "" }: { doneAction: (labe
         }}
       />
 
-      <div className="rounded-xl border-l-4 border-sun bg-brand-soft p-4 text-[15px] leading-relaxed text-brand-ink">
+      <div className="rounded-md border-l-4 border-sun bg-brand-soft p-4 text-[15px] leading-relaxed text-brand-ink">
         Your idea and any file are stored privately and seen only by the TinkerGram team. We won&apos;t publish anything
         without asking your parent or guardian first.
       </div>
