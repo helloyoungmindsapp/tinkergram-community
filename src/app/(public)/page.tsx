@@ -5,8 +5,7 @@ import { ChallengeStatusPill } from "@/components/content/LiveStatus";
 import { MissionArt } from "@/components/content/MissionArt";
 import { OfflineBand } from "@/components/community/OfflineBand";
 import { WhatIfGallery } from "@/components/community/WhatIfGallery";
-import { HeroCollage } from "@/components/home/HeroCollage";
-import { HeroScene } from "@/components/home/HeroScene";
+import { HeroWorld } from "@/components/home/HeroWorld";
 import { ExperienceArt } from "@/components/experiences/ExperienceArt";
 import { ExperienceShowcase } from "@/components/experiences/ExperienceShowcase";
 import { PopupLink } from "@/components/join/Popups";
@@ -17,7 +16,7 @@ import { ArrowLink, SectionHeading } from "@/components/ui/Section";
 import { ArrowRight, Bulb, Check } from "@/components/ui/glyphs";
 import { siteConfig } from "@/config/site";
 import { challengeHref, challenges, formatChallengeDate, spotlightChallenge, statusAt } from "@/content/challenges";
-import { experiences, getExperience } from "@/content/experiences";
+import { getExperience } from "@/content/experiences";
 import { CATEGORY_LABEL, formatDate, happeningHref, sortedHappenings } from "@/content/happenings";
 import { showCommunityPhotos } from "@/content/community";
 
@@ -35,38 +34,30 @@ export default function HomePage() {
 
   return (
     <>
-      {/* 1. Hero: the promise, real workshop photos and the walking mascot (illustration until photo permission) */}
+      {/* 1. Hero: "ideas can become anything", with the mascot walking through the drawing */}
       <section className="blueprint relative overflow-hidden">
         <div className="container-page relative grid items-center gap-8 pt-9 pb-14 sm:gap-12 sm:pt-14 sm:pb-20 lg:grid-cols-[1.08fr_1fr] lg:gap-10 lg:pt-20 lg:pb-24">
           <div className="animate-rise">
             <p className="font-display text-xl font-semibold tracking-[0.01em] text-sun sm:text-[1.35rem]">{siteConfig.name}</p>
-            <h1 className="h-display mt-4 text-[2.75rem] leading-[0.95] text-white sm:mt-6 sm:text-[4.6rem] lg:text-[5.4rem]">
-              Every big invention starts as a <span className="hl text-brand-night">silly idea.</span>
+            <h1 className="h-display mt-4 text-[2.75rem] leading-[0.95] text-white sm:mt-6 sm:text-[4.4rem] lg:text-[5rem]">
+              Got an idea? <span className="hl text-brand-night">Make something happen.</span>
             </h1>
-            <p className="mt-5 max-w-xl text-lg leading-snug font-bold text-white sm:mt-7 sm:text-[1.45rem]">{siteConfig.tagline}</p>
-            <ul aria-label="Ways to take part" className="mt-5 flex flex-wrap gap-2">
-              {experiences.map((e) => (
-                <li key={e.slug}>
-                  <Link href={e.href} className="inline-flex min-h-10 items-center rounded-full border-2 border-white/30 px-3.5 text-[15px] font-extrabold text-white transition-colors hover:border-sun hover:bg-sun hover:text-brand-night">
-                    {e.short}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <div className="mt-7 flex flex-col gap-3 sm:mt-10 sm:flex-row sm:items-center">
-              <PopupLink kind="membership" href="/register/" className="btn-primary px-7 py-3.5 text-base">
-                Become a Member
+            <p className="mt-5 max-w-xl text-lg leading-snug font-bold text-white/90 sm:mt-7 sm:text-[1.35rem]">
+              A community to explore ideas, experiment, create and discover where your imagination can take you.
+            </p>
+            <div className="mt-7 flex flex-col gap-3 sm:mt-9 sm:flex-row sm:items-center">
+              <Link href="/whats-happening/" className="btn-primary px-7 py-3.5 text-base">
+                Explore What&apos;s Happening
                 <ArrowRight size={18} />
-              </PopupLink>
-              <Link href="/challenges/" className="btn-light px-7 py-3.5 text-base">
-                <Bulb size={20} />
-                Explore Challenges
               </Link>
+              <PopupLink kind="membership" href="/register/" className="btn-light px-7 py-3.5 text-base">
+                Join the Community
+              </PopupLink>
             </div>
           </div>
 
-          <div className="relative mx-auto w-full max-w-[25rem] sm:max-w-[34rem]">
-            {showCommunityPhotos ? <HeroCollage /> : <HeroScene className="h-auto w-full" />}
+          <div className="relative -mx-3 sm:mx-auto sm:w-full sm:max-w-[38rem]">
+            <HeroWorld />
           </div>
         </div>
         <Ruler light className="absolute inset-x-0 bottom-0" />
@@ -81,7 +72,7 @@ export default function HomePage() {
             eyebrow="Four ways in"
             title={
               <>
-                Start simple. <span className="hl text-brand-night">Go anywhere.</span>
+                Find your way to <span className="hl text-brand-night">make something happen.</span>
               </>
             }
             intro="Build things, take on challenges, test odd ideas, meet other young founders. Jump into one, or all four."

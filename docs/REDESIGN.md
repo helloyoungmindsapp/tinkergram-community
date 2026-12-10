@@ -84,8 +84,8 @@ be added there without changing every card.
 
 
 ## Homepage order (update 6, December 2026)
-1. Hero: workshop photo pinboard with the walking mascot (illustration until photo permission is confirmed)
-2. Four ways in (moving strip)
+1. Hero: "Got an idea? Make something happen." with the "ideas can become anything" illustration and the mascot carrying FREE TO JOIN
+2. Find your way to make something happen: the four experiences (moving strip)
 3. Current challenge
 4. Ideas that started with a "what if…" (real student ideas, moving strip)
 5. Offline too: real workshop photos (Startup IRL band until photo permission)

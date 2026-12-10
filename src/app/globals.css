@@ -335,66 +335,40 @@ body {
 }
 
 /* ---------------------------------------------------------------------------------------------
-   Hero mascot (HeroCollage.tsx): the robot walks a 22-second loop around the photo pinboard,
-   waves, points at the photos and at the "what if" note, then walks home. Positions are in cqw
-   (the collage is a size container), so the route scales with the collage. Still for reduced motion.
+   Hero mascot (HeroWorld.tsx): the robot carries its FREE TO JOIN sign along the dashed path at the
+   bottom of the illustration, hops at the cardboard prototype, looks at the rolling table, walks home.
+   Positions in cqw (the drawing is a size container). Everything is still for reduced motion.
    --------------------------------------------------------------------------------------------- */
-.hero-mascot {
-  transform: translate(0, 90cqw);
-  animation: mascot-route 22s ease-in-out infinite;
+.world-mascot {
+  transform: translate(1cqw, 62cqw);
+  animation: world-route 24s ease-in-out infinite;
   will-change: transform;
 }
-.hero-mascot-bob {
-  animation: mascot-bob 0.6s ease-in-out infinite alternate;
+.world-mascot-step {
+  transform-origin: 50% 100%;
+  animation: world-step 24s ease-in-out infinite;
 }
-.hero-mascot .mascot-wave {
-  transform-box: fill-box;
-  transform-origin: 100% 0;
-  animation: mascot-wave 22s ease-in-out infinite;
+@keyframes world-route {
+  0%, 7% { transform: translate(1cqw, 62cqw) scaleX(1); }
+  20% { transform: translate(21cqw, 62cqw) scaleX(1); }
+  22% { transform: translate(21cqw, 56.5cqw) scaleX(1); }
+  24% { transform: translate(21cqw, 62cqw) scaleX(1); }
+  26% { transform: translate(21cqw, 57.5cqw) scaleX(1); }
+  28%, 31% { transform: translate(21cqw, 62cqw) scaleX(1); }
+  50%, 62% { transform: translate(55cqw, 62cqw) scaleX(1); }
+  63% { transform: translate(55cqw, 62cqw) scaleX(-1); }
+  97% { transform: translate(1cqw, 62cqw) scaleX(-1); }
+  100% { transform: translate(1cqw, 62cqw) scaleX(1); }
 }
-.hero-mascot .mascot-point {
-  transform-box: fill-box;
-  transform-origin: 0 0;
-  animation: mascot-point 22s ease-in-out infinite;
-}
-.ftj-fade {
-  animation: ftj-fade 5s ease-in-out infinite;
-}
-@keyframes mascot-route {
-  0%, 10% { transform: translate(0, 90cqw) scaleX(1); }
-  22%, 26% { transform: translate(40cqw, 90cqw) scaleX(1); }
-  36%, 48% { transform: translate(76cqw, 90cqw) scaleX(1); }
-  53% { transform: translate(72cqw, 58cqw) scaleX(1); }
-  58%, 76% { transform: translate(63cqw, 33cqw) scaleX(1); }
-  77% { transform: translate(63cqw, 33cqw) scaleX(-1); }
-  82% { transform: translate(50cqw, 62cqw) scaleX(-1); }
-  86% { transform: translate(40cqw, 90cqw) scaleX(-1); }
-  98% { transform: translate(0, 90cqw) scaleX(-1); }
-  100% { transform: translate(0, 90cqw) scaleX(1); }
-}
-@keyframes mascot-bob {
-  to { transform: translateY(-0.7cqw); }
-}
-@keyframes mascot-wave {
-  0%, 1%, 11%, 69%, 78%, 100% { rotate: 0deg; }
-  3%, 7%, 71%, 75% { rotate: 118deg; }
-  5%, 9%, 73%, 77% { rotate: 92deg; }
-}
-@keyframes mascot-point {
-  0%, 36%, 50%, 56%, 70%, 100% { rotate: 0deg; }
-  39%, 47% { rotate: -70deg; }
-  59%, 68% { rotate: -100deg; }
-}
-@keyframes ftj-fade {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.3; }
+/* a little lean while it looks at things */
+@keyframes world-step {
+  0%, 8%, 31%, 52%, 61%, 100% { rotate: 0deg; }
+  10%, 18%, 33%, 48%, 65%, 95% { rotate: 0deg; }
+  54%, 59% { rotate: 6deg; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero-mascot,
-  .hero-mascot-bob,
-  .hero-mascot .mascot-wave,
-  .hero-mascot .mascot-point,
-  .ftj-fade {
+  .world-mascot,
+  .world-mascot-step {
     animation: none;
   }
 }
