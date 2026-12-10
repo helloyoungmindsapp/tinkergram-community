@@ -306,3 +306,27 @@ body {
     animation: none !important;
   }
 }
+
+/* ---------------------------------------------------------------------------------------------
+   Experience showcase (ExperienceShowcase.tsx): the card track drifts right to left by one set of
+   cards, then repeats. Pauses on hover, keyboard focus, touch or the Pause button; still for reduced motion.
+   --------------------------------------------------------------------------------------------- */
+.marquee-track {
+  animation: marquee var(--marquee-duration, 70s) linear infinite;
+}
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track,
+.marquee[data-paused] .marquee-track {
+  animation-play-state: paused;
+}
+@keyframes marquee {
+  to {
+    /* one set of cards plus the gap after it (three identical sets in the track) */
+    transform: translateX(calc(-100% / 3));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
+}

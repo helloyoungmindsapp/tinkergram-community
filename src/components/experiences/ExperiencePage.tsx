@@ -9,7 +9,7 @@ import { siteConfig } from "@/config/site";
 import { experiences, getExperience, type ExperienceSlug } from "@/content/experiences";
 import { sortedHappenings } from "@/content/happenings";
 import { ExperienceArt } from "./ExperienceArt";
-import { SURFACE } from "./ExperienceGrid";
+import { SURFACE } from "./surfaces";
 import { ExperienceMedia } from "./ExperienceMedia";
 
 /**

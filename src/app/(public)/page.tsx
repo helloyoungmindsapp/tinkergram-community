@@ -4,9 +4,9 @@ import { ChallengeCover, HappeningCover } from "@/components/content/Covers";
 import { ChallengeStatusPill } from "@/components/content/LiveStatus";
 import { MissionArt } from "@/components/content/MissionArt";
 import { ShowcaseCard, ShowcaseEmpty } from "@/components/content/Showcase";
-import { HeroDrawing } from "@/components/home/HeroDrawing";
+import { HeroScene } from "@/components/home/HeroScene";
 import { ExperienceArt } from "@/components/experiences/ExperienceArt";
-import { ExperienceGrid } from "@/components/experiences/ExperienceGrid";
+import { ExperienceShowcase } from "@/components/experiences/ExperienceShowcase";
 import { PopupLink } from "@/components/join/Popups";
 import { InstagramIcon } from "@/components/ui/icons";
 import { FreeToJoin } from "@/components/ui/FreeToJoin";
@@ -29,11 +29,12 @@ export default function HomePage() {
   const ideas = showcaseItems().slice(0, 4);
   const latest = sortedHappenings().filter((h) => h.status !== "past").slice(0, 3);
   const irl = getExperience("startup-irl");
+  const openNow = challenges.filter((c) => statusAt(c, now) === "active").length;
   const short = { day: "numeric", month: "short" } as const;
 
   return (
     <>
-      {/* 1. Hero: the promise, and a blueprint of a silly idea */}
+      {/* 1. Hero: the promise, and students building a cardboard prototype */}
       <section className="blueprint relative overflow-hidden">
         <div className="container-page relative grid items-center gap-8 pt-9 pb-14 sm:gap-12 sm:pt-14 sm:pb-20 lg:grid-cols-[1.08fr_1fr] lg:gap-10 lg:pt-20 lg:pb-24">
           <div className="animate-rise">
@@ -63,16 +64,15 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="relative mx-auto w-full max-w-[22rem] sm:max-w-[32rem]">
-            <HeroDrawing className="w-full" />
-            <FreeToJoin className="absolute -bottom-[3%] -left-[4%] w-[40%]" />
+          <div className="relative mx-auto w-full max-w-[26rem] sm:max-w-[36rem]">
+            <HeroScene className="h-auto w-full" />
           </div>
         </div>
         <Ruler light className="absolute inset-x-0 bottom-0" />
       </section>
 
       {/* 2. Four ways in: the experiences */}
-      <section aria-labelledby="ways-in" className="section-y bg-white">
+      <section aria-labelledby="ways-in" className="overflow-hidden bg-white py-14 sm:py-20">
         <div className="container-page">
           <SectionHeading
             id="ways-in"
@@ -80,14 +80,14 @@ export default function HomePage() {
             eyebrow="Four ways in"
             title={
               <>
-                Tinker. Take on challenges. <span className="hl text-brand-night">Start something.</span>
+                Start simple. <span className="hl text-brand-night">Go anywhere.</span>
               </>
             }
-            intro="Jump into one, or all four."
+            intro="Build things, take on challenges, test odd ideas, meet other young founders. Jump into one, or all four."
           />
-          <div className="mt-8 sm:mt-12">
-            <ExperienceGrid builtAt={builtAt} />
-          </div>
+        </div>
+        <div className="mt-6 sm:mt-8">
+          <ExperienceShowcase notes={openNow ? { "weekly-challenges": `${openNow} open now` } : {}} />
         </div>
       </section>
 

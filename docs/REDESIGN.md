@@ -34,8 +34,8 @@ homepage, What's Happening, the footer and every "Explore Challenges" button aft
 
 See `docs/EXPERIENCES.md` for the audit and the reasoning, and `docs/DESIGN-SYSTEM.md` for the visual system.
 
-1. Hero: headline, tagline, quick links to the four experiences, Become a Member and Explore Challenges.
-2. Four ways in: Tinkering Series, Weekly Challenges (with the live challenges), Silly Idea → Startup, Startup IRL.
+1. Hero: headline, tagline, quick links to the four experiences, actions, and the students-making-a-prototype scene.
+2. Four ways in: a slowly moving, swipeable strip of the four experiences (pauses on hover, focus or touch).
 3. Current challenge.
 4. See what others are making (pinboard).
 5. Coming up: activities and workshops (What's Happening) and Instagram.

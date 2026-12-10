@@ -56,3 +56,17 @@ The four experiences are linked from the homepage, the mobile menu ("Experiences
 - No dates, venues or results are shown until they are confirmed. Nothing is invented: an experience with
   no confirmed sessions says "Dates land on What's Happening and Instagram first."
 - To list a session on an experience page, add a What's Happening item with `experience: "<slug>"`.
+
+## Update: moving showcase and new hero (December 2026)
+
+- **Four ways in** is now a slowly moving strip, `ExperienceShowcase`:
+  - It drifts right to left at 26 px per second and loops seamlessly.
+  - It pauses on hover, keyboard focus, touch or the Pause button.
+  - It's a real horizontal scroller, so students can swipe it.
+  - It stays still for reduced motion.
+  - Cards differ in width, surface and composition: blueprint, white grid, kraft paper and night (wide, side by side).
+- **Hero** (`HeroScene`): two students building a cardboard rain-catcher bus stop.
+  - Around them: their pinned sketch and hand-drawn notes ("cereal-box roof", "what if it also grew plants?", "test #4: no leaks!").
+  - The "Free to join" message is a tag hanging on the prototype.
+  - It's an illustration, not a photo. Swap in real TinkerGram photos once they exist.
+- The flying-lamp blueprint is retired. The robot character now appears only in the join section and on Become a Member.
