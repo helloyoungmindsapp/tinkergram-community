@@ -16,3 +16,6 @@ next-env.d.ts
 *.pem
 npm-debug.log*
 .claude/
+
+# workshop photos with children: never commit until guardian permission is confirmed (src/content/community.ts)
+/public/community/

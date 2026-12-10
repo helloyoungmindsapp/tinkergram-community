@@ -81,3 +81,15 @@ are in the hero, the mobile menu ("Ways in") and the footer.
 Challenge pages are public. The "Explore Challenge" and "Submit your idea" buttons go through one place
 (`src/content/challenges.ts` → `challengeHref`, and the challenge page's action area), so a future membership check can
 be added there without changing every card.
+
+
+## Homepage order (update 6, December 2026)
+1. Hero: workshop photo pinboard with the walking mascot (illustration until photo permission is confirmed)
+2. Four ways in (moving strip)
+3. Current challenge
+4. Ideas that started with a "what if…" (real student ideas, moving strip)
+5. Offline too: real workshop photos (Startup IRL band until photo permission)
+6. Coming up
+7. Join
+
+See docs/COMMUNITY.md for the photo permission switch.

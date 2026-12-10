@@ -1,8 +1,6 @@
-"use client";
-
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
 import { ArrowRight } from "@/components/ui/glyphs";
+import { Marquee } from "@/components/ui/Marquee";
 import { experiences, type Experience, type ExperienceSlug } from "@/content/experiences";
 import { ExperienceArt } from "./ExperienceArt";
 import { SURFACE } from "./surfaces";
@@ -45,91 +43,15 @@ function Card({ e, index, note }: { e: Experience; index: number; note?: string 
   );
 }
 
-/**
- * The four experiences as a slowly moving strip (right to left, looping forever).
- * - Motion is a CSS animation on the track (.marquee-track in globals.css), so it is smooth and cheap.
- * - The strip is also a real horizontal scroller: swipe on touch screens, scroll with a trackpad.
- *   Scrolling wraps by one set of cards, so the strip never runs out in either direction.
- * - It pauses on hover, keyboard focus, touch, and with the Pause button. It does not move at all for
- *   prefers-reduced-motion (then it is a plain swipeable row).
- * - The extra copies only make the loop seamless: they are inert and hidden from assistive technology.
- */
+/** The four experiences as a slowly moving, swipeable strip (right to left). See Marquee for the behaviour. */
 export function ExperienceShowcase({ notes = {} }: { notes?: Partial<Record<ExperienceSlug, string>> }) {
-  const scroller = useRef<HTMLDivElement>(null);
-  const firstSet = useRef<HTMLUListElement>(null);
-  const [playing, setPlaying] = useState(true);
-  const [touching, setTouching] = useState(false);
-  const release = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-
-  // Duration from the width of one set, so the speed stays the same on every screen.
-  useEffect(() => {
-    const set = firstSet.current;
-    const el = scroller.current;
-    if (!set || !el) return;
-    const measure = () => el.style.setProperty("--marquee-duration", `${Math.round(set.offsetWidth / SPEED)}s`);
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(set);
-    return () => ro.disconnect();
-  }, []);
-
-  function onScroll() {
-    const el = scroller.current;
-    const set = firstSet.current;
-    if (!el || !set || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const w = set.offsetWidth; // one set, including its trailing gap
-    if (el.scrollLeft <= 0) el.scrollLeft += w;
-    else if (el.scrollLeft > w) el.scrollLeft -= w;
-  }
-
-  function hold(ms: number) {
-    setTouching(true);
-    clearTimeout(release.current);
-    release.current = setTimeout(() => setTouching(false), ms);
-  }
-
-  const cards = (copy: number) =>
-    experiences.map((e, i) => (
-      <li key={`${copy}-${e.slug}`} className="py-3">
-        <Card e={e} index={i} note={notes[e.slug]} />
-      </li>
-    ));
-
   return (
-    <div className="relative">
-      <div className="container-page flex justify-end motion-reduce:hidden">
-        <button
-          type="button"
-          onClick={() => setPlaying((p) => !p)}
-          aria-pressed={!playing}
-          className="tag inline-flex min-h-10 items-center gap-2 rounded-full border-2 border-brand px-3.5 text-brand hover:bg-brand-soft focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-sun"
-        >
-          <span aria-hidden>{playing ? "❚❚" : "▶"}</span>
-          {playing ? "Pause" : "Play"}
-        </button>
-      </div>
-      <div
-        ref={scroller}
-        onScroll={onScroll}
-        onTouchStart={() => hold(60_000)}
-        onTouchEnd={() => hold(2500)}
-        onWheel={() => hold(2500)}
-        data-paused={!playing || touching ? "" : undefined}
-        className="marquee no-scrollbar mt-3 overflow-x-auto overscroll-x-contain pl-5 sm:pl-8"
-        role="region"
-        aria-label="Four ways to take part. Scroll sideways for more."
-      >
-        <div className="marquee-track flex w-max">
-          <ul ref={firstSet} className="flex gap-5 pr-5 sm:gap-7 sm:pr-7">
-            {cards(0)}
-          </ul>
-          {[1, 2].map((copy) => (
-            <ul key={copy} className="flex gap-5 pr-5 motion-reduce:hidden sm:gap-7 sm:pr-7" aria-hidden inert>
-              {cards(copy)}
-            </ul>
-          ))}
-        </div>
-      </div>
-    </div>
+    <Marquee label="Four ways to take part" speed={SPEED}>
+      {experiences.map((e, i) => (
+        <li key={e.slug} className="py-3">
+          <Card e={e} index={i} note={notes[e.slug]} />
+        </li>
+      ))}
+    </Marquee>
   );
 }

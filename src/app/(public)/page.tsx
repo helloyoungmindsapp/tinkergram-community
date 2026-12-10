@@ -3,21 +3,23 @@ import { Countdown } from "@/components/content/Countdown";
 import { ChallengeCover, HappeningCover } from "@/components/content/Covers";
 import { ChallengeStatusPill } from "@/components/content/LiveStatus";
 import { MissionArt } from "@/components/content/MissionArt";
-import { ShowcaseCard, ShowcaseEmpty } from "@/components/content/Showcase";
+import { OfflineBand } from "@/components/community/OfflineBand";
+import { WhatIfGallery } from "@/components/community/WhatIfGallery";
+import { HeroCollage } from "@/components/home/HeroCollage";
 import { HeroScene } from "@/components/home/HeroScene";
 import { ExperienceArt } from "@/components/experiences/ExperienceArt";
 import { ExperienceShowcase } from "@/components/experiences/ExperienceShowcase";
 import { PopupLink } from "@/components/join/Popups";
 import { InstagramIcon } from "@/components/ui/icons";
 import { FreeToJoin } from "@/components/ui/FreeToJoin";
-import { CropMarks, RewardTag, Ruler, SWIPE_ROW, Tag } from "@/components/ui/Kit";
+import { CropMarks, RewardTag, Ruler, Tag } from "@/components/ui/Kit";
 import { ArrowLink, SectionHeading } from "@/components/ui/Section";
 import { ArrowRight, Bulb, Check } from "@/components/ui/glyphs";
 import { siteConfig } from "@/config/site";
 import { challengeHref, challenges, formatChallengeDate, spotlightChallenge, statusAt } from "@/content/challenges";
 import { experiences, getExperience } from "@/content/experiences";
 import { CATEGORY_LABEL, formatDate, happeningHref, sortedHappenings } from "@/content/happenings";
-import { showcaseItems } from "@/content/showcase";
+import { showCommunityPhotos } from "@/content/community";
 
 const MEMBERSHIP = ["Join every challenge", "Share what you make", "A parent or guardian stays in the loop", "No fees. No ads."];
 
@@ -26,7 +28,6 @@ export default function HomePage() {
   const now = new Date(builtAt);
   const spotlight = spotlightChallenge(now);
   const alsoOpen = challenges.filter((c) => c.slug !== spotlight?.slug && statusAt(c, now) === "active");
-  const ideas = showcaseItems().slice(0, 4);
   const latest = sortedHappenings().filter((h) => h.status !== "past").slice(0, 3);
   const irl = getExperience("startup-irl");
   const openNow = challenges.filter((c) => statusAt(c, now) === "active").length;
@@ -34,7 +35,7 @@ export default function HomePage() {
 
   return (
     <>
-      {/* 1. Hero: the promise, and students building a cardboard prototype */}
+      {/* 1. Hero: the promise, real workshop photos and the walking mascot (illustration until photo permission) */}
       <section className="blueprint relative overflow-hidden">
         <div className="container-page relative grid items-center gap-8 pt-9 pb-14 sm:gap-12 sm:pt-14 sm:pb-20 lg:grid-cols-[1.08fr_1fr] lg:gap-10 lg:pt-20 lg:pb-24">
           <div className="animate-rise">
@@ -64,8 +65,8 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="relative mx-auto w-full max-w-[26rem] sm:max-w-[36rem]">
-            <HeroScene className="h-auto w-full" />
+          <div className="relative mx-auto w-full max-w-[25rem] sm:max-w-[34rem]">
+            {showCommunityPhotos ? <HeroCollage /> : <HeroScene className="h-auto w-full" />}
           </div>
         </div>
         <Ruler light className="absolute inset-x-0 bottom-0" />
@@ -169,50 +170,68 @@ export default function HomePage() {
         </section>
       )}
 
-      {/* 4. Ideas from the community */}
-      <section aria-labelledby="ideas" className="bg-grid section-y bg-paper">
-        <div className="container-page">
+      {/* 4. Real student ideas */}
+      <section id="what-if" aria-labelledby="what-if-title" className="bg-grid scroll-mt-20 overflow-hidden bg-paper py-14 sm:py-20">
+        <div className="container-page flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <SectionHeading
-            id="ideas"
+            id="what-if-title"
             index="03"
-            eyebrow="Ideas from the community"
+            eyebrow="Real ideas from students"
             title={
               <>
-                See what others are <span className="hl text-brand-night">making.</span>
+                Ideas that started with a <span className="hl text-brand-night">&ldquo;what if…&rdquo;</span>
               </>
             }
-            intro="Real ideas from TinkerGram members."
-            link={{ href: "/ideas/", label: "See all ideas" }}
           />
-          <div className="mt-8 sm:mt-12">
-            {ideas.length ? (
-              <ul className={`${SWIPE_ROW} pt-5 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-x-7 sm:gap-y-12 sm:overflow-visible sm:px-0 lg:grid-cols-4`}>
-                {ideas.map((item, i) => (
-                  <li key={item.id} className="w-[72%] shrink-0 snap-start sm:w-auto">
-                    <ShowcaseCard item={item} index={i} compact />
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <div className="max-w-3xl">
-                <ShowcaseEmpty />
-              </div>
-            )}
-          </div>
-          <div className="mt-8 flex flex-col gap-3 sm:mt-12 sm:flex-row">
-            <PopupLink kind="idea" href="/submit-idea/" className="btn-primary px-6 py-3 text-base">
-              <Bulb size={20} />
-              Pin your idea
-            </PopupLink>
-          </div>
+          <PopupLink kind="idea" href="/submit-idea/" className="btn-primary shrink-0 self-start px-6 py-3 text-base sm:self-auto">
+            <Bulb size={20} />
+            Have an idea? Submit yours
+          </PopupLink>
+        </div>
+        <div className="mt-6 sm:mt-8">
+          <WhatIfGallery />
         </div>
       </section>
 
-      {/* 7. What's Happening */}
+      {/* 5. Offline: real workshop photos (or the Startup IRL band until photo permission) */}
+      {showCommunityPhotos ? (
+        <OfflineBand index="04" />
+      ) : (
+      <section aria-labelledby="irl" className="bg-grid-light relative bg-brand-night py-14 text-white sm:py-20">
+        <div className="container-page grid items-center gap-8 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
+          <ExperienceArt slug="startup-irl" className="mx-auto h-auto w-full max-w-[28rem]" />
+          <div>
+            <Tag light index="04">
+              Startup IRL
+            </Tag>
+            <h2 id="irl" className="h-display mt-4 text-[2.3rem] leading-[1.02] sm:text-[3.2rem]">
+              Building something? <span className="hl text-brand-night">Meet others</span> who are too.
+            </h2>
+            <ul className="mt-6 space-y-2.5">
+              {irl.moments.map((m) => (
+                <li key={m} className="flex gap-3 text-[17px] leading-snug font-bold">
+                  <Check size={20} className="mt-0.5 shrink-0 text-sun" />
+                  {m}
+                </li>
+              ))}
+            </ul>
+            {irl.note && <p className="mt-5 text-white/75">{irl.note}</p>}
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <Link href={irl.href} className="btn-primary px-7 py-3.5 text-base">
+                Meet the builders
+                <ArrowRight size={18} />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+      )}
+
+      {/* 6. What's Happening */}
       <section aria-labelledby="happening" className="bg-grid section-y border-t-2 border-brand bg-paper">
         <div className="container-page grid gap-8 lg:grid-cols-[1.6fr_1fr] lg:gap-14">
           <div>
-            <SectionHeading id="happening" index="04" eyebrow="Coming up" title="Activities and workshops" link={{ href: "/whats-happening/", label: "Everything happening" }} />
+            <SectionHeading id="happening" index="05" eyebrow="Coming up" title="Activities and workshops" link={{ href: "/whats-happening/", label: "Everything happening" }} />
             {latest.length ? (
               <ul className="mt-8 border-t-2 border-brand">
                 {latest.map((h) => (
@@ -263,36 +282,6 @@ export default function HomePage() {
             </span>
             <span className="sr-only">(opens in a new tab)</span>
           </a>
-        </div>
-      </section>
-
-      {/* 6. Startup IRL: the peer community */}
-      <section aria-labelledby="irl" className="bg-grid-light relative bg-brand-night py-14 text-white sm:py-20">
-        <div className="container-page grid items-center gap-8 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
-          <ExperienceArt slug="startup-irl" className="mx-auto h-auto w-full max-w-[28rem]" />
-          <div>
-            <Tag light index="05">
-              Startup IRL
-            </Tag>
-            <h2 id="irl" className="h-display mt-4 text-[2.3rem] leading-[1.02] sm:text-[3.2rem]">
-              Building something? <span className="hl text-brand-night">Meet others</span> who are too.
-            </h2>
-            <ul className="mt-6 space-y-2.5">
-              {irl.moments.map((m) => (
-                <li key={m} className="flex gap-3 text-[17px] leading-snug font-bold">
-                  <Check size={20} className="mt-0.5 shrink-0 text-sun" />
-                  {m}
-                </li>
-              ))}
-            </ul>
-            {irl.note && <p className="mt-5 text-white/75">{irl.note}</p>}
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <Link href={irl.href} className="btn-primary px-7 py-3.5 text-base">
-                Meet the builders
-                <ArrowRight size={18} />
-              </Link>
-            </div>
-          </div>
         </div>
       </section>
 
