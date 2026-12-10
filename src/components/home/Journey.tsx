@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { SketchArt } from "@/components/content/SketchArt";
 import { Check, Search } from "@/components/ui/glyphs";
+import { SWIPE_ROW } from "@/components/ui/Kit";
 
 /**
  * Discover → Explore → Experiment → Create → Share, told through one example question: each stage shows
@@ -10,7 +11,7 @@ import { Check, Search } from "@/components/ui/glyphs";
 const STAGES: { verb: string; text: string; artifact: ReactNode }[] = [
   {
     verb: "Discover",
-    text: "Notice something odd, or pick a challenge that makes you curious.",
+    text: "Spot something odd.",
     artifact: (
       <div className="h-full -rotate-2 rounded-sm bg-sun p-4 shadow-[3px_4px_0_rgb(29_30_74/0.18)]">
         <p className="tag text-brand-night/70">Q.</p>
@@ -20,7 +21,7 @@ const STAGES: { verb: string; text: string; artifact: ReactNode }[] = [
   },
   {
     verb: "Explore",
-    text: "Look closely. Ask who it affects, why it happens, and what if.",
+    text: "Ask why. Ask what if.",
     artifact: (
       <div
         className="h-full rounded-sm border border-brand-line bg-white p-4"
@@ -39,7 +40,7 @@ const STAGES: { verb: string; text: string; artifact: ReactNode }[] = [
   },
   {
     verb: "Experiment",
-    text: "Try a few things. Test them, break them, try again.",
+    text: "Test it. Break it. Try again.",
     artifact: (
       <div className="h-full rounded-sm border border-brand-line bg-white p-4">
         <p className="tag text-brand">Test log</p>
@@ -63,7 +64,7 @@ const STAGES: { verb: string; text: string; artifact: ReactNode }[] = [
   },
   {
     verb: "Create",
-    text: "Draw it, build it, design it or animate it, your way.",
+    text: "Draw it, build it, make it real.",
     artifact: (
       <div className="h-full overflow-hidden rounded-sm border border-brand-line bg-white">
         <SketchArt sketch="bus-stop" />
@@ -72,7 +73,7 @@ const STAGES: { verb: string; text: string; artifact: ReactNode }[] = [
   },
   {
     verb: "Share",
-    text: "Send it to TinkerGram. Your idea sparks the next one.",
+    text: "Send it in. Spark the next idea.",
     artifact: (
       <div className="flex h-full flex-col justify-between rounded-sm bg-brand p-4 text-white">
         <p className="tag text-sun">Idea sent</p>
@@ -91,22 +92,24 @@ const STAGES: { verb: string; text: string; artifact: ReactNode }[] = [
 export function Journey() {
   return (
     <div>
-      <p className="tag inline-flex items-center gap-2 rounded-md border border-dashed border-brand/40 px-2.5 py-1 text-brand-muted">Example: one question&apos;s journey</p>
-      <ol className="relative mt-10 grid gap-12 lg:grid-cols-5 lg:gap-6">
-        <span aria-hidden className="absolute top-0 bottom-0 left-5 w-0 border-l-2 border-dashed border-brand/30 lg:top-5 lg:right-0 lg:bottom-auto lg:left-0 lg:h-0 lg:w-auto lg:border-t-2 lg:border-l-0" />
+      <p className="flex items-center justify-between gap-4">
+        <span className="tag inline-flex items-center gap-2 rounded-md border border-dashed border-brand/40 px-2.5 py-1 text-brand-muted">Example: one idea&apos;s journey</span>
+        <span aria-hidden className="tag text-brand lg:hidden">Swipe →</span>
+      </p>
+      <ol className={`${SWIPE_ROW} relative mt-5 lg:mx-0 lg:mt-10 lg:grid lg:grid-cols-5 lg:gap-6 lg:overflow-visible lg:px-0`}>
+        <span aria-hidden className="absolute top-8 right-0 left-0 hidden h-0 border-t-2 border-dashed border-brand/30 lg:block" />
         {STAGES.map((s, i) => (
-          <li key={s.verb} className="relative pl-16 lg:pl-0">
-            <span
-              aria-hidden
-              className="absolute top-0 left-0 grid size-10 place-items-center rounded-full border-2 border-brand-night bg-sun font-mono text-sm font-bold text-brand-night lg:static"
-            >
-              {String(i + 1).padStart(2, "0")}
-            </span>
-            <h3 className="h-display text-[1.85rem] leading-none text-brand lg:mt-6">{s.verb}</h3>
-            <p className="mt-3 min-h-[3.25rem] text-[15.5px] leading-relaxed text-brand-ink/80">{s.text}</p>
-            <div aria-hidden className="mt-5 h-40 max-w-[17rem]">
+          <li key={s.verb} className="relative w-[74%] shrink-0 snap-start rounded-lg border-2 border-brand bg-white p-4 sm:w-[44%] lg:w-auto lg:border-0 lg:bg-transparent lg:p-0">
+            <div className="flex items-center gap-3">
+              <span aria-hidden className="relative grid size-10 shrink-0 place-items-center rounded-full border-2 border-brand-night bg-sun font-mono text-sm font-bold text-brand-night">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <h3 className="h-display text-[1.6rem] leading-none text-brand lg:text-[1.75rem]">{s.verb}</h3>
+            </div>
+            <div aria-hidden className="mt-4 h-36 lg:h-40">
               {s.artifact}
             </div>
+            <p className="mt-4 text-[15.5px] leading-snug font-bold text-brand-ink">{s.text}</p>
           </li>
         ))}
       </ol>

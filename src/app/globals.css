@@ -112,7 +112,14 @@ body {
   @apply mx-auto w-full max-w-[76rem] px-5 sm:px-8 lg:px-10;
 }
 @utility section-y {
-  @apply py-20 sm:py-28;
+  @apply py-14 sm:py-20 lg:py-28;
+}
+/* Horizontal swipe rows on phones (cards snap into place; the scrollbar is hidden, the next card peeks in). */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 /* Surfaces. Paper: white with a faint graph grid. Blueprint: indigo with a white grid. */

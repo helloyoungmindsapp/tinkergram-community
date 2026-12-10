@@ -39,7 +39,7 @@ export function MissionChallenge({ challenge: c, builtAt }: { challenge: Challen
     <article>
       {/* 1. Hero: the Build Room */}
       <header className="bg-grid-light relative overflow-hidden bg-brand-night text-white">
-        <div className="container-page relative grid items-center gap-14 pt-10 pb-20 sm:pt-12 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
+        <div className="container-page relative grid items-center gap-9 pt-8 pb-14 sm:gap-14 sm:pt-12 sm:pb-20 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
           <div>
             <Link href="/challenges/" className="-my-2 inline-flex min-h-11 items-center gap-2 text-sm font-extrabold text-white/75 hover:text-white">
               <ArrowLeft size={16} />
@@ -93,13 +93,13 @@ export function MissionChallenge({ challenge: c, builtAt }: { challenge: Challen
                 {p}
               </p>
             ))}
-            <p className="mt-5 text-lg leading-relaxed text-brand-ink/70">Create all three. Use any tools you like. Then send them in one entry.</p>
+            <p className="mt-4 text-lg leading-relaxed font-semibold text-brand-ink/80">Make all three. Any tools. Send them in one entry.</p>
           </div>
           <ol aria-label="The three missions" className="border-t-2 border-brand">
             {missions.map((m, i) => (
               <li key={m.title} className="border-b-2 border-brand">
-                <a href={`#mission-${i + 1}`} className="group flex items-center gap-5 py-4 pr-2">
-                  <span className="relative h-16 w-20 shrink-0 overflow-hidden rounded-md ring-1 ring-brand-line">
+                <a href={`#mission-${i + 1}`} className="group flex items-center gap-4 py-3 pr-2 sm:gap-5 sm:py-4">
+                  <span className="relative h-12 w-16 shrink-0 overflow-hidden rounded-md ring-1 ring-brand-line sm:h-16 sm:w-20">
                     <MissionArt art={m.art} />
                   </span>
                   <span className="min-w-0 flex-1">
@@ -121,24 +121,26 @@ export function MissionChallenge({ challenge: c, builtAt }: { challenge: Challen
           <h2 id="missions-title" className="h-display mt-4 text-[2.4rem] leading-[1.02] text-brand sm:text-[3.3rem]">
             Three things to invent
           </h2>
-          <ol className="mt-14 space-y-16 sm:space-y-24">
+          <ol className="mt-8 space-y-12 sm:mt-14 sm:space-y-24">
             {missions.map((m, i) => (
-              <li key={m.title} id={`mission-${i + 1}`} className="grid scroll-mt-28 items-center gap-10 lg:grid-cols-2 lg:gap-16">
+              <li key={m.title} id={`mission-${i + 1}`} className="grid scroll-mt-28 items-center gap-6 sm:gap-10 lg:grid-cols-2 lg:gap-16">
                 <CropMarks className={`mx-3 sm:mx-0 ${i % 2 ? "lg:order-2" : ""}`}>
                   <div className="aspect-[16/11] overflow-hidden rounded-md border-2 border-brand">
                     <MissionArt art={m.art} />
                   </div>
                 </CropMarks>
                 <div>
-                  <p className="font-mono text-6xl leading-none font-bold text-sun [-webkit-text-stroke:2px_var(--color-brand-night)] sm:text-7xl">
-                    {String(i + 1).padStart(2, "0")}
+                  <p className="flex items-center gap-4 sm:block">
+                    <span className="font-mono text-5xl leading-none font-bold text-sun [-webkit-text-stroke:2px_var(--color-brand-night)] sm:block sm:text-7xl">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <span className="tag text-brand-muted sm:mt-4 sm:block">Mission {String(i + 1).padStart(2, "0")}</span>
                   </p>
-                  <p className="tag mt-4 text-brand-muted">Mission {String(i + 1).padStart(2, "0")}</p>
                   <h3 className="h-display mt-2 text-[2.1rem] leading-[1.02] text-brand sm:text-[2.6rem]">{m.title}</h3>
                   <p className="mt-4 text-lg leading-relaxed text-brand-ink/85">{m.text}</p>
                   {m.asks && (
                     <>
-                      <p className="tag mt-7 text-brand-muted">What to show us</p>
+                      <p className="tag mt-5 text-brand-muted sm:mt-7">What to show us</p>
                       <ul className="mt-3 border-t border-brand-line">
                         {m.asks.map((a) => (
                           <li key={a} className="flex gap-3 border-b border-brand-line py-2.5 text-[16px] leading-snug font-semibold text-brand-ink">
@@ -228,7 +230,7 @@ export function MissionChallenge({ challenge: c, builtAt }: { challenge: Challen
 
       {/* 7. How to submit + 8. Entry form */}
       <section id="enter" aria-labelledby="enter-title" className="scroll-mt-20 border-t-2 border-brand bg-paper">
-        <div className="container-page grid gap-12 py-20 sm:py-24 lg:grid-cols-[1fr_1.35fr] lg:gap-14">
+        <div className="container-page grid gap-9 py-14 sm:gap-12 sm:py-24 lg:grid-cols-[1fr_1.35fr] lg:gap-14">
           <div className="lg:sticky lg:top-28 lg:self-start">
             <Tag index="05">Ready to submit?</Tag>
             <h2 id="enter-title" className="h-display mt-4 text-[2.4rem] leading-[1.02] text-brand sm:text-[3.3rem]">
@@ -295,7 +297,7 @@ export function MissionChallenge({ challenge: c, builtAt }: { challenge: Challen
       {/* 9. Closing */}
       <section aria-labelledby="closing" className="bg-grid-light relative bg-brand-night text-white">
         <Ruler light />
-        <div className="container-page grid items-center gap-10 py-20 sm:py-24 lg:grid-cols-[1.4fr_1fr]">
+        <div className="container-page grid items-center gap-8 py-14 sm:gap-10 sm:py-24 lg:grid-cols-[1.4fr_1fr]">
           <div>
             <h2 id="closing" className="h-display text-[2.3rem] leading-[1.05] sm:text-[3.3rem]">
               {c.closing ?? "Good luck!"} <span aria-hidden>🚀🎄</span>

@@ -18,7 +18,7 @@ export function ChallengeSections({ builtAt }: { builtAt: string }) {
   return (
     <>
       <section aria-labelledby="active" className="bg-grid bg-white"><div className="container-page section-y">
-        <SectionHeading id="active" index="01" eyebrow={`${active.length} open now`} title="Active challenges" intro="Open for ideas right now. Pick one, or try them all." />
+        <SectionHeading id="active" index="01" eyebrow={`${active.length} open now`} title="Active challenges" intro="Pick one, or try them all." />
         {active.length ? (
           <div className="mt-12 grid gap-8">
             {active.map((c) => (

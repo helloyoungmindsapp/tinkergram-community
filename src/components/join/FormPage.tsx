@@ -36,7 +36,7 @@ export function FormPage({
       </section>
       <div className="bg-grid bg-paper">
         <div className="container-page pb-20">
-          <div className={aside ? "grid gap-12 lg:grid-cols-[1fr_21rem] lg:gap-14" : "mx-auto max-w-2xl"}>
+          <div className={aside ? "grid gap-9 sm:gap-12 lg:grid-cols-[1fr_21rem] lg:gap-14" : "mx-auto max-w-2xl"}>
             <div className="relative z-10 -mt-14 min-w-0">
               <div className="rounded-xl border-2 border-brand bg-white p-5 shadow-[6px_6px_0_var(--color-brand)] sm:p-9">{children}</div>
             </div>

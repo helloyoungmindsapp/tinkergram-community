@@ -21,10 +21,10 @@ export default function IdeasPage() {
         eyebrow="Ideas from the community"
         title={
           <>
-            Made by young tinkerers. <span className="hl text-brand-night">Pinned</span> with permission.
+            See what others are <span className="hl text-brand-night">making.</span>
           </>
         }
-        intro="Drawings, models, designs and big plans from TinkerGram members. Get inspired, then make your own."
+        intro="Real ideas from TinkerGram members. Get inspired, then make your own!"
       >
         <div className="flex flex-col gap-3 sm:flex-row">
           <PopupLink
@@ -58,7 +58,7 @@ export default function IdeasPage() {
             <ShowcaseEmpty />
           </div>
         )}
-        <p className="mt-16 flex max-w-2xl items-start gap-3 border-l-4 border-sun bg-white p-5 text-[15px] leading-relaxed text-brand-ink">
+        <p className="mt-10 flex max-w-2xl sm:mt-16 items-start gap-3 border-l-4 border-sun bg-white p-5 text-[15px] leading-relaxed text-brand-ink">
           <Shield size={22} className="mt-0.5 shrink-0 text-brand" />
           We only show an idea after the student&apos;s parent or guardian says
           yes, and never show surnames, schools, faces or contact details.

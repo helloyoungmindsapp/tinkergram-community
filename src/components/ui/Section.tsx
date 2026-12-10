@@ -27,19 +27,19 @@ export function PageHero({
   return (
     <section className="blueprint relative overflow-hidden">
       <div
-        className={`container-page relative ${compact ? "pt-10 pb-14 sm:pt-12 sm:pb-16" : "pt-12 pb-16 sm:pt-16 sm:pb-24"} ${aside ? "grid items-center gap-12 lg:grid-cols-[1.15fr_1fr] lg:gap-16" : ""}`}
+        className={`container-page relative ${compact ? "pt-8 pb-12 sm:pt-12 sm:pb-16" : "pt-9 pb-14 sm:pt-16 sm:pb-24"} ${aside ? "grid items-center gap-9 sm:gap-12 lg:grid-cols-[1.15fr_1fr] lg:gap-16" : ""}`}
       >
         <div className="max-w-3xl">
           {back && (
-            <Link href={back.href} className="-mt-2 mb-6 inline-flex min-h-11 items-center gap-2 text-sm font-extrabold text-white/75 hover:text-white">
+            <Link href={back.href} className="-mt-2 mb-4 inline-flex min-h-11 items-center gap-2 text-sm font-extrabold text-white/75 hover:text-white">
               <ArrowLeft size={16} />
               {back.label}
             </Link>
           )}
           <p className="tag text-sun">{eyebrow}</p>
-          <h1 className={`h-display mt-5 leading-[0.98] text-white ${compact ? "text-[2.5rem] sm:text-[3.4rem]" : "text-[2.75rem] sm:text-6xl lg:text-[4.4rem]"}`}>{title}</h1>
-          {intro && <div className="mt-6 max-w-2xl text-lg leading-relaxed text-white/80 sm:text-xl">{intro}</div>}
-          {children && <div className="mt-9">{children}</div>}
+          <h1 className={`h-display mt-4 leading-[0.98] text-white ${compact ? "text-[2.5rem] sm:text-[3.4rem]" : "text-[2.6rem] sm:text-6xl lg:text-[4.4rem]"}`}>{title}</h1>
+          {intro && <div className="mt-4 max-w-2xl text-[17px] leading-relaxed text-white/85 sm:mt-6 sm:text-xl">{intro}</div>}
+          {children && <div className="mt-7 sm:mt-9">{children}</div>}
         </div>
         {aside}
       </div>
@@ -67,15 +67,15 @@ export function SectionHeading({
   invert?: boolean;
 }) {
   return (
-    <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+    <div className="flex flex-col gap-3 sm:gap-6 md:flex-row md:items-end md:justify-between">
       <div className="max-w-3xl">
         <Tag light={invert} index={index}>
           {eyebrow}
         </Tag>
-        <h2 id={id} className={`h-display mt-4 text-[2.25rem] leading-[1.02] sm:text-5xl lg:text-[3.35rem] ${invert ? "text-white" : "text-brand"}`}>
+        <h2 id={id} className={`h-display mt-3 text-[2.1rem] leading-[1.02] sm:mt-4 sm:text-5xl lg:text-[3.35rem] ${invert ? "text-white" : "text-brand"}`}>
           {title}
         </h2>
-        {intro && <p className={`mt-5 max-w-2xl text-lg leading-relaxed ${invert ? "text-white/80" : "text-brand-ink/80"}`}>{intro}</p>}
+        {intro && <p className={`mt-3 max-w-2xl text-[17px] leading-relaxed sm:mt-5 sm:text-lg ${invert ? "text-white/80" : "text-brand-ink/80"}`}>{intro}</p>}
       </div>
       {link && <ArrowLink href={link.href} invert={invert}>{link.label}</ArrowLink>}
     </div>

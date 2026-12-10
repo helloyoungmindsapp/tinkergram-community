@@ -7,7 +7,7 @@ import { MembershipForm } from "@/components/forms/MembershipForm";
 import { Modal } from "@/components/ui/Modal";
 import { withBase } from "@/lib/base-path";
 
-type PopupKind = "membership" | "idea";
+export type PopupKind = "membership" | "idea";
 
 const PopupContext = createContext<{ open: (kind: PopupKind, challengeSlug?: string) => void } | null>(null);
 

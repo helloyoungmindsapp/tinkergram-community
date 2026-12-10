@@ -22,7 +22,7 @@ export default function SubmitIdeaPage() {
           Got a <span className="hl text-brand-night">Silly</span> Idea?
         </>
       }
-      intro="Every great innovation starts with an idea. Share yours with TinkerGram. No idea is too silly!"
+      intro="Got an idea? Let's build it! No idea is too silly."
       aside={
         <>
           <AsideCard title="Share your idea" tone="brand">

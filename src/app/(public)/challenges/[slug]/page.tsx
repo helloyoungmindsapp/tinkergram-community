@@ -58,7 +58,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ slug
     <article>
       {/* Hero */}
       <header className="blueprint relative overflow-hidden">
-        <div className="container-page relative grid items-center gap-14 pt-10 pb-20 sm:pt-12 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
+        <div className="container-page relative grid items-center gap-9 pt-8 pb-14 sm:gap-14 sm:pt-12 sm:pb-20 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
           <div>
             <Link href="/challenges/" className="-my-2 inline-flex min-h-11 items-center gap-2 text-sm font-extrabold text-white/75 hover:text-white">
               <ArrowLeft size={16} />
@@ -94,7 +94,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ slug
 
       {/* The brief */}
       <div id="brief" className="bg-grid bg-white">
-        <div className="container-page grid gap-14 py-16 sm:py-24 lg:grid-cols-[1fr_21rem] lg:gap-16">
+        <div className="container-page grid gap-10 py-12 sm:gap-14 sm:py-24 lg:grid-cols-[1fr_21rem] lg:gap-16">
           <div className="min-w-0 space-y-16">
             {c.opportunity && (
               <section aria-labelledby="opportunity">

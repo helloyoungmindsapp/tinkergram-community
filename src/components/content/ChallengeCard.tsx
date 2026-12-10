@@ -27,22 +27,22 @@ export function ChallengeCard({ challenge, headingLevel = 3, builtAt = new Date(
         </div>
       </div>
 
-      <div className="flex flex-col p-6 sm:p-8">
+      <div className="flex flex-col p-5 sm:p-8">
         <div className="flex flex-wrap items-center gap-3">
           <ChallengeStatusPill challenge={challenge} builtAt={builtAt} />
           {challenge.reward && <RewardTag>{challenge.reward.headline}</RewardTag>}
           <span className="tag text-brand-muted">{challenge.theme}</span>
         </div>
-        <H className="h-display mt-5 text-[2rem] leading-[1.02] text-brand sm:text-[2.5rem]">
+        <H className="h-display mt-4 text-[2rem] leading-[1.02] text-brand sm:text-[2.5rem]">
           <Link href={challengeHref(challenge.slug)} className="outline-none after:absolute after:inset-0 after:z-10 after:content-['']">
             {challenge.title}
           </Link>
         </H>
         {challenge.question && <p className="mt-2 font-display text-lg font-semibold text-brand-ink">{challenge.question}</p>}
-        <p className="mt-3 flex-1 text-[16px] leading-relaxed text-brand-ink/80">{challenge.intro}</p>
+        <p className={`mt-3 flex-1 text-[16px] leading-relaxed text-brand-ink/80 ${challenge.question ? "hidden sm:block" : ""}`}>{challenge.intro}</p>
 
         {meta.length > 0 && (
-          <p className="tag mt-6 flex flex-wrap gap-x-4 gap-y-1 text-brand">
+          <p className="tag mt-4 flex flex-wrap sm:mt-6 gap-x-4 gap-y-1 text-brand">
             {meta.map((m, i) => (
               <span key={m} className="flex items-center gap-4">
                 {i > 0 && <span aria-hidden className="text-brand-line">/</span>}
@@ -52,7 +52,7 @@ export function ChallengeCard({ challenge, headingLevel = 3, builtAt = new Date(
           </p>
         )}
 
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t-2 border-dashed border-brand-line pt-5">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t-2 sm:mt-6 border-dashed border-brand-line pt-5">
           <ol aria-label="Challenge steps" className="tag flex flex-wrap items-center gap-x-3 gap-y-1 text-brand-muted">
             {challenge.steps.map((s, i) => (
               <li key={s} className="flex items-center gap-3">

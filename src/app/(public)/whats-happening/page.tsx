@@ -32,9 +32,9 @@ export default function WhatsHappeningPage() {
             News from the <span className="hl text-brand-night">workbench.</span>
           </>
         }
-        intro="Events, workshops, announcements, student achievements and exhibitions: everything happening across the community, in one place."
+        intro="Events, workshops and news. All in one place."
       >
-        <ul aria-label="What you'll find here" className="flex flex-wrap gap-2">
+        <ul aria-label="What you'll find here" className="hidden flex-wrap gap-2 sm:flex">
           {CATEGORY_ORDER.map((c) => (
             <li key={c} className={`tag rounded-md border-2 px-2.5 py-1 font-bold ${present.has(c) ? "border-sun bg-sun text-brand-night" : "border-white/25 text-white/70"}`}>
               {CATEGORY_LABEL[c]}
@@ -44,7 +44,7 @@ export default function WhatsHappeningPage() {
       </PageHero>
 
       <section aria-labelledby="now" className="bg-grid bg-white"><div className="container-page section-y">
-        <SectionHeading id="now" index="01" eyebrow="Now and next" title="Latest from the community" />
+        <SectionHeading id="now" index="01" eyebrow="Now and next" title="Latest news" />
         <div className="mt-12 grid gap-8">
           {featured ? (
             <>
@@ -80,7 +80,7 @@ export default function WhatsHappeningPage() {
       </section>
 
       <section aria-labelledby="past" className="container-page section-y">
-        <SectionHeading id="past" index="02" eyebrow="Archive" title="Previous activities" />
+        <SectionHeading id="past" index="02" eyebrow="Archive" title="Earlier" />
         <div className="mt-12">
           {past.length ? (
             <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">

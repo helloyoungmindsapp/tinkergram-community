@@ -59,3 +59,9 @@ export function RewardTag({ children, light = false, className = "" }: { childre
     </span>
   );
 }
+
+/**
+ * Class list for a row of cards that swipes sideways on phones and becomes a normal layout from `from` up.
+ * The row bleeds to the screen edge so the next card peeks in; it never widens the page.
+ */
+export const SWIPE_ROW = "no-scrollbar -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 py-3 sm:-mx-8 sm:scroll-px-8 sm:px-8";

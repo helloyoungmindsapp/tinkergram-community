@@ -7,12 +7,13 @@ import { MissionArt } from "@/components/content/MissionArt";
 import { ShowcaseCard, ShowcaseEmpty } from "@/components/content/Showcase";
 import { HeroDrawing } from "@/components/home/HeroDrawing";
 import { Journey } from "@/components/home/Journey";
+import { PathPicker } from "@/components/home/PathPicker";
 import { PopupLink } from "@/components/join/Popups";
 import { InstagramIcon } from "@/components/ui/icons";
 import { FreeToJoin } from "@/components/ui/FreeToJoin";
-import { CropMarks, RewardTag, Ruler, Tag } from "@/components/ui/Kit";
+import { CropMarks, RewardTag, Ruler, SWIPE_ROW, Tag } from "@/components/ui/Kit";
 import { ArrowLink, SectionHeading } from "@/components/ui/Section";
-import { ArrowRight, Bulb, Check, Compass, Cube, Pencil, Rocket, Sparkles, Wrench, type GlyphProps } from "@/components/ui/glyphs";
+import { ArrowRight, Bulb, Check, Compass, Cube, Rocket, Sparkles, Wrench, type GlyphProps } from "@/components/ui/glyphs";
 import { siteConfig } from "@/config/site";
 import { challengeHref, challenges, formatChallengeDate, spotlightChallenge, statusAt } from "@/content/challenges";
 import { CATEGORY_LABEL, formatDate, happeningHref, sortedHappenings } from "@/content/happenings";
@@ -20,40 +21,16 @@ import { showcaseItems } from "@/content/showcase";
 
 type Icon = ComponentType<GlyphProps>;
 
-const THEMES: { title: string; text: string; Icon: Icon }[] = [
-  { title: "Tinkering", Icon: Wrench, text: "Take things apart, put them together and find out how they work." },
-  { title: "Innovation", Icon: Bulb, text: "Turn “what if?” into something nobody has made before." },
-  { title: "Creative problem-solving", Icon: Sparkles, text: "Find more than one answer, then pick the most interesting." },
-  { title: "Real-world challenges", Icon: Compass, text: "Work on problems from your school, your street and your city." },
-  { title: "Prototyping", Icon: Cube, text: "Make a quick version, test it, improve it." },
-  { title: "Entrepreneurship", Icon: Rocket, text: "Think about who your idea helps and how it could grow." },
+const SKILLS: { title: string; Icon: Icon }[] = [
+  { title: "Tinkering", Icon: Wrench },
+  { title: "Inventing", Icon: Bulb },
+  { title: "Problem-solving", Icon: Sparkles },
+  { title: "Real-world thinking", Icon: Compass },
+  { title: "Prototyping", Icon: Cube },
+  { title: "Big-plan thinking", Icon: Rocket },
 ];
 
-const PATHS: { name: string; line: string; might: string[]; Icon: Icon; bar: string }[] = [
-  {
-    name: "Explorers",
-    line: "You love asking “why?” and “what if?”",
-    might: ["Spot something odd and wonder about it", "Draw a wild idea", "Try a challenge just to see what happens"],
-    Icon: Compass,
-    bar: "bg-sun",
-  },
-  {
-    name: "Creators",
-    line: "You love making things, by hand or on a screen.",
-    might: ["Sketch, model, design or animate", "Mix art with science and tech", "Show how your idea looks and works"],
-    Icon: Pencil,
-    bar: "bg-brand",
-  },
-  {
-    name: "Builders",
-    line: "You love fixing real problems and making big plans.",
-    might: ["Find a problem worth solving", "Prototype and test a fix", "Think about how it could become a venture"],
-    Icon: Rocket,
-    bar: "bg-brand-night",
-  },
-];
-
-const MEMBERSHIP = ["Take part in every challenge", "Share your ideas and creations", "Your parent or guardian stays in the loop", "No fees, no adverts"];
+const MEMBERSHIP = ["Join every challenge", "Share what you make", "A parent or guardian stays in the loop", "No fees. No ads."];
 
 export default function HomePage() {
   const builtAt = new Date().toISOString();
@@ -69,17 +46,15 @@ export default function HomePage() {
     <>
       {/* 1. Hero: the promise, and a blueprint of a silly idea */}
       <section className="blueprint relative overflow-hidden">
-        <div className="container-page relative grid items-center gap-12 pt-12 pb-20 sm:pt-16 lg:grid-cols-[1.08fr_1fr] lg:gap-10 lg:pt-20 lg:pb-24">
+        <div className="container-page relative grid items-center gap-8 pt-9 pb-14 sm:gap-12 sm:pt-14 sm:pb-20 lg:grid-cols-[1.08fr_1fr] lg:gap-10 lg:pt-20 lg:pb-24">
           <div className="animate-rise">
             <p className="font-display text-xl font-semibold tracking-[0.01em] text-sun sm:text-[1.35rem]">{siteConfig.name}</p>
-            <h1 className="h-display mt-6 text-[3rem] leading-[0.95] text-white sm:text-[4.6rem] lg:text-[5.4rem]">
+            <h1 className="h-display mt-4 text-[2.75rem] leading-[0.95] text-white sm:mt-6 sm:text-[4.6rem] lg:text-[5.4rem]">
               Every big invention starts as a <span className="hl text-brand-night">silly idea.</span>
             </h1>
-            <p className="mt-7 max-w-xl text-xl leading-snug font-bold text-white sm:text-[1.45rem]">{siteConfig.tagline}</p>
-            <p className="mt-4 max-w-lg text-[17px] leading-relaxed text-white/75">
-              Take on real challenges, experiment, make things your way, and share what you create with other young tinkerers.
-            </p>
-            <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <p className="mt-5 max-w-xl text-lg leading-snug font-bold text-white sm:mt-7 sm:text-[1.45rem]">{siteConfig.tagline}</p>
+            <p className="mt-2 text-[17px] font-semibold text-sun sm:text-lg">Got an idea? Let&apos;s build it!</p>
+            <div className="mt-7 flex flex-col gap-3 sm:mt-10 sm:flex-row sm:items-center">
               <PopupLink kind="membership" href="/register/" className="btn-primary px-7 py-3.5 text-base">
                 Become a Member
                 <ArrowRight size={18} />
@@ -89,10 +64,9 @@ export default function HomePage() {
                 Explore Challenges
               </Link>
             </div>
-            <p className="tag mt-8 text-white/60">For school students · A community by {siteConfig.parentOrganisation.name}</p>
           </div>
 
-          <div className="relative mx-auto w-full max-w-[32rem]">
+          <div className="relative mx-auto w-full max-w-[22rem] sm:max-w-[32rem]">
             <HeroDrawing className="w-full" />
             <FreeToJoin className="absolute -bottom-[3%] -left-[4%] w-[40%]" />
           </div>
@@ -129,12 +103,12 @@ export default function HomePage() {
             eyebrow="Inside TinkerGram"
             title={
               <>
-                From <span className="hl text-brand-night">“what if?”</span> to “look what I made”.
+                From <span className="hl text-brand-night">“what if?”</span> to “look what I made!”
               </>
             }
-            intro="Every challenge follows the same five steps. Go round once, then again with the next challenge. Each idea makes the next one better."
+            intro="Five steps. Follow one idea all the way."
           />
-          <div className="mt-14">
+          <div className="mt-8 sm:mt-12">
             <Journey />
           </div>
         </div>
@@ -144,9 +118,9 @@ export default function HomePage() {
       {spotlight && (
         <section aria-labelledby="spotlight" className="bg-grid-light section-y relative bg-brand-night text-white">
           <div className="container-page">
-            <div className="grid items-center gap-14 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
+            <div className="grid items-center gap-9 sm:gap-14 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
               <CropMarks light>
-                <Link href={challengeHref(spotlight.slug)} tabIndex={-1} aria-hidden className="block aspect-[4/3] overflow-hidden rounded-md">
+                <Link href={challengeHref(spotlight.slug)} tabIndex={-1} aria-hidden className="block aspect-[16/10] overflow-hidden rounded-md sm:aspect-[4/3]">
                   <ChallengeCover challenge={spotlight} />
                 </Link>
               </CropMarks>
@@ -167,13 +141,13 @@ export default function HomePage() {
                   {spotlight.title}
                 </h2>
                 {spotlight.question && <p className="mt-4 font-display text-xl font-semibold text-sun sm:text-2xl">{spotlight.question}</p>}
-                <p className="mt-4 max-w-xl text-[17px] leading-relaxed text-white/75">{spotlight.intro}</p>
+                {!spotlight.missions && <p className="mt-4 max-w-xl text-[17px] leading-relaxed text-white/75">{spotlight.intro}</p>}
 
                 {spotlight.missions && (
-                  <ol className="mt-8 divide-y divide-white/15 border-y border-white/15">
+                  <ol className="mt-6 divide-y divide-white/15 border-y border-white/15">
                     {spotlight.missions.map((m, i) => (
-                      <li key={m.title} className="flex items-center gap-4 py-3.5">
-                        <span aria-hidden className="size-14 shrink-0 overflow-hidden rounded-md ring-1 ring-white/20">
+                      <li key={m.title} className="flex items-center gap-4 py-3">
+                        <span aria-hidden className="size-12 shrink-0 overflow-hidden rounded-md ring-1 ring-white/20 sm:size-14">
                           <MissionArt art={m.art} className="h-full w-full" />
                         </span>
                         <span>
@@ -185,8 +159,8 @@ export default function HomePage() {
                   </ol>
                 )}
 
-                <div className="mt-9 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center">
-                  <Link href={challengeHref(spotlight.slug)} className="btn-primary px-7 py-3.5 text-base">
+                <div className="mt-7 flex flex-wrap items-center gap-3 sm:mt-9 sm:gap-4">
+                  <Link href={challengeHref(spotlight.slug)} className="btn-primary w-full px-7 py-3.5 text-base sm:w-auto">
                     Explore Challenge
                     <ArrowRight size={18} />
                   </Link>
@@ -197,7 +171,7 @@ export default function HomePage() {
             </div>
 
             {alsoOpen.length > 0 && (
-              <ul className="mt-16 grid gap-4 md:grid-cols-2">
+              <ul className="mt-10 grid gap-4 sm:mt-16 md:grid-cols-2">
                 {alsoOpen.map((c) => (
                   <li key={c.slug}>
                     <Link href={challengeHref(c.slug)} className="group flex items-center gap-5 rounded-lg border-2 border-white/20 p-3 pr-5 transition-colors hover:border-sun">
@@ -225,15 +199,19 @@ export default function HomePage() {
             id="ideas"
             index="03"
             eyebrow="Ideas from the community"
-            title="Pinned to the board."
-            intro="Drawings, models, designs and big plans from TinkerGram members, shown with a parent or guardian's permission."
+            title={
+              <>
+                See what others are <span className="hl text-brand-night">making.</span>
+              </>
+            }
+            intro="Real ideas from TinkerGram members."
             link={{ href: "/ideas/", label: "See all ideas" }}
           />
-          <div className="mt-14">
+          <div className="mt-8 sm:mt-12">
             {ideas.length ? (
-              <ul className="grid grid-cols-1 gap-x-7 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+              <ul className={`${SWIPE_ROW} pt-5 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-x-7 sm:gap-y-12 sm:overflow-visible sm:px-0 lg:grid-cols-4`}>
                 {ideas.map((item, i) => (
-                  <li key={item.id}>
+                  <li key={item.id} className="w-[72%] shrink-0 snap-start sm:w-auto">
                     <ShowcaseCard item={item} index={i} compact />
                   </li>
                 ))}
@@ -244,7 +222,7 @@ export default function HomePage() {
               </div>
             )}
           </div>
-          <div className="mt-12 flex flex-col gap-3 sm:flex-row">
+          <div className="mt-8 flex flex-col gap-3 sm:mt-12 sm:flex-row">
             <PopupLink kind="idea" href="/submit-idea/" className="btn-primary px-6 py-3 text-base">
               <Bulb size={20} />
               Pin your idea
@@ -253,71 +231,34 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 5. What you'll practise */}
-      <section aria-labelledby="practise" className="blueprint section-y relative">
-        <div className="container-page grid gap-14 lg:grid-cols-[1fr_1.35fr] lg:gap-20">
-          <div className="lg:sticky lg:top-32 lg:self-start">
-            <SectionHeading
-              id="practise"
-              index="04"
-              eyebrow="What you'll practise"
-              invert
-              title={
-                <>
-                  Not a one-off contest. A place to <span className="hl text-brand-night">keep making.</span>
-                </>
-              }
-              intro="New challenges, new ideas and new things to build. Along the way you practise the skills real inventors use."
-            />
+      {/* 5. Find your way in: tap the type that sounds like you */}
+      <section aria-labelledby="paths" className="section-y bg-white">
+        <div className="container-page">
+          <SectionHeading id="paths" index="04" eyebrow="Find your way in" title="Which one sounds like you?" intro="Tap one. No tests, no levels. Switch any time." />
+          <div className="mt-8 sm:mt-12">
+            <PathPicker />
           </div>
-          <ol className="border-t border-white/20">
-            {THEMES.map(({ title, text, Icon }, i) => (
-              <li key={title} className="grid grid-cols-[2.5rem_1fr] gap-x-4 border-b border-white/20 py-6 sm:grid-cols-[3rem_1fr_auto] sm:items-center">
-                <span className="tag pt-1.5 text-sun sm:pt-0">{String(i + 1).padStart(2, "0")}</span>
-                <span>
-                  <span className="h-display block text-2xl sm:text-[1.75rem]">{title}</span>
-                  <span className="mt-1 block text-[16px] leading-relaxed text-white/70">{text}</span>
-                </span>
-                <span aria-hidden className="hidden size-12 place-items-center rounded-lg border-2 border-white/25 text-sun sm:grid">
-                  <Icon size={22} />
-                </span>
-              </li>
-            ))}
-          </ol>
         </div>
       </section>
 
-      {/* 6. Find your way in */}
-      <section aria-labelledby="paths" className="section-y bg-white">
-        <div className="container-page">
-          <SectionHeading
-            id="paths"
-            index="05"
-            eyebrow="Find your way in"
-            title="Which one sounds like you?"
-            intro="There's no test and no level to reach. Start where you like, and switch any time."
-          />
-          <ul className="mt-14 grid overflow-hidden rounded-xl border-2 border-brand lg:grid-cols-3">
-            {PATHS.map(({ name, line, might, Icon, bar }, i) => (
-              <li key={name} className={`relative flex flex-col p-7 sm:p-9 ${i > 0 ? "border-t-2 border-brand lg:border-t-0 lg:border-l-2" : ""}`}>
-                <span aria-hidden className={`absolute inset-x-0 top-0 h-2 ${bar}`} />
-                <div className="flex items-center justify-between">
-                  <span className="grid size-12 place-items-center rounded-lg border-2 border-brand-night bg-sun text-brand-night shadow-[3px_3px_0_var(--color-brand-night)]">
-                    <Icon size={24} />
-                  </span>
-                  <span className="tag text-brand-muted">Path {String.fromCharCode(65 + i)}</span>
-                </div>
-                <h3 className="h-display mt-7 text-[2.2rem] leading-none text-brand">{name}</h3>
-                <p className="mt-3 text-lg leading-snug font-bold text-brand-ink">{line}</p>
-                <p className="tag mt-7 text-brand-muted">You might</p>
-                <ul className="mt-3 space-y-2.5">
-                  {might.map((m) => (
-                    <li key={m} className="flex gap-2.5 text-[15.5px] leading-snug text-brand-ink/85">
-                      <Check size={18} className="mt-0.5 shrink-0 text-brand" />
-                      {m}
-                    </li>
-                  ))}
-                </ul>
+      {/* 6. Skills: what every challenge levels up */}
+      <section aria-labelledby="skills" className="blueprint relative py-12 sm:py-16">
+        <div className="container-page grid gap-8 lg:grid-cols-[1fr_2fr] lg:items-center lg:gap-14">
+          <div>
+            <Tag light index="05">
+              Skills you&apos;ll pick up
+            </Tag>
+            <h2 id="skills" className="h-display mt-4 text-[2rem] leading-[1.02] sm:text-[2.6rem]">
+              Every challenge <span className="hl text-brand-night">levels you up.</span>
+            </h2>
+          </div>
+          <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3">
+            {SKILLS.map(({ title, Icon }) => (
+              <li key={title} className="flex min-h-14 items-center gap-3 rounded-[10px] border-2 border-white/25 px-3 py-2.5 font-display text-[1.05rem] leading-tight font-semibold sm:text-lg">
+                <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-md bg-sun text-brand-night">
+                  <Icon size={19} />
+                </span>
+                {title}
               </li>
             ))}
           </ul>
@@ -326,14 +267,14 @@ export default function HomePage() {
 
       {/* 7. What's Happening */}
       <section aria-labelledby="happening" className="bg-grid section-y border-t-2 border-brand bg-paper">
-        <div className="container-page grid gap-12 lg:grid-cols-[1.6fr_1fr] lg:gap-14">
+        <div className="container-page grid gap-8 lg:grid-cols-[1.6fr_1fr] lg:gap-14">
           <div>
-            <SectionHeading id="happening" index="06" eyebrow="What's Happening" title="Around the community" link={{ href: "/whats-happening/", label: "Everything happening" }} />
+            <SectionHeading id="happening" index="06" eyebrow="What's Happening" title="What's new" link={{ href: "/whats-happening/", label: "Everything happening" }} />
             {latest.length ? (
-              <ul className="mt-10 border-t-2 border-brand">
+              <ul className="mt-8 border-t-2 border-brand">
                 {latest.map((h) => (
                   <li key={h.slug} className="border-b border-brand-line">
-                    <Link href={happeningHref(h.slug)} className="group grid gap-5 py-6 sm:grid-cols-[8.5rem_1fr_auto] sm:items-center">
+                    <Link href={happeningHref(h.slug)} className="group grid gap-5 py-5 sm:grid-cols-[8.5rem_1fr_auto] sm:items-center sm:py-6">
                       <span aria-hidden className="hidden aspect-[4/3] overflow-hidden rounded-md sm:block">
                         <HappeningCover category={h.category} image={h.image} />
                       </span>
@@ -354,8 +295,8 @@ export default function HomePage() {
                 ))}
               </ul>
             ) : (
-              <p className="mt-10 border-y-2 border-brand py-8 text-lg leading-relaxed text-brand-ink/80">
-                Events, workshops and news will appear here as soon as they are confirmed. Follow us on Instagram to hear first.
+              <p className="mt-8 border-y-2 border-brand py-6 text-lg leading-relaxed font-semibold text-brand-ink/85">
+                Events and news land here first. Follow us on Instagram so you don&apos;t miss a thing.
               </p>
             )}
           </div>
@@ -364,15 +305,15 @@ export default function HomePage() {
             href={siteConfig.social.instagram.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="group blueprint relative flex min-h-72 flex-col justify-between overflow-hidden rounded-xl p-8 lg:mt-[6.5rem]"
+            className="group blueprint relative flex items-center gap-5 overflow-hidden rounded-xl p-5 sm:p-7 lg:mt-[6.5rem] lg:min-h-72 lg:flex-col lg:items-start lg:justify-between lg:p-8"
           >
-            <span className="grid size-14 place-items-center rounded-lg bg-sun text-brand-night">
+            <span className="grid size-14 shrink-0 place-items-center rounded-lg bg-sun text-brand-night">
               <InstagramIcon size={28} />
             </span>
             <span>
               <span className="tag block text-sun">Follow the action</span>
-              <span className="h-display mt-2 block text-3xl">News and ideas as they happen</span>
-              <span className="mt-4 inline-flex items-center gap-2 font-extrabold text-white underline decoration-sun decoration-[3px] underline-offset-[6px]">
+              <span className="h-display mt-1.5 block text-2xl lg:text-3xl">See it first on Instagram</span>
+              <span className="mt-2 inline-flex items-center gap-2 font-extrabold lg:mt-4 text-white underline decoration-sun decoration-[3px] underline-offset-[6px]">
                 {siteConfig.social.instagram.handle}
                 <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
               </span>
@@ -384,15 +325,20 @@ export default function HomePage() {
 
       {/* 8. Join */}
       <section aria-labelledby="join" className="blueprint relative overflow-hidden">
-        <div className="container-page grid items-center gap-12 py-20 sm:py-28 lg:grid-cols-[1.4fr_1fr]">
+        <div className="container-page grid items-center gap-12 py-14 sm:py-20 lg:grid-cols-[1.4fr_1fr] lg:py-28">
           <div>
-            <Tag light index="07">
-              Become a member
-            </Tag>
-            <h2 id="join" className="h-display mt-5 text-[2.6rem] leading-[0.98] sm:text-6xl">
-              Your ideas deserve a <span className="hl text-brand-night">community.</span>
-            </h2>
-            <ul className="mt-9 grid gap-x-8 gap-y-3 sm:grid-cols-2">
+            <div className="flex items-end justify-between gap-3">
+              <div>
+                <Tag light index="07">
+                  Become a member
+                </Tag>
+                <h2 id="join" className="h-display mt-5 text-[2.4rem] leading-[0.98] sm:text-6xl">
+                  Your ideas deserve a <span className="hl text-brand-night">community.</span>
+                </h2>
+              </div>
+              <FreeToJoin className="w-24 shrink-0 sm:w-32 lg:hidden" />
+            </div>
+            <ul className="mt-7 grid gap-x-8 gap-y-3 sm:mt-9 sm:grid-cols-2">
               {MEMBERSHIP.map((m) => (
                 <li key={m} className="flex gap-3 text-[16.5px] leading-snug font-bold">
                   <Check size={20} className="mt-0.5 shrink-0 text-sun" />
@@ -400,16 +346,16 @@ export default function HomePage() {
                 </li>
               ))}
             </ul>
-            <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="mt-8 flex flex-col gap-3 sm:mt-10 sm:flex-row sm:items-center">
               <PopupLink kind="membership" href="/register/" className="btn-primary px-7 py-3.5 text-base">
                 Become a Member
                 <ArrowRight size={18} />
               </PopupLink>
               <ArrowLink href="/register/" invert className="sm:ml-4">
-                How registration works
+                How it works
               </ArrowLink>
             </div>
-            <p className="mt-6 text-sm text-white/65">A parent or guardian registers the student. It takes about two minutes.</p>
+            <p className="mt-5 text-sm text-white/70">A parent or guardian signs you up. Takes about 2 minutes.</p>
           </div>
           <div className="hidden justify-center lg:flex">
             <FreeToJoin className="w-64" />

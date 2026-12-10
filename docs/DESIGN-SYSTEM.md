@@ -78,6 +78,13 @@ things being tested. It should not look like a school website or a set of promot
 - **Forms:** a short blueprint header; the form sheet overlaps it; notes on the right as ruled sections, with one highlighted note.
 - **Footer:** night, with the motto "No idea is a bad idea." in large type, then the link columns.
 
+## Mobile first
+
+- Most students arrive from Instagram or WhatsApp on a phone. Pages are planned at 390px first.
+- Sections use `section-y` (56px top and bottom on phones, 112px on desktop).
+- Long rows of cards swipe sideways on phones (`SWIPE_ROW`): the next card peeks in and the page itself never scrolls sideways.
+- Copy: short headlines, one short line of intro at most, everyday words. Important instructions, safety and privacy notes stay in full.
+
 ## Motion
 
 - Hover lift and press only, plus the Free-to-join character's sway, wave and blink.

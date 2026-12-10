@@ -4,27 +4,41 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { PopupLink } from "@/components/join/Popups";
-import { ArrowRight, Bulb } from "@/components/ui/glyphs";
+import { ArrowRight } from "@/components/ui/glyphs";
 import { InstagramIcon } from "@/components/ui/icons";
 import { Ruler } from "@/components/ui/Kit";
 import { siteConfig } from "@/config/site";
 import { useIsCurrent } from "./NavLink";
 
-function MenuLink({ href, label, index, onClick }: { href: string; label: string; index: number; onClick: () => void }) {
-  const current = useIsCurrent(href);
+const ROW = "group flex min-h-[3.75rem] items-center gap-4 border-b border-white/15 py-2.5 text-white";
+
+function RowInner({ index, label, current }: { index: number; label: string; current: boolean }) {
   return (
-    <Link
-      href={href}
-      onClick={onClick}
-      aria-current={current ? "page" : undefined}
-      className="group flex min-h-16 items-center gap-4 border-b border-white/15 py-3 text-white"
-    >
+    <>
       <span className={`tag w-7 ${current ? "text-sun" : "text-white/50"}`}>{String(index).padStart(2, "0")}</span>
-      <span className="h-display flex-1 text-[1.9rem] leading-none">
+      <span className="h-display flex-1 text-[1.75rem] leading-none">
         <span className={current ? "hl text-brand-night" : ""}>{label}</span>
       </span>
       <ArrowRight size={22} className="text-white/60 transition-transform group-hover:translate-x-1" />
+    </>
+  );
+}
+
+function MenuLink({ href, label, index, onClick }: { href: string; label: string; index: number; onClick: () => void }) {
+  const current = useIsCurrent(href);
+  return (
+    <Link href={href} onClick={onClick} aria-current={current ? "page" : undefined} className={ROW}>
+      <RowInner index={index} label={label} current={current} />
     </Link>
+  );
+}
+
+function MenuPopupLink({ href, label, index, onOpen }: { href: string; label: string; index: number; onOpen: () => void }) {
+  const current = useIsCurrent(href);
+  return (
+    <PopupLink kind="idea" href={href} onOpen={onOpen} className={ROW}>
+      <RowInner index={index} label={label} current={current} />
+    </PopupLink>
   );
 }
 
@@ -74,22 +88,17 @@ export function MobileMenu({ links }: { links: readonly { href: string; label: s
         </svg>
       </button>
       {open && (
-        <div id="mobile-menu" className="blueprint fixed inset-x-0 top-[calc(4.25rem+2px)] bottom-0 animate-drop overflow-y-auto sm:top-[calc(4.75rem+2px)]">
+        <div id="mobile-menu" className="blueprint fixed inset-x-0 top-[calc(4.25rem+2px)] bottom-0 animate-drop overflow-y-auto sm:top-[calc(4.5rem+2px)]">
           <nav aria-label="Mobile" className="container-page flex min-h-full flex-col pt-4 pb-8">
-            <MenuLink href="/" label="Home" index={0} onClick={close} />
             {links.map((l, i) => (
               <MenuLink key={l.href} href={l.href} label={l.label} index={i + 1} onClick={close} />
             ))}
-            <div className="mt-8 grid gap-3 sm:grid-cols-2">
-              <PopupLink kind="membership" href="/register/" onOpen={close} className="btn-primary w-full py-3 text-base">
-                Become a Member
-                <ArrowRight size={18} />
-              </PopupLink>
-              <PopupLink kind="idea" href="/submit-idea/" onOpen={close} className="btn-light w-full py-3 text-base">
-                <Bulb size={20} />
-                Submit an Idea
-              </PopupLink>
-            </div>
+            <MenuPopupLink href="/submit-idea/" label="Submit an Idea" index={links.length + 1} onOpen={close} />
+            <PopupLink kind="membership" href="/register/" onOpen={close} className="btn-primary mt-7 w-full py-3.5 text-lg">
+              Become a Member
+              <ArrowRight size={18} />
+            </PopupLink>
+            <p className="mt-3 text-center text-sm font-semibold text-white/70">Free to join · takes 2 minutes</p>
             <div className="mt-auto pt-10">
               <Ruler light />
               <a

@@ -52,7 +52,7 @@ export function ShowcaseEmpty({ invert = false }: { invert?: boolean }) {
         ))}
       </ul>
       <p className={`mt-7 max-w-xl text-[16px] leading-relaxed ${invert ? "text-white/80" : "text-brand-ink/80"}`}>
-        The first ideas will be pinned here soon. We only show an idea after a parent or guardian says yes.
+        First ideas get pinned soon. Yours could be one! We only show an idea once a parent or guardian says yes.
       </p>
     </div>
   );

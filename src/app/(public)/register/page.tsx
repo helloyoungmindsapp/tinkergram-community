@@ -30,7 +30,7 @@ export default function RegisterPage() {
         </>
       }
       badge={<FreeToJoin className="w-40" />}
-      intro="Join young tinkerers who explore, experiment and share ideas. It's free. A parent or guardian fills this in with the student."
+      intro="It's free! A parent or guardian fills this in with you. Takes 2 minutes."
       aside={
         <>
           <AsideCard title="You're joining TinkerGram" tone="brand">
