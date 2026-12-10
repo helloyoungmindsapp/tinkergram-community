@@ -41,13 +41,14 @@ things being tested. It should not look like a school website or a set of promot
 | `btn-primary` | Yellow with an indigo-night border and a 3px offset shadow. Lifts on hover, presses flat on click. The single main action. |
 | `btn-secondary` / `btn-indigo` | The same shape in white or indigo. |
 | `btn-light` | Outline button for blueprint and night backgrounds. |
-| `Tag` | Annotation label with an optional index (`01`, `TG`, `→`). |
+| `Tag` | Annotation label with an optional index (`01`, `→`). Page headers show the page name in yellow, without an index. |
 | `PageHero` | Blueprint header band for inner pages, with a ruler edge. |
 | `SectionHeading` | Tag, display title and intro, with an optional arrow link. |
 | `StatusBadge` | Square-cornered monospace status label ("Open now", "Starts 18 Dec"). |
 | `ChallengeCard` / `HappeningCard` | Spec-sheet rows: picture on one side, the brief on the other, a yellow offset shadow on hover. |
 | `ShowcaseCard` | An approved idea pinned up with a strip of tape. Demo items say so. |
-| `FreeBadge` | Round yellow "Free to join" badge, tilted text. Fades from fully visible to almost invisible and back (2.8s, ease-in-out, infinite). Off for `prefers-reduced-motion`. |
+| `FreeToJoin` | A small tinkerer robot, drawn in the same thick-outlined style as the blueprints, holding up a hand-lettered yellow "FREE / TO JOIN" sign and waving. The sign sways and the eyes blink now and then. All motion is off for `prefers-reduced-motion`. Used in the homepage hero, the join band and the Become a Member header. |
+| `RewardTag` | The prize line ("WIN ₹500"): monospace capitals on a yellow label, no icon. Solid yellow on light backgrounds, yellow outline and tint on dark ones. |
 | Forms | 2px inputs with a yellow offset shadow on focus. Numbered fieldsets with an indigo rule. The form sits on a white sheet with an indigo offset shadow. |
 
 ## Page compositions
@@ -79,5 +80,5 @@ things being tested. It should not look like a school website or a set of promot
 
 ## Motion
 
-- Hover lift and press only, plus the badge fade.
+- Hover lift and press only, plus the Free-to-join character's sway, wave and blink.
 - Everything stops for `prefers-reduced-motion`.

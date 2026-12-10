@@ -5,7 +5,6 @@ import type { ReactNode } from "react";
  * Tag: the annotation label used above headings ("01 — DISCOVER").
  * Ruler: a strip of measuring ticks that marks the edge of a blueprint section.
  * CropMarks: printer's corner marks around a poster or drawing.
- * FreeBadge: the round yellow "Free to join" badge that gently fades in and out.
  */
 
 export function Tag({ index, children, light = false, className = "" }: { index?: string; children: ReactNode; light?: boolean; className?: string }) {
@@ -47,18 +46,16 @@ export function CropMarks({ children, light = false, className = "" }: { childre
   );
 }
 
-const BADGE = { sm: "size-[5.5rem] text-[1.05rem]", md: "size-28 text-[1.35rem]", lg: "size-32 text-[1.55rem] sm:size-36 sm:text-[1.7rem]" } as const;
-
-/** Round yellow badge with slightly tilted text. The fade loop is in globals.css (.free-badge) and stops for reduced motion. */
-export function FreeBadge({ size = "md", className = "" }: { size?: keyof typeof BADGE; className?: string }) {
+/**
+ * The prize line, e.g. "WIN ₹500": monospace capitals on a yellow-tinted label. On dark backgrounds a
+ * yellow outline and tint; on light backgrounds solid yellow. No icon.
+ */
+export function RewardTag({ children, light = false, className = "" }: { children: ReactNode; light?: boolean; className?: string }) {
   return (
-    <span className={`free-badge relative grid shrink-0 place-items-center rounded-full bg-sun shadow-[3px_3px_0_var(--color-brand-night)] ${BADGE[size]} ${className}`}>
-      <span aria-hidden className="absolute inset-[7px] rounded-full border-2 border-dashed border-brand/35" />
-      <span className="relative -rotate-[14deg] text-center font-display leading-[0.95] font-bold text-brand">
-        Free
-        <br />
-        to join
-      </span>
+    <span
+      className={`tag inline-flex items-center rounded-md px-2.5 py-1 text-[12.5px] font-bold tracking-[0.14em] whitespace-nowrap ${light ? "border-2 border-sun/70 bg-sun/15 text-sun" : "border-2 border-brand-night bg-sun text-brand-night"} ${className}`}
+    >
+      {children}
     </span>
   );
 }

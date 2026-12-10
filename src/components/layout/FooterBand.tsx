@@ -10,7 +10,7 @@ export function FooterBand() {
   if (usePathname() === "/") return null;
   return (
     <section aria-label="Share an idea" className="bg-grid border-t-2 border-brand bg-white">
-      <div className="container-page grid items-center gap-8 py-14 sm:py-16 lg:grid-cols-[1.4fr_1fr]">
+      <div className="container-page grid items-center gap-7 py-10 sm:py-12 lg:grid-cols-[1.4fr_1fr]">
         <div>
           <Tag index="→">Your turn</Tag>
           <p className="h-display mt-4 text-[2rem] leading-[1.05] text-brand sm:text-[2.6rem]">

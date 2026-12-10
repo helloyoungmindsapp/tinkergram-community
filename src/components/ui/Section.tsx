@@ -36,7 +36,7 @@ export function PageHero({
               {back.label}
             </Link>
           )}
-          <Tag light index="TG">{eyebrow}</Tag>
+          <p className="tag text-sun">{eyebrow}</p>
           <h1 className={`h-display mt-5 leading-[0.98] text-white ${compact ? "text-[2.5rem] sm:text-[3.4rem]" : "text-[2.75rem] sm:text-6xl lg:text-[4.4rem]"}`}>{title}</h1>
           {intro && <div className="mt-6 max-w-2xl text-lg leading-relaxed text-white/80 sm:text-xl">{intro}</div>}
           {children && <div className="mt-9">{children}</div>}

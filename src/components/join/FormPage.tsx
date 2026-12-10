@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Ruler, Tag } from "@/components/ui/Kit";
+import { Ruler } from "@/components/ui/Kit";
 
 /**
  * Full-page form layout (/register, /submit-idea): a short blueprint header, then the form on a paper sheet
@@ -26,9 +26,7 @@ export function FormPage({
       <section className="blueprint relative overflow-hidden">
         <div className="container-page relative flex items-end justify-between gap-8 pt-10 pb-24 sm:pt-14 sm:pb-28">
           <div className="max-w-2xl">
-            <Tag light index="TG">
-              {eyebrow}
-            </Tag>
+            <p className="tag text-sun">{eyebrow}</p>
             <h1 className="h-display mt-4 text-[2.6rem] leading-[1] sm:text-6xl">{title}</h1>
             <p className="mt-5 text-lg leading-relaxed text-white/80">{intro}</p>
           </div>

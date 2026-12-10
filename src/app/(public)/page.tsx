@@ -9,7 +9,8 @@ import { HeroDrawing } from "@/components/home/HeroDrawing";
 import { Journey } from "@/components/home/Journey";
 import { PopupLink } from "@/components/join/Popups";
 import { InstagramIcon } from "@/components/ui/icons";
-import { CropMarks, FreeBadge, Ruler, Tag } from "@/components/ui/Kit";
+import { FreeToJoin } from "@/components/ui/FreeToJoin";
+import { CropMarks, RewardTag, Ruler, Tag } from "@/components/ui/Kit";
 import { ArrowLink, SectionHeading } from "@/components/ui/Section";
 import { ArrowRight, Bulb, Check, Compass, Cube, Pencil, Rocket, Sparkles, Wrench, type GlyphProps } from "@/components/ui/glyphs";
 import { siteConfig } from "@/config/site";
@@ -70,9 +71,7 @@ export default function HomePage() {
       <section className="blueprint relative overflow-hidden">
         <div className="container-page relative grid items-center gap-12 pt-12 pb-20 sm:pt-16 lg:grid-cols-[1.08fr_1fr] lg:gap-10 lg:pt-20 lg:pb-24">
           <div className="animate-rise">
-            <Tag light index="TG">
-              {siteConfig.name}
-            </Tag>
+            <p className="font-display text-xl font-semibold tracking-[0.01em] text-sun sm:text-[1.35rem]">{siteConfig.name}</p>
             <h1 className="h-display mt-6 text-[3rem] leading-[0.95] text-white sm:text-[4.6rem] lg:text-[5.4rem]">
               Every big invention starts as a <span className="hl text-brand-night">silly idea.</span>
             </h1>
@@ -95,12 +94,7 @@ export default function HomePage() {
 
           <div className="relative mx-auto w-full max-w-[32rem]">
             <HeroDrawing className="w-full" />
-            <div className="absolute bottom-0 left-0 sm:hidden">
-              <FreeBadge size="sm" />
-            </div>
-            <div className="absolute bottom-2 left-0 hidden sm:block">
-              <FreeBadge size="lg" />
-            </div>
+            <FreeToJoin className="absolute -bottom-[3%] -left-[4%] w-[40%]" />
           </div>
         </div>
         <Ruler light className="absolute inset-x-0 bottom-0" />
@@ -196,7 +190,7 @@ export default function HomePage() {
                     Explore Challenge
                     <ArrowRight size={18} />
                   </Link>
-                  {spotlight.reward && <span className="tag text-white/80">🏆 {spotlight.reward.headline}</span>}
+                  {spotlight.reward && <RewardTag light>{spotlight.reward.headline}</RewardTag>}
                   <Countdown challenge={spotlight} builtAt={builtAt} className="sm:ml-auto" />
                 </div>
               </div>
@@ -418,7 +412,7 @@ export default function HomePage() {
             <p className="mt-6 text-sm text-white/65">A parent or guardian registers the student. It takes about two minutes.</p>
           </div>
           <div className="hidden justify-center lg:flex">
-            <FreeBadge size="lg" className="scale-125" />
+            <FreeToJoin className="w-64" />
           </div>
         </div>
       </section>

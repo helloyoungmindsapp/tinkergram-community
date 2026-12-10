@@ -241,24 +241,61 @@ body {
 }
 
 /* ---------------------------------------------------------------------------------------------
-   "Free to join" badge: fades almost out and back in, slowly, forever. Readable when visible; switched
-   off entirely for people who ask for reduced motion.
+   "Free to join" character (FreeToJoin.tsx): the sign sways on its pole, the free arm waves, the eyes
+   blink now and then. Small, slow movements; switched off entirely for reduced motion.
    --------------------------------------------------------------------------------------------- */
-.free-badge {
-  animation: badge-breathe 2.8s ease-in-out infinite;
+.ftj-sign {
+  transform-box: view-box;
+  transform-origin: 164px 150px;
+  animation: ftj-sway 3.6s ease-in-out infinite;
 }
-@keyframes badge-breathe {
+.ftj-wave {
+  transform-box: view-box;
+  transform-origin: 74px 156px;
+  animation: ftj-wave 3.6s ease-in-out infinite;
+}
+.ftj-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ftj-blink 5s ease-in-out infinite;
+}
+@keyframes ftj-sway {
   0%,
   100% {
-    opacity: 1;
+    transform: rotate(-2.5deg);
   }
   50% {
-    opacity: 0.12;
+    transform: rotate(3deg);
+  }
+}
+@keyframes ftj-wave {
+  0%,
+  40%,
+  100% {
+    transform: none;
+  }
+  10%,
+  30% {
+    transform: rotate(14deg);
+  }
+  20% {
+    transform: rotate(-6deg);
+  }
+}
+@keyframes ftj-blink {
+  0%,
+  90%,
+  100% {
+    transform: none;
+  }
+  94% {
+    transform: scaleY(0.1);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .free-badge {
+  .ftj-sign,
+  .ftj-wave,
+  .ftj-eyes {
     animation: none !important;
-    opacity: 1;
   }
 }

@@ -1,8 +1,8 @@
 import Link from "next/link";
 import type { ComponentType } from "react";
 import { MissionEntryForm } from "@/components/forms/MissionEntryForm";
-import { ArrowLeft, ArrowRight, Bulb, Calendar, Check, Cube, Frame, Hand, Pencil, Play, Sparkles, Trophy, type GlyphProps } from "@/components/ui/glyphs";
-import { CropMarks, Ruler, Tag } from "@/components/ui/Kit";
+import { ArrowLeft, ArrowRight, Bulb, Calendar, Check, Cube, Frame, Hand, Pencil, Play, Sparkles, type GlyphProps } from "@/components/ui/glyphs";
+import { CropMarks, RewardTag, Ruler, Tag } from "@/components/ui/Kit";
 import { REVIEW_PREVIEW } from "@/config/flags";
 import { challengeHref, formatChallengeDate, type Challenge, type Mission } from "@/content/challenges";
 import { ChallengeCover } from "./Covers";
@@ -53,17 +53,14 @@ export function MissionChallenge({ challenge: c, builtAt }: { challenge: Challen
               {titleStart} {titleEnd && <span className="hl whitespace-nowrap text-brand-night">{titleEnd}</span>}
             </h1>
             {c.question && <p className="mt-7 max-w-xl font-display text-2xl leading-snug font-semibold sm:text-[1.9rem]">{c.question}</p>}
-            <p className="tag mt-7 flex flex-wrap gap-x-4 gap-y-2 text-white/75">
-              {range && <span>{range}</span>}
-              <span aria-hidden className="text-white/30">/</span>
-              <span>3 creative missions</span>
-              {c.reward && (
-                <>
-                  <span aria-hidden className="text-white/30">/</span>
-                  <span className="text-sun">{c.reward.headline}</span>
-                </>
-              )}
-            </p>
+            <div className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-3">
+              <p className="tag flex flex-wrap gap-x-4 gap-y-2 text-white/75">
+                {range && <span>{range}</span>}
+                <span aria-hidden className="text-white/30">/</span>
+                <span>3 creative missions</span>
+              </p>
+              {c.reward && <RewardTag light>{c.reward.headline}</RewardTag>}
+            </div>
             <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
               <a href="#enter" className="btn-primary px-7 py-3.5 text-base">
                 Submit your entry
@@ -221,12 +218,7 @@ export function MissionChallenge({ challenge: c, builtAt }: { challenge: Challen
           )}
           {c.reward && (
             <div className="self-start rounded-xl border-2 border-brand-night bg-white p-7 shadow-[6px_6px_0_var(--color-sun)] sm:p-9">
-              <div className="flex items-center justify-between">
-                <Tag>Reward</Tag>
-                <span className="grid size-12 place-items-center rounded-lg bg-sun text-brand-night">
-                  <Trophy size={24} />
-                </span>
-              </div>
+              <Tag>Reward</Tag>
               <p className="h-display mt-5 text-[2.8rem] leading-none text-brand">{c.reward.headline}!</p>
               <p className="mt-4 text-lg leading-relaxed text-brand-ink/85">{c.reward.text}</p>
             </div>

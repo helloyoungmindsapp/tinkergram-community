@@ -39,11 +39,11 @@ export function HeroDrawing({ className = "" }: { className?: string }) {
       <path d="M292 368 L336 402 L290 394" stroke={SUN} strokeWidth="3.5" />
 
       {/* motion lines */}
-      <path d="M78 316 H128 M64 334 H118 M86 352 H124" stroke={W} strokeOpacity="0.5" strokeWidth="2.5" />
+      <path d="M96 300 H140 M84 316 H132" stroke={W} strokeOpacity="0.5" strokeWidth="2.5" />
 
       {/* dimension line */}
-      <path d="M102 440 H398 M102 430 V450 M398 430 V450" stroke={W} strokeOpacity="0.7" strokeWidth="2" />
-      <text x="250" y="430" textAnchor="middle" fill={W} fillOpacity="0.75" className="font-mono" fontSize="14" letterSpacing="1.5">
+      <path d="M214 442 H418 M214 436 V448 M418 436 V448" stroke={W} strokeOpacity="0.7" strokeWidth="2" />
+      <text x="316" y="430" textAnchor="middle" fill={W} fillOpacity="0.75" className="font-mono" fontSize="14" letterSpacing="1.5">
         ABOUT 30 CM (I THINK)
       </text>
 

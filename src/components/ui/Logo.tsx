@@ -2,7 +2,7 @@ import Link from "next/link";
 import { siteConfig } from "@/config/site";
 
 const SIZES = {
-  md: "h-12 sm:h-14", // header
+  md: "h-10 sm:h-11", // header
   lg: "h-16 sm:h-[4.5rem]", // footer, 404 page
 } as const;
 
@@ -54,8 +54,8 @@ export function Logo({
       </span>
       {withName && (
         <span className={`flex flex-col font-display ${light ? "text-white" : "text-brand"}`} aria-hidden>
-          <span className="text-[1.45rem] leading-none font-bold tracking-[-0.01em] sm:text-[1.7rem]">TinkerGram</span>
-          <span className="mt-1 text-[0.8rem] leading-none font-semibold tracking-[0.02em] sm:text-[0.9rem]">Community</span>
+          <span className={`leading-none font-bold tracking-[-0.01em] ${size === "md" ? "text-[1.25rem] sm:text-[1.4rem]" : "text-[1.45rem] sm:text-[1.7rem]"}`}>TinkerGram</span>
+          <span className={`mt-1 leading-none font-semibold tracking-[0.02em] ${size === "md" ? "text-[0.72rem] sm:text-[0.78rem]" : "text-[0.8rem] sm:text-[0.9rem]"}`}>Community</span>
         </span>
       )}
     </Link>

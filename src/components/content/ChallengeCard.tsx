@@ -3,6 +3,7 @@ import { challengeHref, formatChallengeDate, statusAt, type Challenge } from "@/
 import { ArrowRight } from "@/components/ui/glyphs";
 import { ChallengeCover } from "./Covers";
 import { ChallengeStatusPill } from "./LiveStatus";
+import { RewardTag } from "@/components/ui/Kit";
 
 /**
  * A challenge as a spec-sheet row: the cover on the left, the brief on the right. The whole row opens the
@@ -14,7 +15,6 @@ export function ChallengeCard({ challenge, headingLevel = 3, builtAt = new Date(
   const short = { day: "numeric", month: "short" } as const;
   const meta = [
     challenge.opens && challenge.closes && `${formatChallengeDate(challenge.opens, short)} – ${formatChallengeDate(challenge.closes, short)}`,
-    challenge.reward?.headline,
     challenge.ageGroup,
     challenge.difficulty,
   ].filter(Boolean) as string[];
@@ -30,6 +30,7 @@ export function ChallengeCard({ challenge, headingLevel = 3, builtAt = new Date(
       <div className="flex flex-col p-6 sm:p-8">
         <div className="flex flex-wrap items-center gap-3">
           <ChallengeStatusPill challenge={challenge} builtAt={builtAt} />
+          {challenge.reward && <RewardTag>{challenge.reward.headline}</RewardTag>}
           <span className="tag text-brand-muted">{challenge.theme}</span>
         </div>
         <H className="h-display mt-5 text-[2rem] leading-[1.02] text-brand sm:text-[2.5rem]">
