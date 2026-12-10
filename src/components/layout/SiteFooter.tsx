@@ -4,13 +4,14 @@ import { Logo } from "@/components/ui/Logo";
 import { Ruler } from "@/components/ui/Kit";
 import { ArrowUpRightIcon, InstagramIcon } from "@/components/ui/icons";
 import { siteConfig } from "@/config/site";
+import { experiences } from "@/content/experiences";
 import { FooterBand } from "./FooterBand";
 
 const HEADING = "tag text-sun";
 const LINK = "inline-flex min-h-8 items-center py-0.5 text-[15px] font-semibold text-white/75 transition-colors hover:text-white hover:underline hover:decoration-sun hover:decoration-2 hover:underline-offset-4";
 
 const EXPLORE = [
-  { href: "/challenges/", label: "Challenges" },
+  ...experiences.map((e) => ({ href: e.href, label: e.name })),
   { href: "/ideas/", label: "Ideas from the community" },
   { href: "/whats-happening/", label: "What's Happening" },
 ];

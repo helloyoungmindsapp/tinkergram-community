@@ -78,6 +78,15 @@ things being tested. It should not look like a school website or a set of promot
 - **Forms:** a short blueprint header; the form sheet overlaps it; notes on the right as ruled sections, with one highlighted note.
 - **Footer:** night, with the motto "No idea is a bad idea." in large type, then the link columns.
 
+## Experiences
+
+- Each experience has its own surface and drawing (`ExperienceArt`), so the four never look like one repeated card:
+  - Tinkering Series: blueprint indigo, a breadboard;
+  - Weekly Challenges: white graph paper, a pinned poster;
+  - Silly Idea → Startup: dotted paper, sticky notes;
+  - Startup IRL: night, connected chat bubbles.
+- Real photos and short clips (`ExperienceMedia`) appear only once real files are listed in `src/content/experiences.ts`.
+
 ## Mobile first
 
 - Most students arrive from Instagram or WhatsApp on a phone. Pages are planned at 390px first.

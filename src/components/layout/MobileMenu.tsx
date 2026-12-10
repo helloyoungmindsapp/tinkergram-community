@@ -8,6 +8,7 @@ import { ArrowRight } from "@/components/ui/glyphs";
 import { InstagramIcon } from "@/components/ui/icons";
 import { Ruler } from "@/components/ui/Kit";
 import { siteConfig } from "@/config/site";
+import { experiences } from "@/content/experiences";
 import { useIsCurrent } from "./NavLink";
 
 const ROW = "group flex min-h-[3.75rem] items-center gap-4 border-b border-white/15 py-2.5 text-white";
@@ -99,6 +100,16 @@ export function MobileMenu({ links }: { links: readonly { href: string; label: s
               <ArrowRight size={18} />
             </PopupLink>
             <p className="mt-3 text-center text-sm font-semibold text-white/70">Free to join · takes 2 minutes</p>
+            <p className="tag mt-8 text-sun">Ways in</p>
+            <ul className="mt-3 grid grid-cols-2 gap-2">
+              {experiences.map((e) => (
+                <li key={e.slug}>
+                  <Link href={e.href} onClick={close} className="flex min-h-12 items-center rounded-lg border-2 border-white/25 px-3 font-display text-[1.05rem] font-semibold text-white hover:border-sun">
+                    {e.short}
+                  </Link>
+                </li>
+              ))}
+            </ul>
             <div className="mt-auto pt-10">
               <Ruler light />
               <a

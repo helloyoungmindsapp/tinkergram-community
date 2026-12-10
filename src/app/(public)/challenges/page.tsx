@@ -12,7 +12,7 @@ export default function ChallengesPage() {
   return (
     <>
       <PageHero
-        eyebrow="Explore Challenges"
+        eyebrow="Weekly Challenges"
         title={
           <>
             Pick a challenge. <span className="hl text-brand-night">Make something</span> of it.

@@ -1,34 +1,23 @@
 import Link from "next/link";
-import type { ComponentType } from "react";
 import { Countdown } from "@/components/content/Countdown";
 import { ChallengeCover, HappeningCover } from "@/components/content/Covers";
 import { ChallengeStatusPill } from "@/components/content/LiveStatus";
 import { MissionArt } from "@/components/content/MissionArt";
 import { ShowcaseCard, ShowcaseEmpty } from "@/components/content/Showcase";
 import { HeroDrawing } from "@/components/home/HeroDrawing";
-import { Journey } from "@/components/home/Journey";
-import { PathPicker } from "@/components/home/PathPicker";
+import { ExperienceArt } from "@/components/experiences/ExperienceArt";
+import { ExperienceGrid } from "@/components/experiences/ExperienceGrid";
 import { PopupLink } from "@/components/join/Popups";
 import { InstagramIcon } from "@/components/ui/icons";
 import { FreeToJoin } from "@/components/ui/FreeToJoin";
 import { CropMarks, RewardTag, Ruler, SWIPE_ROW, Tag } from "@/components/ui/Kit";
 import { ArrowLink, SectionHeading } from "@/components/ui/Section";
-import { ArrowRight, Bulb, Check, Compass, Cube, Rocket, Sparkles, Wrench, type GlyphProps } from "@/components/ui/glyphs";
+import { ArrowRight, Bulb, Check } from "@/components/ui/glyphs";
 import { siteConfig } from "@/config/site";
 import { challengeHref, challenges, formatChallengeDate, spotlightChallenge, statusAt } from "@/content/challenges";
+import { experiences, getExperience } from "@/content/experiences";
 import { CATEGORY_LABEL, formatDate, happeningHref, sortedHappenings } from "@/content/happenings";
 import { showcaseItems } from "@/content/showcase";
-
-type Icon = ComponentType<GlyphProps>;
-
-const SKILLS: { title: string; Icon: Icon }[] = [
-  { title: "Tinkering", Icon: Wrench },
-  { title: "Inventing", Icon: Bulb },
-  { title: "Problem-solving", Icon: Sparkles },
-  { title: "Real-world thinking", Icon: Compass },
-  { title: "Prototyping", Icon: Cube },
-  { title: "Big-plan thinking", Icon: Rocket },
-];
 
 const MEMBERSHIP = ["Join every challenge", "Share what you make", "A parent or guardian stays in the loop", "No fees. No ads."];
 
@@ -36,10 +25,10 @@ export default function HomePage() {
   const builtAt = new Date().toISOString();
   const now = new Date(builtAt);
   const spotlight = spotlightChallenge(now);
-  const live = challenges.filter((c) => statusAt(c, now) !== "completed");
   const alsoOpen = challenges.filter((c) => c.slug !== spotlight?.slug && statusAt(c, now) === "active");
   const ideas = showcaseItems().slice(0, 4);
   const latest = sortedHappenings().filter((h) => h.status !== "past").slice(0, 3);
+  const irl = getExperience("startup-irl");
   const short = { day: "numeric", month: "short" } as const;
 
   return (
@@ -53,7 +42,15 @@ export default function HomePage() {
               Every big invention starts as a <span className="hl text-brand-night">silly idea.</span>
             </h1>
             <p className="mt-5 max-w-xl text-lg leading-snug font-bold text-white sm:mt-7 sm:text-[1.45rem]">{siteConfig.tagline}</p>
-            <p className="mt-2 text-[17px] font-semibold text-sun sm:text-lg">Got an idea? Let&apos;s build it!</p>
+            <ul aria-label="Ways to take part" className="mt-5 flex flex-wrap gap-2">
+              {experiences.map((e) => (
+                <li key={e.slug}>
+                  <Link href={e.href} className="inline-flex min-h-10 items-center rounded-full border-2 border-white/30 px-3.5 text-[15px] font-extrabold text-white transition-colors hover:border-sun hover:bg-sun hover:text-brand-night">
+                    {e.short}
+                  </Link>
+                </li>
+              ))}
+            </ul>
             <div className="mt-7 flex flex-col gap-3 sm:mt-10 sm:flex-row sm:items-center">
               <PopupLink kind="membership" href="/register/" className="btn-primary px-7 py-3.5 text-base">
                 Become a Member
@@ -74,42 +71,22 @@ export default function HomePage() {
         <Ruler light className="absolute inset-x-0 bottom-0" />
       </section>
 
-      {/* Live strip: what is open right now */}
-      {live.length > 0 && (
-        <div className="border-b-2 border-brand bg-white">
-          <div className="container-page flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:gap-6">
-            <p className="tag shrink-0 text-brand-muted">On the workbench</p>
-            <ul className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-x-8">
-              {live.map((c) => (
-                <li key={c.slug}>
-                  <Link href={challengeHref(c.slug)} className="group inline-flex min-h-11 items-center gap-3 font-extrabold text-brand">
-                    <ChallengeStatusPill challenge={c} builtAt={builtAt} />
-                    <span className="underline decoration-transparent decoration-[3px] underline-offset-4 transition-colors group-hover:decoration-sun">{c.title}</span>
-                    <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      )}
-
-      {/* 2. Inside TinkerGram: the journey, told through one question */}
-      <section aria-labelledby="inside" className="bg-grid section-y bg-white">
+      {/* 2. Four ways in: the experiences */}
+      <section aria-labelledby="ways-in" className="section-y bg-white">
         <div className="container-page">
           <SectionHeading
-            id="inside"
+            id="ways-in"
             index="01"
-            eyebrow="Inside TinkerGram"
+            eyebrow="Four ways in"
             title={
               <>
-                From <span className="hl text-brand-night">“what if?”</span> to “look what I made!”
+                Tinker. Take on challenges. <span className="hl text-brand-night">Start something.</span>
               </>
             }
-            intro="Five steps. Follow one idea all the way."
+            intro="Jump into one, or all four."
           />
           <div className="mt-8 sm:mt-12">
-            <Journey />
+            <ExperienceGrid builtAt={builtAt} />
           </div>
         </div>
       </section>
@@ -127,7 +104,7 @@ export default function HomePage() {
 
               <div>
                 <Tag light index="02">
-                  Featured challenge
+                  Current challenge
                 </Tag>
                 <div className="mt-5 flex flex-wrap items-center gap-3">
                   <ChallengeStatusPill challenge={spotlight} builtAt={builtAt} />
@@ -231,45 +208,11 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 5. Find your way in: tap the type that sounds like you */}
-      <section aria-labelledby="paths" className="section-y bg-white">
-        <div className="container-page">
-          <SectionHeading id="paths" index="04" eyebrow="Find your way in" title="Which one sounds like you?" intro="Tap one. No tests, no levels. Switch any time." />
-          <div className="mt-8 sm:mt-12">
-            <PathPicker />
-          </div>
-        </div>
-      </section>
-
-      {/* 6. Skills: what every challenge levels up */}
-      <section aria-labelledby="skills" className="blueprint relative py-12 sm:py-16">
-        <div className="container-page grid gap-8 lg:grid-cols-[1fr_2fr] lg:items-center lg:gap-14">
-          <div>
-            <Tag light index="05">
-              Skills you&apos;ll pick up
-            </Tag>
-            <h2 id="skills" className="h-display mt-4 text-[2rem] leading-[1.02] sm:text-[2.6rem]">
-              Every challenge <span className="hl text-brand-night">levels you up.</span>
-            </h2>
-          </div>
-          <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3">
-            {SKILLS.map(({ title, Icon }) => (
-              <li key={title} className="flex min-h-14 items-center gap-3 rounded-[10px] border-2 border-white/25 px-3 py-2.5 font-display text-[1.05rem] leading-tight font-semibold sm:text-lg">
-                <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-md bg-sun text-brand-night">
-                  <Icon size={19} />
-                </span>
-                {title}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
       {/* 7. What's Happening */}
       <section aria-labelledby="happening" className="bg-grid section-y border-t-2 border-brand bg-paper">
         <div className="container-page grid gap-8 lg:grid-cols-[1.6fr_1fr] lg:gap-14">
           <div>
-            <SectionHeading id="happening" index="06" eyebrow="What's Happening" title="What's new" link={{ href: "/whats-happening/", label: "Everything happening" }} />
+            <SectionHeading id="happening" index="04" eyebrow="Coming up" title="Activities and workshops" link={{ href: "/whats-happening/", label: "Everything happening" }} />
             {latest.length ? (
               <ul className="mt-8 border-t-2 border-brand">
                 {latest.map((h) => (
@@ -323,13 +266,43 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 8. Join */}
+      {/* 6. Startup IRL: the peer community */}
+      <section aria-labelledby="irl" className="bg-grid-light relative bg-brand-night py-14 text-white sm:py-20">
+        <div className="container-page grid items-center gap-8 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
+          <ExperienceArt slug="startup-irl" className="mx-auto h-auto w-full max-w-[28rem]" />
+          <div>
+            <Tag light index="05">
+              Startup IRL
+            </Tag>
+            <h2 id="irl" className="h-display mt-4 text-[2.3rem] leading-[1.02] sm:text-[3.2rem]">
+              Building something? <span className="hl text-brand-night">Meet others</span> who are too.
+            </h2>
+            <ul className="mt-6 space-y-2.5">
+              {irl.moments.map((m) => (
+                <li key={m} className="flex gap-3 text-[17px] leading-snug font-bold">
+                  <Check size={20} className="mt-0.5 shrink-0 text-sun" />
+                  {m}
+                </li>
+              ))}
+            </ul>
+            {irl.note && <p className="mt-5 text-white/75">{irl.note}</p>}
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <Link href={irl.href} className="btn-primary px-7 py-3.5 text-base">
+                Meet the builders
+                <ArrowRight size={18} />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 7. Join */}
       <section aria-labelledby="join" className="blueprint relative overflow-hidden">
         <div className="container-page grid items-center gap-12 py-14 sm:py-20 lg:grid-cols-[1.4fr_1fr] lg:py-28">
           <div>
             <div className="flex items-end justify-between gap-3">
               <div>
-                <Tag light index="07">
+                <Tag light index="06">
                   Become a member
                 </Tag>
                 <h2 id="join" className="h-display mt-5 text-[2.4rem] leading-[0.98] sm:text-6xl">

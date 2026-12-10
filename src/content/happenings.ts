@@ -1,4 +1,5 @@
 import { REVIEW_PREVIEW } from "@/config/flags";
+import type { ExperienceSlug } from "./experiences";
 /**
  * What's Happening: events, workshops, community activities, announcements, student achievements and exhibitions.
  * Add an item by adding one object here: it gets its card on /whats-happening, its own page at
@@ -30,6 +31,8 @@ export type Happening = {
   location?: string;
   /** Optional photo in /public, e.g. "/images/happenings/launch.jpg". Without one, a branded cover is drawn. */
   image?: string;
+  /** Which experience this belongs to (shows it on that experience's page), e.g. "workshops". */
+  experience?: ExperienceSlug;
   /** Optional button on the item's page, e.g. to a challenge (internal path) or registration. */
   action?: { label: string; href: string };
 };

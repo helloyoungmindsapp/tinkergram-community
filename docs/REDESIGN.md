@@ -30,22 +30,21 @@ The journey every page supports: **Discover → Explore → Participate → Crea
 Header: **Home · What's Happening · Submit an Idea · [Become a Member]** (yellow CTA). Challenges is reached from the
 homepage, What's Happening, the footer and every "Explore Challenges" button after a form is sent.
 
-## Homepage order (update 4: mobile-first content pass, December 2026)
+## Homepage order (update 5: experience-first, December 2026)
 
-See `docs/DESIGN-SYSTEM.md` for the visual system and the audit.
+See `docs/EXPERIENCES.md` for the audit and the reasoning, and `docs/DESIGN-SYSTEM.md` for the visual system.
 
-1. Hero: headline, tagline, "Got an idea? Let's build it!", actions, the blueprint drawing with the Free-to-join character.
-2. Live strip: every open or upcoming challenge, with its status.
-3. Inside TinkerGram: Discover → Explore → Experiment → Create → Share, one idea's journey (swipe on phones).
-4. Featured challenge (with its missions), plus any other open challenge.
-5. See what others are making: the pinboard (swipe on phones; approved work only, labelled demo cards in review builds).
-6. Which one sounds like you? Tap Explorer, Creator or Builder.
-7. Skills you'll pick up: six tiles.
-8. What's new and Instagram.
-9. Become a member.
+1. Hero: headline, tagline, quick links to the four experiences, Become a Member and Explore Challenges.
+2. Four ways in: Tinkering Series, Weekly Challenges (with the live challenges), Silly Idea → Startup, Startup IRL.
+3. Current challenge.
+4. See what others are making (pinboard).
+5. Coming up: activities and workshops (What's Happening) and Instagram.
+6. Startup IRL: the peer community.
+7. Become a member.
 
-Header: Home · What's Happening · Explore Challenges · Submit an Idea · [Become a Member] (yellow).
-The logo also links home. The Ideas page stays at /ideas/, linked from the homepage and the footer.
+Experience pages: /tinkering-series/, /workshops/, /startup-irl/ (Weekly Challenges is /challenges/).
+Header: Home · What's Happening · Explore Challenges · Submit an Idea · [Become a Member]. The experiences
+are in the hero, the mobile menu ("Ways in") and the footer.
 
 ## Build flags
 
