@@ -1,3 +1,4 @@
+import { FORM_CONTRACT } from "@/config/flags";
 import type { SubmissionBackend, SubmitResult } from "./types";
 
 /**
@@ -64,17 +65,64 @@ export function fileToBase64(file: File): Promise<string> {
   });
 }
 
+async function attachment(file: File): Promise<{ name: string; base64: string }> {
+  return { name: file.name, base64: await fileToBase64(file) };
+}
+
+const UNREADABLE = "We couldn't read that file. Please choose it again.";
+
 export const appsScriptBackend: SubmissionBackend = {
+  // Contract 1 and 2 send the same fields; with contract 2 guardianEmail may be "".
   submitMembership: (input) => post({ type: "membership", ...input }),
-  async submitIdea(input, file) {
-    let attachment: { name: string; base64: string } | null = null;
-    if (file) {
+  async submitIdea(input, files) {
+    if (FORM_CONTRACT === 1) {
+      // Exactly the request the deployed Apps Script accepts today: one optional file.
+      let file: { name: string; base64: string } | null = null;
+      if (files[0]) {
+        try {
+          file = await attachment(files[0]);
+        } catch {
+          return { ok: false, code: "FILE_UNREADABLE", message: UNREADABLE, fields: { file: UNREADABLE } };
+        }
+      }
+      return post({
+        type: "idea",
+        studentName: input.studentName,
+        age: input.age,
+        guardianEmail: input.guardianEmail,
+        ideaTitle: input.ideaTitle,
+        ideaDescription: input.ideaDescription,
+        guardianConsent: input.guardianConsent,
+        website: input.website,
+        fillMs: input.fillMs,
+        submissionKey: input.submissionKey,
+        file,
+      });
+    }
+    // Contract 2 (needs the backend update in docs/BACKEND-CHANGES.md).
+    const encoded: { name: string; base64: string }[] = [];
+    for (const [i, f] of files.entries()) {
       try {
-        attachment = { name: file.name, base64: await fileToBase64(file) };
+        encoded.push(await attachment(f));
       } catch {
-        return { ok: false, code: "FILE_UNREADABLE", message: "We couldn't read that file. Please choose it again.", fields: { file: "We couldn't read that file. Please choose it again." } };
+        const field = files.length > 1 ? `file${i + 1}` : "file";
+        return { ok: false, code: "FILE_UNREADABLE", message: UNREADABLE, fields: { [field]: UNREADABLE } };
       }
     }
-    return post({ type: "idea", ...input, file: attachment });
+    return post({
+      type: "idea",
+      studentName: input.studentName,
+      age: input.age,
+      countryCode: input.countryCode,
+      phone: input.phone,
+      challengeSlug: input.challengeSlug,
+      ideaTitle: input.ideaTitle,
+      ideaDescription: input.ideaDescription,
+      guardianConsent: input.guardianConsent,
+      website: input.website,
+      fillMs: input.fillMs,
+      submissionKey: input.submissionKey,
+      files: encoded,
+    });
   },
 };

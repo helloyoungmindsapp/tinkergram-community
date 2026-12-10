@@ -1,3 +1,4 @@
+import { REVIEW_PREVIEW } from "@/config/flags";
 /**
  * What's Happening: events, workshops, community activities, announcements, student achievements and exhibitions.
  * Add an item by adding one object here: it gets its card on /whats-happening, its own page at
@@ -10,6 +11,8 @@ export type HappeningCategory = "event" | "workshop" | "community" | "announceme
 export type HappeningStatus = "upcoming" | "ongoing" | "past";
 
 export type Happening = {
+  /** Not approved yet: left out of the live site (shown only in local review builds, labelled "Draft"). */
+  draft?: boolean;
   /** Permanent URL part: never change it once an item has been shared. */
   slug: string;
   title: string;
@@ -34,15 +37,17 @@ export type Happening = {
 export const happenings: Happening[] = [
   {
     slug: "tinkergram-community-is-open",
+    // Awaiting approval: hidden from the live site until the team removes this line.
+    draft: true,
     title: "TinkerGram Community is open",
     category: "announcement",
     status: "ongoing",
     date: "2026-12-10",
     summary:
-      "The TinkerGram Community website is live: membership is free, two challenges are open, and every student can share a silly idea.",
+      "The TinkerGram Community website is live: membership is free, challenges are ready to explore, and every student can share a silly idea.",
     body: [
       "TinkerGram is an open innovation and entrepreneurship community for school students, created by YoungMinds.app. The community's new home on the web is now live at tinkergram.org.",
-      "Two challenges are open: Christmas in 2050, which asks how families might celebrate in the future, and The 2027 Upgrade, which asks for one fix to a school, street or city.",
+      "The 2027 Upgrade is open now and asks for one fix to a school, street or city. Christmas in 2050, with three creative missions, runs from 18 to 24 December.",
       "Membership is free, and a parent or guardian registers the student. Any student can also share an idea at any time with Submit an Idea, with a drawing, photo or document attached.",
     ],
     action: { label: "Explore the challenges", href: "/challenges/" },
@@ -68,12 +73,17 @@ export function happeningHref(slug: string): string {
   return `/whats-happening/${slug}/`;
 }
 
+/** Entries the site shows: approved ones, plus drafts in local review builds. */
+export function publishedHappenings(): Happening[] {
+  return happenings.filter((h) => !h.draft || REVIEW_PREVIEW);
+}
+
 export function getHappening(slug: string): Happening | undefined {
-  return happenings.find((h) => h.slug === slug);
+  return publishedHappenings().find((h) => h.slug === slug);
 }
 
 /** Newest first; items without a date go last. */
-export function sortedHappenings(list: Happening[] = happenings): Happening[] {
+export function sortedHappenings(list: Happening[] = publishedHappenings()): Happening[] {
   return [...list].sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
 }
 

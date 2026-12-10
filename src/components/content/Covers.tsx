@@ -43,7 +43,7 @@ export function HappeningCover({ category, image, eager = false }: { category: H
         </defs>
         <rect width="400" height="240" fill={`url(#dots-${category})`} />
         <circle cx="330" cy="40" r="96" fill={shape} opacity="0.9" />
-        <path d="M0 240 V170 Q 70 130 140 170 T 280 190 V240Z" fill={fg} opacity="0.14" />
+        <path d="M0 240 V170 Q 70 130 140 170 T 280 190 V240Z" fill="#FFFFFF" opacity="0.12" />
         <path d="M40 60 C 120 40, 150 150, 250 120" stroke={fg} strokeWidth="3" strokeDasharray="2 10" strokeLinecap="round" fill="none" opacity="0.7" />
       </svg>
       <div className="absolute inset-0 grid place-items-center">

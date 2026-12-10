@@ -52,7 +52,7 @@ export function MobileMenu({ links }: { links: readonly { href: string; label: s
   return (
     <div className="flex items-center gap-2 lg:hidden">
       {!open && (
-        <PopupLink kind="membership" href="/register/" className="btn-primary min-h-10 px-4 py-2 text-sm whitespace-nowrap">
+        <PopupLink kind="membership" href="/register/" className="btn-primary hidden min-h-10 min-[360px]:inline-flex px-4 py-2 text-sm whitespace-nowrap">
           Join free
         </PopupLink>
       )}

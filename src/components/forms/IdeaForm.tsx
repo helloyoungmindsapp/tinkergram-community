@@ -1,17 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { FORM_CONTRACT } from "@/config/flags";
 import { IDEA_DESCRIPTION, IDEA_TITLE_MAX } from "@/config/ideas";
 import { STUDENT_AGE } from "@/config/membership";
+import { getChallenge, ideaFormChallenges } from "@/content/challenges";
 import { backend, type IdeaInput } from "@/lib/backend";
+import { challengeLineLength, composeDescription } from "@/lib/entry";
 import { fieldErrors, ideaSchema } from "@/lib/validation";
 import { FileField } from "./FileField";
-import { Alert, SubmitButton, TextField } from "./fields";
+import { Alert, PhoneField, SubmitButton, TextField } from "./fields";
 import { Checkbox, focusFirstError, Honeypot, SuccessPanel, useSubmissionMeta } from "./form-parts";
 
-/** "Got a Silly Idea?" submission with one optional attachment. Used in the modal and on /submit-idea. */
-export function IdeaForm({ doneAction }: { doneAction: (label: ReactNode) => ReactNode }) {
+/**
+ * "Got a Silly Idea?" submission with one optional attachment. Used in the modal and on /submit-idea.
+ * `challengeSlug` preselects the challenge (e.g. when opened from a challenge page); the student can
+ * still change it. The challenge is attached automatically: the student's own title is left alone.
+ */
+export function IdeaForm({ doneAction, challengeSlug = "" }: { doneAction: (label: ReactNode) => ReactNode; challengeSlug?: string }) {
   const formRef = useRef<HTMLFormElement>(null);
   const meta = useSubmissionMeta();
   const [file, setFile] = useState<File | null>(null);
@@ -20,6 +27,12 @@ export function IdeaForm({ doneAction }: { doneAction: (label: ReactNode) => Rea
   const [formError, setFormError] = useState<string | null>(null);
   const [reference, setReference] = useState<string | null>(null);
   const [descriptionLength, setDescriptionLength] = useState(0);
+
+  // Challenges a general idea can answer (mission challenges have their own form on their page).
+  const options = useMemo(() => ideaFormChallenges(), []);
+  const [slug, setSlug] = useState(options.some((c) => c.slug === challengeSlug) ? challengeSlug : "");
+  const challenge = slug ? getChallenge(slug) ?? null : null;
+  const descriptionMax = IDEA_DESCRIPTION.max - challengeLineLength(challenge);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -33,8 +46,11 @@ export function IdeaForm({ doneAction }: { doneAction: (label: ReactNode) => Rea
       studentName: text("studentName"),
       age: text("age"),
       guardianEmail: text("guardianEmail"),
+      countryCode: text("countryCode"),
+      phone: text("phone"),
+      challengeSlug: challenge?.slug ?? "",
       ideaTitle: text("ideaTitle"),
-      ideaDescription: text("ideaDescription"),
+      ideaDescription: composeDescription({ challenge, text: text("ideaDescription") }),
       guardianConsent: fd.get("guardianConsent") === "on",
       website: text("website"),
       fillMs: meta.fillMs(),
@@ -43,8 +59,11 @@ export function IdeaForm({ doneAction }: { doneAction: (label: ReactNode) => Rea
     setFormError(null);
     // Instant feedback in the browser (before any upload); the backend re-validates everything.
     const local = ideaSchema.safeParse(input);
-    if (!local.success) {
-      const fields = { ...fieldErrors(local.error), ...(errors.file ? { file: errors.file } : {}) };
+    const ownText = text("ideaDescription").trim();
+    const fields: Record<string, string> = local.success ? {} : fieldErrors(local.error);
+    if (ownText.length < IDEA_DESCRIPTION.min) fields.ideaDescription = "Please tell us a little more about your idea.";
+    if (errors.file) fields.file = errors.file;
+    if (Object.keys(fields).length) {
       setErrors(fields);
       setFormError("Please check the highlighted fields.");
       focusFirstError(formRef.current, fields);
@@ -52,7 +71,7 @@ export function IdeaForm({ doneAction }: { doneAction: (label: ReactNode) => Rea
     }
     setPending(true);
     setErrors({});
-    const res = await backend.submitIdea(input, file);
+    const res = await backend.submitIdea(input, file ? [file] : []);
     setPending(false);
     if (res.ok) {
       setReference(res.reference);
@@ -80,17 +99,43 @@ export function IdeaForm({ doneAction }: { doneAction: (label: ReactNode) => Rea
         <TextField label="Student name" name="studentName" autoComplete="off" required maxLength={120} error={errors.studentName} data-autofocus />
         <TextField label="Age" name="age" type="number" inputMode="numeric" min={STUDENT_AGE.min} max={STUDENT_AGE.max} step={1} required error={errors.age} />
       </div>
-      <TextField
-        label="Parent / guardian email"
-        name="guardianEmail"
-        type="email"
-        autoComplete="email"
-        inputMode="email"
-        required
-        maxLength={254}
-        hint="We only use this to contact your parent or guardian about your idea."
-        error={errors.guardianEmail}
-      />
+      {FORM_CONTRACT === 2 ? (
+        <PhoneField
+          label="Mobile number"
+          error={errors.phone}
+          codeError={errors.countryCode}
+          hint="Under 18? Please use your parent or guardian's number. We only use it to contact you about your idea and never show it publicly."
+        />
+      ) : (
+        <TextField
+          label="Parent / guardian email"
+          name="guardianEmail"
+          type="email"
+          autoComplete="email"
+          inputMode="email"
+          required
+          maxLength={254}
+          hint="We only use this to contact your parent or guardian about your idea."
+          error={errors.guardianEmail}
+        />
+      )}
+
+      {options.length > 0 && (
+        <div>
+          <label htmlFor="i-challenge" className="field-label">
+            Is it for a challenge? <span className="ml-1 text-sm font-semibold text-brand-muted">(optional)</span>
+          </label>
+          <select id="i-challenge" name="challenge" value={slug} onChange={(e) => setSlug(e.target.value)} className="input">
+            <option value="">No, it&apos;s just an idea</option>
+            {options.map((c) => (
+              <option key={c.slug} value={c.slug}>
+                {c.title}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+
       <TextField label="Idea title" name="ideaTitle" required maxLength={IDEA_TITLE_MAX} placeholder="e.g. A schoolbag that walks itself home" error={errors.ideaTitle} />
       <div>
         <label htmlFor="i-description" className="field-label">Tell us about your idea</label>
@@ -99,7 +144,7 @@ export function IdeaForm({ doneAction }: { doneAction: (label: ReactNode) => Rea
           name="ideaDescription"
           rows={6}
           required
-          maxLength={IDEA_DESCRIPTION.max}
+          maxLength={descriptionMax}
           onChange={(e) => setDescriptionLength(e.target.value.length)}
           placeholder="What is it? What problem does it solve? How might it work?"
           className="input min-h-36 resize-y"
@@ -107,7 +152,7 @@ export function IdeaForm({ doneAction }: { doneAction: (label: ReactNode) => Rea
           aria-describedby={errors.ideaDescription ? "i-description-error i-description-count" : "i-description-count"}
         />
         <p id="i-description-count" className="field-hint text-right">
-          {descriptionLength}/{IDEA_DESCRIPTION.max}
+          {descriptionLength}/{descriptionMax}
         </p>
         {errors.ideaDescription && <p id="i-description-error" className="field-error">{errors.ideaDescription}</p>}
       </div>
@@ -135,8 +180,8 @@ export function IdeaForm({ doneAction }: { doneAction: (label: ReactNode) => Rea
         label={
           <>
             My parent or guardian knows I&apos;m sharing this idea and agrees to TinkerGram storing it as described in the{" "}
-            <Link href="/privacy" target="_blank" className="link">Privacy Policy</Link> and{" "}
-            <Link href="/terms" target="_blank" className="link">Terms and Conditions</Link>. (If you&apos;re the parent or
+            <Link href="/privacy/" target="_blank" className="link">Privacy Policy</Link> and{" "}
+            <Link href="/terms/" target="_blank" className="link">Terms and Conditions</Link>. (If you&apos;re the parent or
             guardian filling this in, tick to confirm.)
           </>
         }

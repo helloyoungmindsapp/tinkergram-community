@@ -19,10 +19,19 @@ export function FileField({
   file,
   onChange,
   error,
+  name = "file",
+  label = "Upload your idea",
+  optional = true,
+  hint,
 }: {
   file: File | null;
   onChange: (file: File | null, problem: string | null) => void;
   error?: string;
+  /** Field name used for error focus (e.g. "file", "file2"). */
+  name?: string;
+  label?: React.ReactNode;
+  optional?: boolean;
+  hint?: React.ReactNode;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const id = useId();
@@ -62,7 +71,7 @@ export function FileField({
   return (
     <div>
       <span id={`${id}-label`} className="field-label">
-        Upload your idea <span className="ml-1 text-sm font-semibold text-brand-muted">(optional)</span>
+        {label} {optional && <span className="ml-1 text-sm font-semibold text-brand-muted">(optional)</span>}
       </span>
       <input
         ref={inputRef}
@@ -104,7 +113,7 @@ export function FileField({
       ) : (
         <button
           type="button"
-          name="file"
+          name={name}
           onClick={() => inputRef.current?.click()}
           aria-labelledby={`${id}-label ${id}-choose`}
           aria-describedby={describedBy}
@@ -124,7 +133,7 @@ export function FileField({
         </button>
       )}
       <p id={`${id}-hint`} className="field-hint">
-        A drawing, photo or document: JPG, PNG, WEBP, PDF or Word (DOCX), up to {formatBytes(MAX_UPLOAD_BYTES)}. One file.
+        {hint ?? <>A drawing, photo or document: JPG, PNG, WEBP, PDF or Word (DOCX), up to {formatBytes(MAX_UPLOAD_BYTES)}. One file.</>}
       </p>
       {error && (
         <p id={`${id}-error`} className="field-error" role="alert">

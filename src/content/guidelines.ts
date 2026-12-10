@@ -14,7 +14,7 @@ export const COMMUNITY_GUIDELINES = [
 
 export const SUBMISSION_STEPS = [
   { title: "Make your idea", text: "Sketch it, build it, write it or photograph it. Simple is fine: the thinking matters most." },
-  { title: "Open Submit an Idea", text: "Start your idea title with the challenge name, so the team knows which challenge it is for." },
+  { title: "Press Submit Your Idea", text: "The form opens with this challenge already chosen. Give your idea any title you like." },
   { title: "Attach one file (optional)", text: `A drawing, photo or document: JPG, PNG, WEBP, PDF or Word, up to ${formatBytes(MAX_UPLOAD_BYTES)}.` },
   { title: "Check with a grown-up", text: "Your parent or guardian needs to know you're sharing it, and you tick the box together." },
   { title: "Keep your reference", text: "You'll get a submission reference. Quote it if you or your parent or guardian ever write to the team." },

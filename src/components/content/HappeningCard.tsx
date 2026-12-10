@@ -16,8 +16,9 @@ export function HappeningCard({ item, layout = "stack", headingLevel = 3 }: { it
         <div className="h-full w-full transition-transform duration-700 group-hover:scale-[1.04]">
           <HappeningCover category={item.category} image={item.image} />
         </div>
-        <div className="absolute top-0 left-0 p-4">
+        <div className="absolute top-0 left-0 flex flex-wrap gap-2 p-4">
           <StatusBadge tone={happeningTone[item.status]}>{HAPPENING_STATUS_LABEL[item.status]}</StatusBadge>
+          {item.draft && <span className="rounded-full border-2 border-dashed border-danger/50 bg-danger-soft px-3 py-0.5 text-[13px] font-extrabold text-danger">Draft · awaiting approval</span>}
         </div>
       </div>
       <div className={`flex flex-1 flex-col ${wide ? "p-6 sm:p-8" : "p-6"}`}>

@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { CHALLENGE_STATUS_LABEL, challengeHref, type Challenge } from "@/content/challenges";
-import { formatDate } from "@/content/happenings";
-import { ArrowRight, Calendar, Flag, Users } from "@/components/ui/glyphs";
+import { challengeHref, formatChallengeDate, statusAt, type Challenge } from "@/content/challenges";
+import { ArrowRight, Calendar, Flag, Trophy, Users } from "@/components/ui/glyphs";
 import { ChallengeCover } from "./Covers";
-import { StatusBadge, challengeTone } from "./StatusBadge";
+import { ChallengeStatusPill } from "./LiveStatus";
+import { StatusBadge } from "./StatusBadge";
 
 const ACCENTS = {
   indigo: { dot: "bg-brand", step: "bg-brand text-white", cta: "btn-indigo" },
@@ -14,14 +14,19 @@ const ACCENTS = {
  * Challenge card: the whole card opens the challenge's own page. Optional details (age group, difficulty,
  * deadline) appear only when the challenge defines them.
  */
-export function ChallengeCard({ challenge, headingLevel = 3 }: { challenge: Challenge; headingLevel?: 2 | 3 }) {
+export function ChallengeCard({ challenge, headingLevel = 3, builtAt = new Date().toISOString() }: { challenge: Challenge; headingLevel?: 2 | 3; builtAt?: string }) {
   const a = ACCENTS[challenge.accent];
   const H = headingLevel === 2 ? "h2" : "h3";
-  const done = challenge.status === "completed";
+  const done = statusAt(challenge, new Date(builtAt)) === "completed";
+  const short = { day: "numeric", month: "short" } as const;
   const meta = [
+    challenge.opens && challenge.closes && {
+      icon: Calendar,
+      text: `${formatChallengeDate(challenge.opens, short)} – ${formatChallengeDate(challenge.closes, short)}`,
+    },
+    challenge.reward && { icon: Trophy, text: challenge.reward.headline },
     challenge.ageGroup && { icon: Users, text: challenge.ageGroup },
     challenge.difficulty && { icon: Flag, text: challenge.difficulty },
-    challenge.deadline && { icon: Calendar, text: `${done ? "Closed" : "Closes"} ${formatDate(challenge.deadline)}` },
   ].filter(Boolean) as { icon: typeof Users; text: string }[];
 
   return (
@@ -32,7 +37,7 @@ export function ChallengeCard({ challenge, headingLevel = 3 }: { challenge: Chal
         </div>
         <div className="absolute inset-x-0 top-0 flex items-center justify-between gap-2 p-4 sm:p-5">
           <StatusBadge tone="plain" className="tracking-[0.06em] uppercase">{challenge.theme}</StatusBadge>
-          <StatusBadge tone={challengeTone[challenge.status]}>{CHALLENGE_STATUS_LABEL[challenge.status]}</StatusBadge>
+          <ChallengeStatusPill challenge={challenge} builtAt={builtAt} />
         </div>
       </div>
 

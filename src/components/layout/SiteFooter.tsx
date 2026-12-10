@@ -36,6 +36,7 @@ export function SiteFooter() {
               { href: "/", label: "Home" },
               { href: "/whats-happening/", label: "What's Happening" },
               { href: "/challenges/", label: "Challenges" },
+              { href: "/ideas/", label: "Ideas from the community" },
             ].map((l) => (
               <li key={l.href}>
                 <Link className={LINK} href={l.href}>
@@ -63,8 +64,8 @@ export function SiteFooter() {
           </h2>
           <ul className="mt-5 space-y-3.5">
             <li>
-              <Link className={LINK} href="/#parents">
-                How we keep students safe
+              <Link className={LINK} href="/register/">
+                Registering a student
               </Link>
             </li>
             <li>

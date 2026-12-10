@@ -10,11 +10,12 @@ export const metadata: Metadata = {
   alternates: { canonical: "/register/" },
 };
 
+const WHY = ["Take on every challenge", "Share your ideas and creations", "Be part of a community that loves “what if?”"];
+
 const STEPS = [
-  "Fill in this form: it takes a couple of minutes.",
-  "You get a membership reference straight away.",
-  "Our team contacts you to confirm you are the student's parent or guardian.",
-  "Then the membership is confirmed.",
+  "Fill in this form together. It takes about two minutes.",
+  "You get a membership number straight away.",
+  "We check with the parent or guardian, then you're in!",
 ];
 
 /** Full-page version of the "Become a Member" popup (direct links, new tabs, no JavaScript). */
@@ -23,13 +24,24 @@ export default function RegisterPage() {
     <FormPage
       eyebrow="Free membership"
       title="Become a Member"
-      intro="Join a community of young tinkerers who explore, experiment and share ideas. Free to join: a parent or guardian registers the student."
+      intro="Join young tinkerers who explore, experiment and share ideas. It's free. A parent or guardian fills this in with the student."
       aside={
         <>
-          <AsideCard title="What happens next" tone="brand">
-            <ol className="space-y-3.5">
+          <AsideCard title="You're joining TinkerGram" tone="brand">
+            <p className="leading-relaxed text-white/85">A free club for young inventors. As a member you can:</p>
+            <ul className="mt-3.5 space-y-2.5">
+              {WHY.map((t) => (
+                <li key={t} className="flex gap-2.5 leading-snug font-bold">
+                  <Check size={18} className="mt-0.5 shrink-0 text-sun" />
+                  {t}
+                </li>
+              ))}
+            </ul>
+          </AsideCard>
+          <AsideCard title="How it works">
+            <ol className="space-y-3">
               {STEPS.map((s, i) => (
-                <li key={s} className="flex gap-3 leading-relaxed">
+                <li key={s} className="flex gap-3 text-[15px] leading-relaxed text-brand-ink/85">
                   <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full bg-sun font-display text-sm font-black text-brand-night">
                     {i + 1}
                   </span>

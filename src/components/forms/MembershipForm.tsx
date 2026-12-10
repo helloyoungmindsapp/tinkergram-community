@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { COUNTRY_CODES, INDIAN_STATES, OUTSIDE_INDIA, PARENT_EXPECTATIONS_MAX, STUDENT_AGE } from "@/config/membership";
+import { FORM_CONTRACT } from "@/config/flags";
 import { backend, type MembershipInput } from "@/lib/backend";
 import { fieldErrors, membershipSchema } from "@/lib/validation";
 import { Alert, SubmitButton, TextField } from "./fields";
@@ -103,7 +104,21 @@ export function MembershipForm({ exploreAction }: { exploreAction: (label: React
 
       <Group step={2} title="Parent / guardian details">
         <TextField label="Parent / guardian name" name="guardianName" autoComplete="name" required maxLength={120} error={errors.guardianName} />
-        <TextField label="Parent / guardian email" name="guardianEmail" type="email" autoComplete="email" inputMode="email" required maxLength={254} error={errors.guardianEmail} />
+        {FORM_CONTRACT === 2 ? (
+          <TextField
+            label="Parent / guardian email"
+            name="guardianEmail"
+            type="email"
+            autoComplete="email"
+            inputMode="email"
+            optional
+            maxLength={254}
+            hint="Leave it empty if you don't use email. We'll contact you by phone."
+            error={errors.guardianEmail}
+          />
+        ) : (
+          <TextField label="Parent / guardian email" name="guardianEmail" type="email" autoComplete="email" inputMode="email" required maxLength={254} error={errors.guardianEmail} />
+        )}
         <div>
           <span id="m-phone-label" className="field-label">Phone number</span>
           <div className="flex gap-2">

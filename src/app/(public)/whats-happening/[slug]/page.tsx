@@ -12,14 +12,16 @@ import {
   formatDate,
   getHappening,
   happeningHref,
-  happenings,
+  publishedHappenings,
   sortedHappenings,
 } from "@/content/happenings";
 
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return happenings.map((h) => ({ slug: h.slug }));
+  const list = publishedHappenings();
+  // Static export needs at least one page. With nothing published yet, this placeholder renders the 404 page.
+  return list.length ? list.map((h) => ({ slug: h.slug })) : [{ slug: "_" }];
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -50,6 +52,7 @@ export default async function HappeningPage({ params }: { params: Promise<{ slug
           <div className="mt-6 flex flex-wrap items-center gap-2">
             <StatusBadge tone={happeningTone[h.status]}>{HAPPENING_STATUS_LABEL[h.status]}</StatusBadge>
             <span className="chip">{CATEGORY_LABEL[h.category]}</span>
+            {h.draft && <span className="rounded-full border-2 border-dashed border-danger/50 bg-danger-soft px-3 py-0.5 text-[13px] font-extrabold text-danger">Draft · awaiting approval</span>}
           </div>
           <h1 className="mt-5 font-display text-[2.5rem] leading-[1.04] font-extrabold tracking-[-0.005em] text-brand sm:text-6xl">{h.title}</h1>
           {(h.date || h.location) && (

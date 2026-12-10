@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "@/config/site";
 import { challengeHref, challenges } from "@/content/challenges";
-import { happeningHref, happenings } from "@/content/happenings";
+import { happeningHref, publishedHappenings } from "@/content/happenings";
 
 export const dynamic = "force-static";
 
@@ -10,13 +10,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [
     "/",
     "/challenges/",
+    "/ideas/",
     "/whats-happening/",
     "/submit-idea/",
     "/register/",
     "/privacy/",
     "/terms/",
     ...challenges.map((c) => challengeHref(c.slug)),
-    ...happenings.map((h) => happeningHref(h.slug)),
+    ...publishedHappenings().map((h) => happeningHref(h.slug)),
   ];
   return paths.map((p) => ({ url: `${siteConfig.url}${p}` }));
 }

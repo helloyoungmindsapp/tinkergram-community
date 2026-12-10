@@ -4,12 +4,12 @@ import { notFound } from "next/navigation";
 import { ChallengeCard } from "@/components/content/ChallengeCard";
 import { ChallengeCover } from "@/components/content/Covers";
 import { ShareBar } from "@/components/content/ShareBar";
-import { StatusBadge, challengeTone } from "@/components/content/StatusBadge";
+import { ChallengeStatusPill, WhenStatus } from "@/components/content/LiveStatus";
+import { MissionChallenge } from "@/components/content/MissionChallenge";
 import { PopupLink } from "@/components/join/Popups";
-import { ArrowLeft, Bulb, Calendar, Check, Flag, Shield, Upload, Users } from "@/components/ui/glyphs";
-import { CHALLENGE_STATUS_LABEL, challengeHref, challenges, getChallenge } from "@/content/challenges";
+import { ArrowLeft, Bulb, Check, Flag, Shield, Upload, Users } from "@/components/ui/glyphs";
+import { challengeHref, challenges, getChallenge, statusAt } from "@/content/challenges";
 import { COMMUNITY_GUIDELINES, SUBMISSION_STEPS } from "@/content/guidelines";
-import { formatDate } from "@/content/happenings";
 
 export const dynamicParams = false;
 
@@ -33,22 +33,22 @@ const STEP_STYLE = ["bg-sun text-brand-night", "bg-brand text-white", "bg-white 
 export default async function ChallengePage({ params }: { params: Promise<{ slug: string }> }) {
   const c = getChallenge((await params).slug);
   if (!c) notFound();
-  const open = c.status === "active";
-  const others = challenges.filter((o) => o.slug !== c.slug && o.status !== "completed").slice(0, 2);
+  const builtAt = new Date().toISOString();
+  if (c.missions) return <MissionChallenge challenge={c} builtAt={builtAt} />;
+  const others = challenges.filter((o) => o.slug !== c.slug && statusAt(o, new Date(builtAt)) !== "completed").slice(0, 2);
   const facts = [
-    { icon: Flag, label: "Status", value: CHALLENGE_STATUS_LABEL[c.status] },
-    c.deadline && { icon: Calendar, label: c.status === "completed" ? "Closed" : "Closes", value: formatDate(c.deadline) },
     c.ageGroup && { icon: Users, label: "Suggested age", value: c.ageGroup },
     c.difficulty && { icon: Flag, label: "Difficulty", value: c.difficulty },
   ].filter(Boolean) as { icon: typeof Flag; label: string; value: string }[];
 
-  const submit = (className: string) =>
-    open ? (
-      <PopupLink kind="idea" href="/submit-idea/" className={className}>
+  const submit = (className: string) => (
+    <WhenStatus challenge={c} builtAt={builtAt} is={["active"]}>
+      <PopupLink kind="idea" challenge={c.slug} href="/submit-idea/" className={className}>
         <Bulb size={20} />
         Submit Your Idea
       </PopupLink>
-    ) : null;
+    </WhenStatus>
+  );
 
   return (
     <article>
@@ -62,7 +62,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ slug
               All challenges
             </Link>
             <div className="mt-6 flex flex-wrap items-center gap-2">
-              <StatusBadge tone={challengeTone[c.status]}>{CHALLENGE_STATUS_LABEL[c.status]}</StatusBadge>
+              <ChallengeStatusPill challenge={c} builtAt={builtAt} />
               <span className="chip">{c.theme}</span>
             </div>
             <h1 className="mt-5 font-display text-[2.7rem] leading-[1.02] font-extrabold tracking-[-0.005em] text-brand sm:text-6xl lg:text-[4.2rem]">
@@ -134,7 +134,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ slug
                 </li>
               ))}
             </ol>
-            {open && <div className="mt-8">{submit("btn-primary px-6 py-3 text-base")}</div>}
+            <div className="mt-8">{submit("btn-primary px-6 py-3 text-base")}</div>
           </section>
 
           <section aria-labelledby="guidelines">
@@ -157,7 +157,10 @@ export default async function ChallengePage({ params }: { params: Promise<{ slug
         <aside className="lg:sticky lg:top-28 lg:self-start">
           <div className="panel p-6">
             <h2 className="text-[13px] font-extrabold tracking-[0.14em] text-brand-muted uppercase">At a glance</h2>
-            <dl className="mt-4 divide-y divide-brand-line">
+            <div className="mt-4">
+              <ChallengeStatusPill challenge={c} builtAt={builtAt} />
+            </div>
+            <dl className="mt-2 divide-y divide-brand-line">
               {facts.map(({ icon: Icon, label, value }) => (
                 <div key={label} className="flex items-center justify-between gap-4 py-3">
                   <dt className="inline-flex items-center gap-2 text-sm font-bold text-brand-muted">
@@ -168,7 +171,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ slug
                 </div>
               ))}
             </dl>
-            {open && (
+            <WhenStatus challenge={c} builtAt={builtAt} is={["active"]}>
               <div className="mt-5 grid gap-3">
                 {submit("btn-primary w-full py-3")}
                 <p className="flex items-start gap-2 text-sm text-brand-muted">
@@ -176,7 +179,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ slug
                   Add a drawing, photo or document if you have one.
                 </p>
               </div>
-            )}
+            </WhenStatus>
           </div>
           <div className="panel mt-5 p-6">
             <h2 className="text-[13px] font-extrabold tracking-[0.14em] text-brand-muted uppercase">Share this challenge</h2>
@@ -193,7 +196,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ slug
             <h2 id="more" className="font-display text-3xl font-extrabold text-brand sm:text-4xl">More challenges</h2>
             <div className="mt-8 grid gap-7 md:grid-cols-2">
               {others.map((o) => (
-                <ChallengeCard key={o.slug} challenge={o} />
+                <ChallengeCard key={o.slug} challenge={o} builtAt={builtAt} />
               ))}
             </div>
           </div>

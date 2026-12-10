@@ -9,18 +9,21 @@ import { withBase } from "@/lib/base-path";
 
 type PopupKind = "membership" | "idea";
 
-const PopupContext = createContext<{ open: (kind: PopupKind) => void } | null>(null);
+const PopupContext = createContext<{ open: (kind: PopupKind, challengeSlug?: string) => void } | null>(null);
 
 /** Hosts the "Become a Member" and "Submit a Silly Idea" popups for the public pages. */
 export function PopupProvider({ children }: { children: ReactNode }) {
   const [kind, setKind] = useState<PopupKind | null>(null);
   // Remount the form each time a popup opens, so it starts clean with a fresh submission key.
   const [session, setSession] = useState(0);
+  // Challenge the idea popup was opened for (preselected in the form).
+  const [challengeSlug, setChallengeSlug] = useState("");
   const pathname = usePathname();
   const router = useRouter();
 
-  const open = useCallback((k: PopupKind) => {
+  const open = useCallback((k: PopupKind, slug = "") => {
     setSession((s) => s + 1);
+    setChallengeSlug(slug);
     setKind(k);
   }, []);
   const close = useCallback(() => setKind(null), []);
@@ -55,7 +58,7 @@ export function PopupProvider({ children }: { children: ReactNode }) {
         title="Got a Silly Idea?"
         description="Every great innovation starts with an idea. Share yours with TinkerGram!"
       >
-        <IdeaForm key={`i-${session}`} doneAction={exploreButton} />
+        <IdeaForm key={`i-${session}`} doneAction={exploreButton} challengeSlug={challengeSlug} />
       </Modal>
     </PopupContext.Provider>
   );
@@ -71,8 +74,11 @@ export function PopupLink({
   className,
   children,
   onOpen,
+  challenge,
 }: {
   kind: PopupKind;
+  /** Idea popup only: preselect this challenge. */
+  challenge?: string;
   href: string;
   className?: string;
   children: ReactNode;
@@ -83,7 +89,7 @@ export function PopupLink({
     if (!ctx || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
     onOpen?.();
-    ctx.open(kind);
+    ctx.open(kind, challenge);
   }
   return (
     <a href={withBase(href)} className={className} onClick={onClick} aria-haspopup="dialog">

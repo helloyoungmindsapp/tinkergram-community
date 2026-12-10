@@ -18,7 +18,8 @@ The journey every page supports: **Discover → Explore → Participate → Crea
 ```
 /                         Home: a map of the community, not everything at once
 /challenges/              Active · Upcoming · Completed
-/challenges/[slug]/       One page per challenge, permanent and shareable
+/challenges/[slug]/       One page per challenge, permanent and shareable (mission challenges get a full page)
+/ideas/                   Ideas from the community: approved work only, else an empty state
 /whats-happening/         Events, workshops, announcements, achievements, exhibitions
 /whats-happening/[slug]/  One page per item, permanent and shareable
 /submit-idea/             Full-page idea form (also a popup everywhere)
@@ -29,25 +30,37 @@ The journey every page supports: **Discover → Explore → Participate → Crea
 Header: **Home · What's Happening · Submit an Idea · [Become a Member]** (yellow CTA). Challenges is reached from the
 homepage, What's Happening, the footer and every "Explore Challenges" button after a form is sent.
 
-## Homepage order
+## Homepage order (update 2: content update, December 2026)
 
-1. Hero: who it's for, the two main actions, and the five-step journey.
-2. What TinkerGram is, with the three age paths (Explorers 8–12, Creators 13–15, Builders 16–19).
-3. Featured challenges (active ones), with a link to all challenges.
-4. What's Happening: the latest items and Instagram.
-5. Student ideas and creations: only approved work is shown; until there is any, an honest invitation.
-6. How TinkerGram works: four real steps, from joining to being featured with a guardian's permission.
-7. Why join.
-8. For parents and guardians: the safeguards that already exist (from the Privacy Policy and Terms).
-9. Become a Member call to action.
+1. Hero: headline, tagline, Become a Member / Explore Challenges, collage.
+2. Explore & get inspired: the featured challenge (cover, status, intro, missions, Explore Challenge) beside
+   "Ideas from the community" (approved work, or an empty state; labelled demo cards in the review preview only).
+3. How TinkerGram works: Discover → Explore → Experiment → Create → Share.
+4. What you'll get into: tinkering, innovation, creative problem-solving, real-world challenges, prototyping,
+   entrepreneurship.
+5. Which one sounds like you? Explorers, Creators, Builders (no ages).
+6. What's Happening and Instagram.
+7. Become a Member call to action.
+
+The Parents & Guardians section was removed; guardian information stays on /register/, the Privacy Policy and Terms.
+
+## Build flags
+
+- `NEXT_PUBLIC_FORM_CONTRACT=2`: switches the forms to the new backend fields (see `docs/BACKEND-CHANGES.md`).
+  Unset (production today) = contract 1, the exact requests the live Apps Script accepts.
+- `NEXT_PUBLIC_REVIEW_PREVIEW=1`: review builds only. Shows draft news, labelled demo showcase cards and the
+  Christmas form before it opens. Never set it for the live site.
+- Challenge status is derived from `opens`/`closes` dates and updates in the browser, so no rebuild is needed when a
+  challenge opens or closes.
 
 ## Content model (add content without touching the design)
 
-- `src/content/challenges.ts`: one object per challenge. Required: slug, title, theme, intro, status, cover. Optional
-  and shown only when filled in: age group, difficulty, deadline, the problem/opportunity, tasks, extra rules, an
+- `src/content/challenges.ts`: one object per challenge. Required: slug, title, theme, intro, status, cover. Required for
+  live status: opens, closes. Optional and shown only when filled in: age group, difficulty, missions, formats, reward, the problem/opportunity, tasks, extra rules, an
   external resources URL, cover image.
+- `src/content/showcase.ts`: approved community work only (first names only, with guardian permission).
 - `src/content/happenings.ts`: one object per item. Required: slug, title, category, status, summary, body. Optional:
-  date, location, cover image.
+  date, location, cover image, `draft: true` (hidden on the live site until approved).
 - Covers: put real photos in `public/images/...` and set `image`; without one, a branded illustrated cover is drawn.
 - Each new entry automatically gets its listing card, its own page, its sitemap entry and its share links.
 

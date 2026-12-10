@@ -28,13 +28,24 @@ export type MembershipInput = SubmissionMeta & {
 export type IdeaInput = SubmissionMeta & {
   studentName: string;
   age: string;
+  /** Form contract 1 (today's backend): required. Not sent with contract 2. */
   guardianEmail: string;
+  /** Form contract 2 only: mobile number (parent/guardian's for under-18s). */
+  countryCode: string;
+  phone: string;
+  /** Form contract 2 only: the challenge this idea answers ("" for none). */
+  challengeSlug: string;
   ideaTitle: string;
+  /** With contract 1 this also carries the challenge line and mission explanations (see composeDescription). */
   ideaDescription: string;
   guardianConsent: boolean;
 };
 
 export interface SubmissionBackend {
   submitMembership(input: MembershipInput): Promise<SubmitResult>;
-  submitIdea(input: IdeaInput, file: File | null): Promise<SubmitResult>;
+  /**
+   * Contract 1 sends at most one file (files[0]). Contract 2 sends every file in order; for a mission
+   * challenge, files[i] is the creation for mission i + 1.
+   */
+  submitIdea(input: IdeaInput, files: File[]): Promise<SubmitResult>;
 }
