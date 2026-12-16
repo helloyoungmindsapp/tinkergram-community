@@ -6,12 +6,12 @@ import { Check } from "@/components/ui/glyphs";
 import { FreeToJoin } from "@/components/ui/FreeToJoin";
 
 export const metadata: Metadata = {
-  title: "Become a Member",
+  title: "Join Community",
   description: "Join TinkerGram Community for free. A parent or guardian registers the student.",
   alternates: { canonical: "/register/" },
 };
 
-const WHY = ["Take on every challenge", "Share your ideas and creations", "Be part of a community that loves “what if?”"];
+const WHY = ["Take on challenges", "Explore workshops and events", "Meet fellow makers in Build Room and Startup IRL", "Share your ideas and creations"];
 
 const STEPS = [
   "Fill in this form together. It takes about two minutes.",
@@ -19,14 +19,14 @@ const STEPS = [
   "We check with the parent or guardian, then you're in!",
 ];
 
-/** Full-page version of the "Become a Member" popup (direct links, new tabs, no JavaScript). */
+/** Full-page version of the "Join Community" popup (direct links, new tabs, no JavaScript). */
 export default function RegisterPage() {
   return (
     <FormPage
       eyebrow="Free membership"
       title={
         <>
-          Become a <span className="hl text-brand-night">Member</span>
+          Join the <span className="hl text-brand-night">Community</span>
         </>
       }
       badge={<FreeToJoin className="w-40" />}

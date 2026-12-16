@@ -11,7 +11,7 @@ export type PopupKind = "membership" | "idea";
 
 const PopupContext = createContext<{ open: (kind: PopupKind, challengeSlug?: string) => void } | null>(null);
 
-/** Hosts the "Become a Member" and "Submit a Silly Idea" popups for the public pages. */
+/** Hosts the "Join Community" and "Submit an Idea" popups for the public pages. */
 export function PopupProvider({ children }: { children: ReactNode }) {
   const [kind, setKind] = useState<PopupKind | null>(null);
   // Remount the form each time a popup opens, so it starts clean with a fresh submission key.
@@ -47,7 +47,7 @@ export function PopupProvider({ children }: { children: ReactNode }) {
       <Modal
         open={kind === "membership"}
         onClose={close}
-        title="Become a Member"
+        title="Join Community"
         description="Free to join. A parent or guardian registers the student."
       >
         <MembershipForm key={`m-${session}`} exploreAction={exploreButton} />
@@ -55,7 +55,7 @@ export function PopupProvider({ children }: { children: ReactNode }) {
       <Modal
         open={kind === "idea"}
         onClose={close}
-        title="Got a Silly Idea?"
+        title="Got a “what if…”?"
         description="Every great innovation starts with an idea. Share yours with TinkerGram!"
       >
         <IdeaForm key={`i-${session}`} doneAction={exploreButton} challengeSlug={challengeSlug} />

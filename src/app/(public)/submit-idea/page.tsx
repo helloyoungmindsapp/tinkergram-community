@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/submit-idea/" },
 };
 
-/** Full-page version of the "Submit a Silly Idea" popup (direct links, new tabs, no JavaScript). */
+/** Full-page version of the "Submit an Idea" popup (direct links, new tabs, no JavaScript). */
 export default function SubmitIdeaPage() {
   const missionChallenges = challenges.filter((c) => c.missions && statusAt(c, new Date()) !== "completed");
   return (
@@ -19,10 +19,10 @@ export default function SubmitIdeaPage() {
       eyebrow="Submit an Idea"
       title={
         <>
-          Got a <span className="hl text-brand-night">Silly</span> Idea?
+          Got a <span className="hl text-brand-night">&ldquo;what if…&rdquo;</span>?
         </>
       }
-      intro="Got an idea? Let's build it! No idea is too silly."
+      intro="Tell us what you noticed and what you would change. It doesn't have to be perfect. No idea is too silly."
       aside={
         <>
           <AsideCard title="Share your idea" tone="brand">

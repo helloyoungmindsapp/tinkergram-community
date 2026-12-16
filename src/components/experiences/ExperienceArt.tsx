@@ -2,7 +2,7 @@ import type { ExperienceSlug } from "@/content/experiences";
 
 /**
  * One drawing per experience, each with its own personality but the same thick-outline blueprint hand:
- * - Tinkering Series: a breadboard with an LED, battery and wires (drawn for an indigo surface).
+ * - Build Room: a breadboard with an LED, battery and wires (drawn for an indigo surface).
  * - Weekly Challenges: a pinned challenge poster with tear-off tabs (for a white/paper surface).
  * - Silly Idea → Startup: sticky notes turning a silly idea into a startup (for a paper surface).
  * - Startup IRL: chat bubbles between connected people (for the night surface).
@@ -16,7 +16,7 @@ const W = "#FFFFFF";
 export function ExperienceArt({ slug, className = "" }: { slug: ExperienceSlug; className?: string }) {
   const common = { viewBox: "0 0 400 260", className, "aria-hidden": true, xmlns: "http://www.w3.org/2000/svg", strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
   switch (slug) {
-    case "tinkering-series":
+    case "build-room":
       return (
         <svg {...common}>
           {/* breadboard */}

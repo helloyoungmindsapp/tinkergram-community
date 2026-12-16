@@ -1,5 +1,7 @@
 # Real workshop photos, student ideas and the hero mascot
 
+> **V1 note:** the idea gallery (`WhatIfGallery`), the moving experience strip (`Marquee`/`ExperienceShowcase`) and the experience pages were removed in V1 Stage 1, and Tinkering Series is now **Build Room**. See `docs/REDESIGN.md`. Sections below that describe them are kept for history.
+
 ## Workshop photos (`src/content/community.ts`)
 The photos show children's faces. They need a **parent or guardian's permission for public website use** for every child in them.
 - `PHOTO_PERMISSION_CONFIRMED = false` (now): production builds show the Startup IRL band instead of the "Offline too" photo band.

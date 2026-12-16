@@ -60,7 +60,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ slug
       <header className="blueprint relative overflow-hidden">
         <div className="container-page relative grid items-center gap-9 pt-8 pb-14 sm:gap-14 sm:pt-12 sm:pb-20 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
           <div>
-            <Link href="/challenges/" className="-my-2 inline-flex min-h-11 items-center gap-2 text-sm font-extrabold text-white/75 hover:text-white">
+            <Link href="/activities/#challenges" className="-my-2 inline-flex min-h-11 items-center gap-2 text-sm font-extrabold text-white/75 hover:text-white">
               <ArrowLeft size={16} />
               All challenges
             </Link>

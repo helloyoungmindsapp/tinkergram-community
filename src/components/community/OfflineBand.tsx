@@ -35,11 +35,11 @@ export function OfflineBand({ index }: { index: string }) {
           </h2>
           <p className="mt-5 max-w-md text-lg leading-snug font-bold text-white/80">Students meet, make, mess up and try again, together.</p>
           <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <Link href="/workshops/" className="btn-primary px-6 py-3 text-base">
+            <Link href="/activities/#workshops" className="btn-primary px-6 py-3 text-base">
               Silly Idea workshops
               <ArrowRight size={18} />
             </Link>
-            <Link href="/startup-irl/" className="btn-light px-6 py-3 text-base">
+            <Link href="/#startup-irl" className="btn-light px-6 py-3 text-base">
               Startup IRL
               <ArrowRight size={18} />
             </Link>

@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
-import { ExperiencePage } from "@/components/experiences/ExperiencePage";
+import { Redirect } from "@/components/layout/Redirect";
 
-export const metadata: Metadata = {
-  title: "Startup IRL",
-  description: "A peer community for school students building startups: share ideas, swap feedback and show your progress.",
-  alternates: { canonical: "/startup-irl/" },
-};
+/** Moved in V1: Startup IRL now lives at /#startup-irl. Kept so existing links keep working. */
+export const metadata: Metadata = { title: "Startup IRL", robots: { index: false, follow: true } };
 
-export default function Page() {
-  return <ExperiencePage slug="startup-irl" />;
+export default function MovedPage() {
+  return <Redirect to="/#startup-irl" label="Startup IRL" />;
 }

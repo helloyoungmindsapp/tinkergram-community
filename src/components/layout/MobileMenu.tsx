@@ -34,15 +34,6 @@ function MenuLink({ href, label, index, onClick }: { href: string; label: string
   );
 }
 
-function MenuPopupLink({ href, label, index, onOpen }: { href: string; label: string; index: number; onOpen: () => void }) {
-  const current = useIsCurrent(href);
-  return (
-    <PopupLink kind="idea" href={href} onOpen={onOpen} className={ROW}>
-      <RowInner index={index} label={label} current={current} />
-    </PopupLink>
-  );
-}
-
 /** Phone and tablet navigation: a full-height blueprint panel with the same destinations as the desktop header. */
 export function MobileMenu({ links }: { links: readonly { href: string; label: string }[] }) {
   const [open, setOpen] = useState(false);
@@ -71,7 +62,7 @@ export function MobileMenu({ links }: { links: readonly { href: string; label: s
   const close = () => setOpen(false);
 
   return (
-    <div className="flex items-center gap-2.5 lg:hidden">
+    <div className="flex items-center gap-2.5 md:hidden">
       <PopupLink kind="membership" href="/register/" className="btn-primary hidden min-h-10 px-3.5 py-1.5 text-sm whitespace-nowrap min-[400px]:inline-flex">
         Join free
       </PopupLink>
@@ -94,13 +85,15 @@ export function MobileMenu({ links }: { links: readonly { href: string; label: s
             {links.map((l, i) => (
               <MenuLink key={l.href} href={l.href} label={l.label} index={i + 1} onClick={close} />
             ))}
-            <MenuPopupLink href="/submit-idea/" label="Submit an Idea" index={links.length + 1} onOpen={close} />
             <PopupLink kind="membership" href="/register/" onOpen={close} className="btn-primary mt-7 w-full py-3.5 text-lg">
-              Become a Member
+              Join Community
               <ArrowRight size={18} />
             </PopupLink>
             <p className="mt-3 text-center text-sm font-semibold text-white/70">Free to join · takes 2 minutes</p>
-            <p className="tag mt-8 text-sun">Ways in</p>
+            <PopupLink kind="idea" href="/submit-idea/" onOpen={close} className="btn-light mt-4 w-full py-3 text-base">
+              Submit an Idea
+            </PopupLink>
+            <p className="tag mt-8 text-sun">Explore</p>
             <ul className="mt-3 grid grid-cols-2 gap-2">
               {experiences.map((e) => (
                 <li key={e.slug}>

@@ -3,7 +3,7 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { PAGE_ROOT_ID } from "@/components/ui/Modal";
 
-/** Public pages share the header, footer and the two popups (Become a Member, Submit a Silly Idea). */
+/** Public pages share the header, footer and the two popups (Join Community, Submit an Idea). */
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
     <PopupProvider>

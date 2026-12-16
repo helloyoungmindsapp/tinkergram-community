@@ -1,31 +1,9 @@
 import type { Metadata } from "next";
-import { ChallengeSections } from "@/components/content/ChallengeSections";
-import { PageHero } from "@/components/ui/Section";
+import { Redirect } from "@/components/layout/Redirect";
 
-export const metadata: Metadata = {
-  title: "Challenges",
-  description: "Open TinkerGram challenges for school students: imagine, invent and share ideas that could change how we live.",
-  alternates: { canonical: "/challenges/" },
-};
+/** Moved in V1: Challenges now lives at /activities/#challenges. Kept so existing links keep working. */
+export const metadata: Metadata = { title: "Challenges", robots: { index: false, follow: true } };
 
-export default function ChallengesPage() {
-  return (
-    <>
-      <PageHero
-        eyebrow="Weekly Challenges"
-        title={
-          <>
-            Pick a challenge. <span className="hl text-brand-night">Make something</span> of it.
-          </>
-        }
-        intro="No wrong answers. Only interesting ones."
-      >
-        <a href="#active" className="btn-primary px-6 py-3 text-base">
-          See open challenges
-        </a>
-      </PageHero>
-
-      <ChallengeSections builtAt={new Date().toISOString()} />
-    </>
-  );
+export default function MovedPage() {
+  return <Redirect to="/activities/#challenges" label="Activities: challenges" />;
 }

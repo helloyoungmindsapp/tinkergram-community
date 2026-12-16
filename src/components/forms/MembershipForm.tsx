@@ -221,7 +221,7 @@ export function MembershipForm({ exploreAction }: { exploreAction: (label: React
       </Group>
 
       <SubmitButton pending={pending} pendingText="Sending registration…">
-        Become a Member
+        Join Community
       </SubmitButton>
     </form>
   );

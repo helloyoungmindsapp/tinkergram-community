@@ -11,10 +11,13 @@ const HEADING = "tag text-sun";
 const LINK = "inline-flex min-h-8 items-center py-0.5 text-[15px] font-semibold text-white/75 transition-colors hover:text-white hover:underline hover:decoration-sun hover:decoration-2 hover:underline-offset-4";
 
 const EXPLORE = [
-  ...experiences.map((e) => ({ href: e.href, label: e.name })),
-  { href: "/ideas/", label: "Ideas from the community" },
-  { href: "/whats-happening/", label: "What's Happening" },
+  { href: "/activities/", label: "Activities" },
+  { href: "/activities/#challenges", label: "Challenges" },
+  { href: "/activities/#workshops", label: "Workshops" },
+  { href: "/activities/#events", label: "Events" },
 ];
+
+const SPACES = experiences.filter((e) => e.audience);
 
 export function SiteFooter() {
   const { contact, parentOrganisation, social } = siteConfig;
@@ -60,14 +63,26 @@ export function SiteFooter() {
               </li>
               <li>
                 <PopupLink kind="membership" href="/register/" className={LINK}>
-                  Become a Member
+                  Join Community
                 </PopupLink>
               </li>
             </ul>
           </nav>
 
-          <nav aria-labelledby="footer-parents">
-            <h2 id="footer-parents" className={HEADING}>
+          <nav aria-labelledby="footer-spaces">
+            <h2 id="footer-spaces" className={HEADING}>
+              Community spaces
+            </h2>
+            <ul className="mt-3">
+              {SPACES.map((e) => (
+                <li key={e.slug}>
+                  <Link className={LINK} href={e.href}>
+                    {e.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <h2 id="footer-parents" className={`${HEADING} mt-6`}>
               Parents &amp; guardians
             </h2>
             <ul className="mt-3">

@@ -67,7 +67,7 @@ export function AsideCard({ title, children, tone = "plain" }: { title: string; 
 
 export function ExploreLink({ children }: { children: ReactNode }) {
   return (
-    <Link href="/challenges/" className="btn-indigo px-6 py-3 text-base">
+    <Link href="/activities/#challenges" className="btn-indigo px-6 py-3 text-base">
       {children}
     </Link>
   );

@@ -2,6 +2,15 @@
 
 The journey every page supports: **Discover → Explore → Participate → Create → Share**.
 
+> **V1 (Stage 1, December 2026) supersedes the structure and homepage order below.** Current structure:
+> - Navigation: Home · Activities · Join Community (yellow button). Submit an Idea stays in the footer, the phone menu and on the homepage.
+> - `/activities/` holds challenges (`#challenges`), workshops (`#workshops`) and events (`#events`).
+> - Build Room (formerly Tinkering Series) and Startup IRL are two compact cards on the homepage (`/#build-room`, `/#startup-irl`), with no pages of their own.
+> - Homepage: hero → 01 What's happening now → 02 community spaces → workshop photos (only with guardian permission) → 03 your own "what if…" → 04 join.
+> - The idea gallery, the experience strip and the separate experience pages were removed.
+> - Moved addresses still work: `/challenges/`, `/whats-happening/`, `/workshops/`, `/tinkering-series/`, `/startup-irl/`, `/ideas/` and `/join/`, plus V1's `*.html` names, are small no-index pages that forward at once (`components/layout/Redirect.tsx`, `public/*.html`).
+> - Challenge pages (`/challenges/<slug>/`) and event pages are unchanged.
+
 ## Audit summary (before the redesign)
 
 | Area | What existed |

@@ -100,7 +100,7 @@ export function MissionEntryForm({ challenge }: { challenge: Challenge }) {
         reference={reference}
         referenceLabel="Entry reference"
         action={
-          <Link href="/challenges/" className="btn-indigo px-6 py-3 text-base">
+          <Link href="/activities/#challenges" className="btn-indigo px-6 py-3 text-base">
             See more challenges
           </Link>
         }

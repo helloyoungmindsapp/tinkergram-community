@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
-import { ExperiencePage } from "@/components/experiences/ExperiencePage";
+import { Redirect } from "@/components/layout/Redirect";
 
-export const metadata: Metadata = {
-  title: "Tinkering Series",
-  description: "Take tech apart and build it back better: hands-on tinkering sessions for school students.",
-  alternates: { canonical: "/tinkering-series/" },
-};
+/** Moved in V1: Build Room now lives at /#build-room. Kept so existing links keep working. */
+export const metadata: Metadata = { title: "Build Room", robots: { index: false, follow: true } };
 
-export default function Page() {
-  return <ExperiencePage slug="tinkering-series" />;
+export default function MovedPage() {
+  return <Redirect to="/#build-room" label="Build Room" />;
 }

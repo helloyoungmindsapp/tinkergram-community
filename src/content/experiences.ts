@@ -6,7 +6,7 @@
  * TinkerGram activity, and only students whose parent or guardian has agreed. A video needs a poster image.
  * Sessions: add a What's Happening item with `experience: "<slug>"` and it appears on that page.
  */
-export type ExperienceSlug = "tinkering-series" | "weekly-challenges" | "workshops" | "startup-irl";
+export type ExperienceSlug = "build-room" | "weekly-challenges" | "workshops" | "startup-irl";
 
 export type ExperienceMedia =
   | { kind: "photo"; src: string; alt: string; caption?: string }
@@ -14,7 +14,13 @@ export type ExperienceMedia =
 
 export type Experience = {
   slug: ExperienceSlug;
-  /** Page address. Weekly Challenges uses the existing challenges page. */
+  /** Who it is for (community spaces only), shown as a small label. */
+  audience?: string;
+  /** Two-sentence description for the homepage space cards. */
+  blurb?: string;
+  /** Short tags for the space cards. */
+  tags?: string[];
+  /** Page address. Spaces live on the homepage; challenges and workshops on Activities. */
   href: string;
   name: string;
   /** Short name for small spaces (menu chips). */
@@ -30,17 +36,20 @@ export type Experience = {
 
 export const experiences: Experience[] = [
   {
-    slug: "tinkering-series",
-    href: "/tinkering-series/",
-    name: "Tinkering Series",
-    short: "Tinkering",
+    slug: "build-room",
+    href: "/#build-room",
+    name: "Build Room",
+    short: "Build Room",
+    audience: "Makers & tinkerers",
     line: "Experiment, explore and build things.",
+    blurb: "A place to experiment, make things, share projects and learn alongside other curious students. You don't need a finished project to take part.",
+    tags: ["Make", "Experiment", "Share"],
     moments: ["Get hands-on with real tech", "Experiment, break it, fix it", "Build something that works"],
     media: [],
   },
   {
     slug: "weekly-challenges",
-    href: "/challenges/",
+    href: "/activities/#challenges",
     name: "Weekly Challenges",
     short: "Challenges",
     line: "Open creative challenges. Solve them your way.",
@@ -49,7 +58,7 @@ export const experiences: Experience[] = [
   },
   {
     slug: "workshops",
-    href: "/workshops/",
+    href: "/activities/#workshops",
     name: "Silly Idea → Startup",
     short: "Workshops",
     line: "Offline workshops: see how odd ideas can become businesses.",
@@ -59,9 +68,12 @@ export const experiences: Experience[] = [
   },
   {
     slug: "startup-irl",
-    href: "/startup-irl/",
+    href: "/#startup-irl",
     name: "Startup IRL",
     short: "Startup IRL",
+    audience: "Young founders",
+    blurb: "For students with a startup idea, a project in progress or the curiosity to build something of their own.",
+    tags: ["Connect", "Get feedback", "Build together"],
     line: "Meet, talk, share ideas and explore startups together.",
     moments: ["Share your startup idea", "Swap feedback and fixes", "Show your progress, learn from others"],
     note: "Not a course. Not a competition. Just students building things, together.",

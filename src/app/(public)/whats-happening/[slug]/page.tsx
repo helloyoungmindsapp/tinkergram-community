@@ -46,7 +46,7 @@ export default async function HappeningPage({ params }: { params: Promise<{ slug
     <article>
       <header className="blueprint relative overflow-hidden">
         <div className="container-page max-w-5xl pt-10 pb-20 sm:pt-12">
-          <Link href="/whats-happening/" className="-my-2 inline-flex min-h-11 items-center gap-2 text-sm font-extrabold text-white/75 hover:text-white">
+          <Link href="/activities/#events" className="-my-2 inline-flex min-h-11 items-center gap-2 text-sm font-extrabold text-white/75 hover:text-white">
             <ArrowLeft size={16} />
             What&apos;s Happening
           </Link>

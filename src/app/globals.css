@@ -308,33 +308,6 @@ body {
 }
 
 /* ---------------------------------------------------------------------------------------------
-   Experience showcase (ExperienceShowcase.tsx): the card track drifts right to left by one set of
-   cards, then repeats. Pauses on hover, keyboard focus, touch or the Pause button; still for reduced motion.
-   --------------------------------------------------------------------------------------------- */
-.marquee-track {
-  animation: marquee var(--marquee-duration, 70s) linear infinite;
-}
-.marquee:hover .marquee-track,
-.marquee:focus-within .marquee-track,
-.marquee[data-paused] .marquee-track {
-  animation-play-state: paused;
-}
-.marquee[data-reverse] .marquee-track {
-  animation-direction: reverse;
-}
-@keyframes marquee {
-  to {
-    /* one set of cards plus the gap after it (three identical sets in the track) */
-    transform: translateX(calc(-100% / 3));
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .marquee-track {
-    animation: none;
-  }
-}
-
-/* ---------------------------------------------------------------------------------------------
    Hero mascot (HeroWorld.tsx): the robot carries its FREE TO JOIN sign along the dashed path at the
    bottom of the illustration, hops at the cardboard prototype, looks at the rolling table, walks home.
    Positions in cqw (the drawing is a size container). Everything is still for reduced motion.
@@ -371,4 +344,9 @@ body {
   .world-mascot-step {
     animation: none;
   }
+}
+
+/* V1 card: a white panel with an indigo outline and a flat drop shadow. */
+@utility card-v1 {
+  @apply rounded-[18px] border-2 border-brand bg-white shadow-[0_8px_0_rgba(23,24,61,0.12)];
 }

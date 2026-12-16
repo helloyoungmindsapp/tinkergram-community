@@ -1,5 +1,7 @@
 # Experience-first information architecture (December 2026)
 
+> **V1 note:** the idea gallery (`WhatIfGallery`), the moving experience strip (`Marquee`/`ExperienceShowcase`) and the experience pages were removed in V1 Stage 1, and Tinkering Series is now **Build Room**. See `docs/REDESIGN.md`. Sections below that describe them are kept for history.
+
 TinkerGram is the umbrella community. Students take part through four experiences. The site shows what
 they can do, not explanations of innovation or entrepreneurship. Experiences are organised; students are
 never sorted into types.

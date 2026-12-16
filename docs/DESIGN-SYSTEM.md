@@ -1,5 +1,7 @@
 # TinkerGram design system: "the workshop blueprint"
 
+> **V1 note:** the idea gallery (`WhatIfGallery`), the moving experience strip (`Marquee`/`ExperienceShowcase`) and the experience pages were removed in V1 Stage 1, and Tinkering Series is now **Build Room**. See `docs/REDESIGN.md`. Sections below that describe them are kept for history.
+
 The site should feel like walking into a busy maker space: ideas pinned up, drawings marked with notes,
 things being tested. It should not look like a school website or a set of promotional cards.
 

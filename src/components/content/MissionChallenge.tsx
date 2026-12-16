@@ -41,7 +41,7 @@ export function MissionChallenge({ challenge: c, builtAt }: { challenge: Challen
       <header className="bg-grid-light relative overflow-hidden bg-brand-night text-white">
         <div className="container-page relative grid items-center gap-9 pt-8 pb-14 sm:gap-14 sm:pt-12 sm:pb-20 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
           <div>
-            <Link href="/challenges/" className="-my-2 inline-flex min-h-11 items-center gap-2 text-sm font-extrabold text-white/75 hover:text-white">
+            <Link href="/activities/#challenges" className="-my-2 inline-flex min-h-11 items-center gap-2 text-sm font-extrabold text-white/75 hover:text-white">
               <ArrowLeft size={16} />
               All challenges
             </Link>
@@ -285,7 +285,7 @@ export function MissionChallenge({ challenge: c, builtAt }: { challenge: Challen
                 </span>
                 <p className="h-display text-2xl text-brand">This challenge has closed</p>
                 <p className="max-w-sm text-brand-ink/85">Thank you to every young creator who took part.</p>
-                <Link href="/challenges/" className="btn-indigo mt-2 px-6 py-3">
+                <Link href="/activities/#challenges" className="btn-indigo mt-2 px-6 py-3">
                   See open challenges
                 </Link>
               </div>
