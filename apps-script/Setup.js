@@ -111,3 +111,33 @@ function showTinkerGramLinks() {
     ].join("\n"),
   );
 }
+
+/**
+ * Read-only: confirms that all 8 code files are in the project and are the V1 versions. It touches no
+ * spreadsheet, folder, property or deployment — run it right after pasting the files in.
+ */
+function checkTinkerGramCode() {
+  var g = typeof globalThis !== "undefined" ? globalThis : this;
+  var has = function (name) {
+    return typeof g[name] !== "undefined";
+  };
+  var files = [
+    ["Config", has("BACKEND_CODE_VERSION") && has("V1_MEMBERSHIP_COLUMNS") && MEMBERSHIP_COLUMNS.length === 23 && IDEA_COLUMNS.length === 23],
+    ["Files", has("checkUpload") && has("detectMime")],
+    ["Main", has("doPost") && has("doGet") && has("takeRateLimit_") && String(takeRateLimit_).indexOf("verify") !== -1],
+    ["Migrate", has("previewMigrationV1") && has("migrateTinkerGramV1")],
+    ["Setup", has("setupTinkerGram") && has("checkTinkerGram") && String(checkTinkerGram).indexOf("previewMigrationV1") !== -1],
+    ["Store", has("readRows") && has("tabSchema") && has("columnLetter_")],
+    ["Submissions", has("registerMember") && has("submitIdea") && has("verifyMember") && has("collectUploads_")],
+    ["Validation", has("validateMembership") && has("validateIdea") && has("MEMBER_ID_PATTERN") && has("ideaConsent_")],
+  ];
+  var report = ["TinkerGram code check (reads nothing from Google)", "Code version: " + (has("BACKEND_CODE_VERSION") ? BACKEND_CODE_VERSION : "unknown — Config is the old version")];
+  var ok = true;
+  files.forEach(function (f) {
+    ok = ok && f[1];
+    report.push((f[1] ? "OK    " : "FIX   ") + f[0] + (f[1] ? "" : " is missing or is the old version"));
+  });
+  report.push(ok ? "All 8 files are the V1 versions." : "Some files need to be replaced. Nothing was changed.");
+  console.log(report.join("\n"));
+  return { ok: ok, report: report };
+}

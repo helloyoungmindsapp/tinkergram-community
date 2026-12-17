@@ -530,6 +530,18 @@ describe("migration (run by hand only when approved)", () => {
   });
 });
 
+describe("code check (run in the editor after pasting the files)", () => {
+  it("reports all 8 files as the V1 versions and reads nothing from Google", () => {
+    sim.clearReads();
+    const before = JSON.stringify(sim.state);
+    const res = sim.run("checkTinkerGramCode") as { ok: boolean; report: string[] };
+    expect(res.ok).toBe(true);
+    expect(res.report.filter((l) => l.startsWith("OK    "))).toHaveLength(8);
+    expect(sim.readRanges()).toHaveLength(0);
+    expect(JSON.stringify(sim.state)).toBe(before);
+  });
+});
+
 describe("12. confirmation and error responses", () => {
   it("answers unknown request types and bad JSON with errors, never a stack trace", () => {
     expect(sim.post({ type: "listMembers" })).toMatchObject({ ok: false, code: "BAD_REQUEST" });
