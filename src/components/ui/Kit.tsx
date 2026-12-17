@@ -9,9 +9,9 @@ import type { ReactNode } from "react";
 
 export function Tag({ index, children, light = false, className = "" }: { index?: string; children: ReactNode; light?: boolean; className?: string }) {
   return (
-    <p className={`tag flex items-center gap-2.5 ${light ? "text-white/75" : "text-brand-muted"} ${className}`}>
-      {index && <span className={light ? "text-sun" : "text-brand"}>{index}</span>}
-      {index && <span aria-hidden className="h-px w-6 bg-current opacity-50" />}
+    <p className={`tag flex items-center gap-[9px] ${light ? "text-sun" : "text-brand"} ${className}`}>
+      {index && <span>{index}</span>}
+      {index && <span aria-hidden>—</span>}
       <span>{children}</span>
     </p>
   );

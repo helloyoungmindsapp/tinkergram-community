@@ -59,7 +59,7 @@ export function PopupProvider({ children }: { children: ReactNode }) {
         title="Join Community"
         description="Free to join. Under 18? A parent or guardian registers the student."
       >
-        <JoinForms key={`m-${session}`} exploreAction={exploreButton} origin={origin} />
+        <JoinForms key={`m-${session}`} exploreAction={exploreButton} origin={origin} edgeClass="-mx-5 -mt-7 sm:-mx-9" />
       </Modal>
       <Modal
         open={kind === "idea"}

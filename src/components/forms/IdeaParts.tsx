@@ -109,7 +109,7 @@ export function IdeaIdentityFields({ sender, errors, onJoin }: { sender: IdeaSen
                   <>
                     {" "}
                     Want a Member ID?{" "}
-                    <button type="button" className="link" onClick={onJoin}>
+                    <button type="button" className="link text-left" onClick={onJoin}>
                       Join the community
                     </button>
                     .

@@ -1,25 +1,25 @@
 import { ExperienceArt } from "@/components/experiences/ExperienceArt";
 import { PopupLink } from "@/components/join/Popups";
-import { Tag } from "@/components/ui/Kit";
-import { ArrowRight, Check } from "@/components/ui/glyphs";
+import { SectionHeading } from "@/components/ui/Section";
+import { ArrowRight } from "@/components/ui/glyphs";
 import { getExperience, type ExperienceSlug } from "@/content/experiences";
 
-/** How each space card looks: Build Room on indigo, Startup IRL on cream (as in V1). */
-const LOOK: Record<string, { card: string; ink: string; sub: string; label: string; tag: string; button: string }> = {
+/** How each space card looks: Build Room on indigo, Startup IRL on cream (as in the approved design). */
+const LOOK: Record<string, { card: string; ink: string; sub: string; label: string; chip: string; button: string }> = {
   "build-room": {
     card: "blueprint border-brand-night",
     ink: "text-white",
-    sub: "text-white/80",
+    sub: "text-white/[0.82]",
     label: "text-sun",
-    tag: "border-white/30 text-white",
+    chip: "border-white/35 text-white",
     button: "btn-primary",
   },
   "startup-irl": {
-    card: "bg-sun-soft border-brand",
+    card: "bg-cream-deep border-brand-night",
     ink: "text-brand",
-    sub: "text-brand-ink/80",
+    sub: "text-[#55577a]",
     label: "text-brand",
-    tag: "border-brand/30 text-brand",
+    chip: "border-brand/30 text-brand",
     button: "btn-secondary",
   },
 };
@@ -33,54 +33,60 @@ const SPACES: ExperienceSlug[] = ["build-room", "startup-irl"];
  */
 export function CommunitySpaces({ index }: { index: string }) {
   return (
-    <section aria-labelledby="spaces" className="bg-grid-light bg-brand-night py-14 text-white sm:py-20">
+    <section aria-labelledby="spaces" className="blueprint py-14 sm:py-[76px]">
       <div className="container-page">
-        <Tag light index={index}>
-          Find your people
-        </Tag>
-        <h2 id="spaces" className="h-display mt-4 text-[2.3rem] leading-[1.02] sm:text-[3.2rem]">
-          There&apos;s a space for <span className="hl text-brand-night">what you love.</span>
-        </h2>
-        <p className="mt-3 max-w-2xl text-lg leading-relaxed text-white/80">
-          Whether you enjoy making things or you&apos;re already building a startup, connect with students who get it.
-        </p>
+        <SectionHeading
+          id="spaces"
+          index={index}
+          eyebrow="Find your people"
+          invert
+          title={
+            <>
+              There&apos;s a space for <span className="hl text-brand-night">what you love.</span>
+            </>
+          }
+          intro="Whether you enjoy making things or you're already building a startup, connect with students who get it."
+        />
 
-        <div className="mt-9 grid gap-6 md:grid-cols-2">
+        <div className="grid gap-6 md:grid-cols-2">
           {SPACES.map((slug, i) => {
             const e = getExperience(slug);
             const look = LOOK[slug];
             return (
-              <article key={slug} id={slug} aria-labelledby={`${slug}-title`} className={`scroll-mt-24 relative flex flex-col rounded-[18px] border-2 p-6 shadow-[0_8px_0_rgba(0,0,0,0.25)] sm:p-7 ${look.card}`}>
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <p className={`tag ${look.label}`}>
-                      0{i + 1} · Community space · {e.audience}
-                    </p>
-                    <h3 id={`${slug}-title`} className={`h-display mt-3 text-[2.2rem] leading-none ${look.ink}`}>
+              <article
+                key={slug}
+                id={slug}
+                aria-labelledby={`${slug}-title`}
+                className={`relative flex min-w-0 scroll-mt-24 flex-col rounded-[18px] border-[1.5px] p-[23px] shadow-[5px_6px_0_rgba(23,24,61,0.16)] sm:p-7 lg:min-h-[365px] lg:px-[34px] lg:py-8 ${look.card}`}
+              >
+                <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <p className={`text-[11px] font-black tracking-[1.7px] uppercase ${look.label}`}>0{i + 1} / Community space</p>
+                  {e.audience && <span className={`rounded-[7px] border px-2.5 py-1.5 text-[10px] font-black tracking-[1.1px] uppercase ${look.chip}`}>{e.audience}</span>}
+                </div>
+                <div className="grid flex-1 items-center gap-2 pt-[18px] min-[521px]:grid-cols-[minmax(0,1fr)_88px] md:grid-cols-[minmax(0,1fr)_112px] lg:grid-cols-[minmax(0,1fr)_142px] lg:gap-4">
+                  <div className="flex min-w-0 flex-col items-start">
+                    <h3 id={`${slug}-title`} className={`h-display mb-3 text-[clamp(2.1rem,1.5rem+2.2vw,2.875rem)] leading-[0.98] ${look.ink}`}>
                       {e.name}
                     </h3>
+                    <p className={`mb-[17px] text-[14px] leading-[1.5] sm:text-[15px] ${look.sub}`}>{e.blurb}</p>
+                    {e.tags && (
+                      <ul aria-label="Tags" className="mb-5 flex flex-wrap gap-2">
+                        {e.tags.map((t) => (
+                          <li key={t} className={`rounded-[7px] border px-2.5 py-1 text-[11px] font-black tracking-[0.8px] uppercase ${look.chip}`}>
+                            {t}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </div>
-                  <ExperienceArt slug={slug} className="hidden h-auto w-28 shrink-0 sm:block" />
+                  <ExperienceArt slug={slug} className="hidden h-auto w-full min-[521px]:block" />
                 </div>
-                <p className={`mt-4 text-[16.5px] leading-relaxed ${look.sub}`}>{e.blurb}</p>
-                <ul className="mt-4 space-y-1.5">
-                  {e.moments.map((m) => (
-                    <li key={m} className={`flex gap-2.5 text-[15.5px] font-bold ${look.ink}`}>
-                      <Check size={18} className={`mt-0.5 shrink-0 ${look.label}`} />
-                      {m}
-                    </li>
-                  ))}
-                </ul>
-                {e.tags && (
-                  <ul aria-label="Tags" className="mt-5 flex flex-wrap gap-2">
-                    {e.tags.map((t) => (
-                      <li key={t} className={`tag rounded-md border-2 px-2.5 py-1 ${look.tag}`}>
-                        {t}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                <PopupLink kind="membership" href="/register/" origin={{ source: "space", activityId: slug }} className={`${look.button} mt-6 self-start px-5 py-3 text-[15px]`}>
+                <PopupLink
+                  kind="membership"
+                  href="/register/"
+                  origin={{ source: "space", activityId: slug }}
+                  className={`${look.button} mt-auto self-start text-center whitespace-normal max-sm:px-[13px] max-sm:py-[11px] max-sm:text-[12px]`}
+                >
                   I&apos;m interested in {e.name}
                   <ArrowRight size={16} />
                 </PopupLink>

@@ -49,3 +49,13 @@ export const communityPhotos = {
     alt: "",
   },
 } satisfies Record<string, CommunityPhoto>;
+
+/**
+ * The homepage hero photograph: shown full-cover with a caption. Like every photo with children in it,
+ * it appears publicly only when PHOTO_PERMISSION_CONFIRMED is true (review builds show it for layout);
+ * otherwise the hero keeps its illustration. To use a different approved photo, change `photo`.
+ */
+export const heroPhoto = {
+  photo: communityPhotos.group,
+  caption: "Scissors, tape and a lot of ideas at a TinkerGram Silly Idea workshop.",
+};

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { siteConfig } from "@/config/site";
 
 const SIZES = {
-  md: "h-10 sm:h-11", // header
+  md: "h-[46px] md:h-[52px]", // header (as in the approved design: 42–48px wide)
   lg: "h-16 sm:h-[4.5rem]", // footer, 404 page
 } as const;
 
@@ -53,9 +53,9 @@ export function Logo({
         />
       </span>
       {withName && (
-        <span className={`flex flex-col font-display ${light ? "text-white" : "text-brand"}`} aria-hidden>
-          <span className={`leading-none font-bold tracking-[-0.01em] ${size === "md" ? "text-[1.25rem] sm:text-[1.4rem]" : "text-[1.45rem] sm:text-[1.7rem]"}`}>TinkerGram</span>
-          <span className={`mt-1 leading-none font-semibold tracking-[0.02em] ${size === "md" ? "text-[0.72rem] sm:text-[0.78rem]" : "text-[0.8rem] sm:text-[0.9rem]"}`}>Community</span>
+        <span className={`flex flex-col ${light ? "text-white" : "text-brand"}`} aria-hidden>
+          <span className={`font-display leading-none font-black tracking-[-0.8px] ${size === "md" ? "text-[19px] md:text-[22px]" : "text-[22px]"}`}>TinkerGram</span>
+          <span className={`mt-1 leading-[1.1] font-extrabold tracking-[0.3px] ${size === "md" ? "text-[10px] md:text-[11px]" : "text-[11px]"} ${light ? "text-white/80" : ""}`}>Community</span>
         </span>
       )}
     </Link>

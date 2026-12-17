@@ -49,7 +49,7 @@ export function MissionChallenge({ challenge: c, builtAt }: { challenge: Challen
               <ChallengeStatusPill challenge={c} builtAt={builtAt} />
               {c.eyebrow && <span className="tag text-sun">{c.eyebrow}</span>}
             </div>
-            <h1 className="h-display mt-5 text-[3.1rem] leading-[0.95] sm:text-7xl lg:text-[5.4rem]">
+            <h1 className="h-display text-page mt-[18px]">
               {titleStart} {titleEnd && <span className="hl whitespace-nowrap text-brand-night">{titleEnd}</span>}
             </h1>
             {c.question && <p className="mt-7 max-w-xl font-display text-2xl leading-snug font-semibold sm:text-[1.9rem]">{c.question}</p>}
@@ -85,7 +85,7 @@ export function MissionChallenge({ challenge: c, builtAt }: { challenge: Challen
         <div className="container-page grid items-start gap-12 lg:grid-cols-[1fr_1.05fr] lg:gap-20">
           <div>
             <Tag index="01">The brief</Tag>
-            <h2 id="welcome" className="h-display mt-4 text-[2.4rem] leading-[1.02] text-brand sm:text-[3.3rem]">
+            <h2 id="welcome" className="h-display text-h2 mt-2.5 text-brand">
               {c.welcome?.[0] ?? c.title}
             </h2>
             {c.welcome?.slice(1).map((p) => (
@@ -118,7 +118,7 @@ export function MissionChallenge({ challenge: c, builtAt }: { challenge: Challen
       <section id="missions" aria-labelledby="missions-title" className="border-t-2 border-brand bg-paper">
         <div className="container-page section-y">
           <Tag index="02">Your 3 challenge missions</Tag>
-          <h2 id="missions-title" className="h-display mt-4 text-[2.4rem] leading-[1.02] text-brand sm:text-[3.3rem]">
+          <h2 id="missions-title" className="h-display text-h2 mt-2.5 text-brand">
             Three things to invent
           </h2>
           <ol className="mt-8 space-y-12 sm:mt-14 sm:space-y-24">
@@ -136,7 +136,7 @@ export function MissionChallenge({ challenge: c, builtAt }: { challenge: Challen
                     </span>
                     <span className="tag text-brand-muted sm:mt-4 sm:block">Mission {String(i + 1).padStart(2, "0")}</span>
                   </p>
-                  <h3 className="h-display mt-2 text-[2.1rem] leading-[1.02] text-brand sm:text-[2.6rem]">{m.title}</h3>
+                  <h3 className="h-display mt-2 text-[clamp(1.75rem,3vw,2.3rem)] leading-[1.04] text-brand">{m.title}</h3>
                   <p className="mt-4 text-lg leading-relaxed text-brand-ink/85">{m.text}</p>
                   {m.asks && (
                     <>
@@ -166,7 +166,7 @@ export function MissionChallenge({ challenge: c, builtAt }: { challenge: Challen
               <Tag light index="03">
                 How can you create?
               </Tag>
-              <h2 id="formats" className="h-display mt-4 text-[2.4rem] leading-[1.02] sm:text-[3.3rem]">
+              <h2 id="formats" className="h-display text-h2 mt-2.5">
                 Make it <span className="hl text-brand-night">your way.</span>
               </h2>
               <p className="mt-5 text-lg leading-relaxed text-white/75">Use one of these, or mix a few. There&apos;s no right way to make it.</p>
@@ -196,7 +196,7 @@ export function MissionChallenge({ challenge: c, builtAt }: { challenge: Challen
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
                   <Tag index="04">Challenge details</Tag>
-                  <h2 id="details" className="h-display mt-4 text-[2.4rem] leading-[1.02] text-brand sm:text-[3rem]">
+                  <h2 id="details" className="h-display text-h2 mt-2.5 text-brand">
                     One week to create
                   </h2>
                 </div>
@@ -233,7 +233,7 @@ export function MissionChallenge({ challenge: c, builtAt }: { challenge: Challen
         <div className="container-page grid gap-9 py-14 sm:gap-12 sm:py-24 lg:grid-cols-[1fr_1.35fr] lg:gap-14">
           <div className="lg:sticky lg:top-28 lg:self-start">
             <Tag index="05">Ready to submit?</Tag>
-            <h2 id="enter-title" className="h-display mt-4 text-[2.4rem] leading-[1.02] text-brand sm:text-[3.3rem]">
+            <h2 id="enter-title" className="h-display text-h2 mt-2.5 text-brand">
               Send your entry
             </h2>
             {c.submitSteps && (
@@ -299,7 +299,7 @@ export function MissionChallenge({ challenge: c, builtAt }: { challenge: Challen
         <Ruler light />
         <div className="container-page grid items-center gap-8 py-14 sm:gap-10 sm:py-24 lg:grid-cols-[1.4fr_1fr]">
           <div>
-            <h2 id="closing" className="h-display text-[2.3rem] leading-[1.05] sm:text-[3.3rem]">
+            <h2 id="closing" className="h-display text-h2">
               {c.closing ?? "Good luck!"} <span aria-hidden>🚀🎄</span>
             </h2>
             <a href="#enter" className="btn-primary mt-9 px-7 py-3.5 text-base">

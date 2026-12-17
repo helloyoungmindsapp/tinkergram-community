@@ -1,14 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Fredoka, Nunito } from "next/font/google";
 import { siteConfig } from "@/config/site";
 import { APPS_SCRIPT_URL } from "@/lib/backend/apps-script";
 import "./globals.css";
 
-// Both self-hosted by next/font at build time (no runtime request to Google).
-// Nunito: friendly, highly readable body text. Fredoka: bold, rounded geometric display face for the
-// brand name and headings (closest web match to the TinkerGram lettering reference).
-const nunito = Nunito({ subsets: ["latin"], variable: "--font-nunito", display: "swap" });
-const display = Fredoka({ subsets: ["latin"], variable: "--font-rounded", display: "swap" });
+// Type: Arial Rounded MT Bold for headings and Trebuchet MS for text, as in the approved V1 design
+// (system faces, so no font files are downloaded). See --font-display / --font-sans in globals.css.
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
@@ -40,7 +36,7 @@ export const viewport: Viewport = { themeColor: "#3F408C" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-IN" className={`${nunito.variable} ${display.variable} h-full`}>
+    <html lang="en-IN" className="h-full">
       <head>
         {process.env.NODE_ENV === "production" && <meta httpEquiv="Content-Security-Policy" content={CSP} />}
         <meta name="referrer" content="strict-origin-when-cross-origin" />

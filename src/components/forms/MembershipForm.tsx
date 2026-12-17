@@ -22,10 +22,13 @@ export function MembershipForm({
   exploreAction,
   origin,
   onExistingMember,
+  showExistingHint = true,
 }: {
   exploreAction: (label: ReactNode) => ReactNode;
   origin: RegistrationOrigin;
   onExistingMember?: () => void;
+  /** The "Already registered?" note. Off where tabs already offer the member check. */
+  showExistingHint?: boolean;
 }) {
   const formRef = useRef<HTMLFormElement>(null);
   const meta = useSubmissionMeta();
@@ -129,10 +132,10 @@ export function MembershipForm({
     <form ref={formRef} method="post" onSubmit={onSubmit} noValidate className="relative grid gap-8" aria-busy={pending}>
       <Honeypot />
       <TestEnvNotice />
-      {onExistingMember && (
+      {onExistingMember && showExistingHint && (
         <p className="rounded-lg bg-sun-soft px-4 py-3 text-[15px] leading-relaxed text-brand-ink">
           Already registered?{" "}
-          <button type="button" className="link font-bold" onClick={onExistingMember}>
+          <button type="button" className="link text-left font-bold" onClick={onExistingMember}>
             Confirm your membership with your Member ID
           </button>{" "}
           instead. There&apos;s no need to register again.

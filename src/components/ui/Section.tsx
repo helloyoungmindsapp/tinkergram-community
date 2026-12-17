@@ -27,7 +27,7 @@ export function PageHero({
   return (
     <section className="blueprint relative overflow-hidden">
       <div
-        className={`container-page relative ${compact ? "pt-8 pb-12 sm:pt-12 sm:pb-16" : "pt-9 pb-14 sm:pt-16 sm:pb-24"} ${aside ? "grid items-center gap-9 sm:gap-12 lg:grid-cols-[1.15fr_1fr] lg:gap-16" : ""}`}
+        className={`container-page relative ${compact ? "pt-9 pb-12 sm:pt-12 sm:pb-14" : "pt-11 pb-12 sm:pt-[54px] sm:pb-[56px]"} ${aside ? "grid items-center gap-8 md:grid-cols-[1.02fr_0.98fr] md:gap-[42px]" : ""}`}
       >
         <div className="max-w-3xl">
           {back && (
@@ -37,9 +37,9 @@ export function PageHero({
             </Link>
           )}
           <p className="tag text-sun">{eyebrow}</p>
-          <h1 className={`h-display mt-4 leading-[0.98] text-white ${compact ? "text-[2.5rem] sm:text-[3.4rem]" : "text-[2.6rem] sm:text-6xl lg:text-[4.4rem]"}`}>{title}</h1>
-          {intro && <div className="mt-4 max-w-2xl text-[17px] leading-relaxed text-white/85 sm:mt-6 sm:text-xl">{intro}</div>}
-          {children && <div className="mt-7 sm:mt-9">{children}</div>}
+          <h1 className="h-display text-page mt-[18px] max-w-[800px] text-white">{title}</h1>
+          {intro && <div className="mt-[18px] max-w-[560px] text-base leading-[1.55] text-white/90 sm:text-lg">{intro}</div>}
+          {children && <div className="mt-6">{children}</div>}
         </div>
         {aside}
       </div>
@@ -67,15 +67,15 @@ export function SectionHeading({
   invert?: boolean;
 }) {
   return (
-    <div className="flex flex-col gap-3 sm:gap-6 md:flex-row md:items-end md:justify-between">
+    <div className="mb-[30px] flex flex-col items-start gap-3.5 md:flex-row md:items-end md:justify-between md:gap-6">
       <div className="max-w-3xl">
         <Tag light={invert} index={index}>
           {eyebrow}
         </Tag>
-        <h2 id={id} className={`h-display mt-3 text-[2.1rem] leading-[1.02] sm:mt-4 sm:text-5xl lg:text-[3.35rem] ${invert ? "text-white" : "text-brand"}`}>
+        <h2 id={id} className={`h-display text-h2 mt-2.5 ${invert ? "text-white" : "text-brand"}`}>
           {title}
         </h2>
-        {intro && <p className={`mt-3 max-w-2xl text-[17px] leading-relaxed sm:mt-5 sm:text-lg ${invert ? "text-white/80" : "text-brand-ink/80"}`}>{intro}</p>}
+        {intro && <p className={`mt-[13px] max-w-[580px] text-base leading-[1.55] ${invert ? "text-white/[0.78]" : "text-brand-muted"}`}>{intro}</p>}
       </div>
       {link && <ArrowLink href={link.href} invert={invert}>{link.label}</ArrowLink>}
     </div>
@@ -87,7 +87,7 @@ export function ArrowLink({ href, children, invert = false, className = "" }: { 
   return (
     <Link
       href={href}
-      className={`group inline-flex min-h-11 shrink-0 items-center gap-2 font-extrabold underline decoration-sun decoration-[3px] underline-offset-[7px] ${invert ? "text-white" : "text-brand hover:decoration-brand"} ${className}`}
+      className={`group inline-flex min-h-11 shrink-0 items-center gap-2 text-[14px] font-black underline decoration-sun decoration-[3px] underline-offset-[7px] ${invert ? "text-white" : "text-brand hover:decoration-brand"} ${className}`}
     >
       {children}
       <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />

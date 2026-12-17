@@ -27,7 +27,7 @@ export function HappeningCard({ item, layout = "stack", headingLevel = 3 }: { it
           {item.date && <time dateTime={item.date}>{formatDate(item.date, item.endDate)}</time>}
           {item.location && <span>{item.location}</span>}
         </p>
-        <H className={`h-display mt-3 leading-[1.05] text-brand ${wide ? "text-[2rem] sm:text-[2.6rem]" : "text-2xl"}`}>
+        <H className={`h-display mt-3 leading-[1.05] text-brand ${wide ? "text-[clamp(1.6rem,2.6vw,2.1rem)]" : "text-2xl"}`}>
           <Link href={happeningHref(item.slug)} className="outline-none after:absolute after:inset-0 after:z-10 after:content-['']">
             {item.title}
           </Link>

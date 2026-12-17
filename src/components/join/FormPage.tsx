@@ -24,11 +24,11 @@ export function FormPage({
   return (
     <>
       <section className="blueprint relative overflow-hidden">
-        <div className="container-page relative flex items-end justify-between gap-8 pt-10 pb-24 sm:pt-14 sm:pb-28">
+        <div className="container-page relative flex items-end justify-between gap-8 pt-11 pb-24 sm:pt-[54px] sm:pb-28">
           <div className="max-w-2xl">
             <p className="tag text-sun">{eyebrow}</p>
-            <h1 className="h-display mt-4 text-[2.6rem] leading-[1] sm:text-6xl">{title}</h1>
-            <p className="mt-5 text-lg leading-relaxed text-white/80">{intro}</p>
+            <h1 className="h-display text-page mt-[18px]">{title}</h1>
+            <p className="mt-[18px] max-w-[560px] text-base leading-[1.55] text-white/90 sm:text-lg">{intro}</p>
           </div>
           {badge && <div className="hidden shrink-0 sm:block">{badge}</div>}
         </div>
@@ -38,7 +38,7 @@ export function FormPage({
         <div className="container-page pb-20">
           <div className={aside ? "grid gap-9 sm:gap-12 lg:grid-cols-[1fr_21rem] lg:gap-14" : "mx-auto max-w-2xl"}>
             <div className="relative z-10 -mt-14 min-w-0">
-              <div className="rounded-xl border-2 border-brand bg-white p-5 shadow-[6px_6px_0_var(--color-brand)] sm:p-9">{children}</div>
+              <div className="overflow-hidden rounded-[18px] border-[1.5px] border-brand bg-white p-5 shadow-[4px_5px_0_rgba(63,64,140,0.1)] sm:p-9">{children}</div>
             </div>
             {aside && <aside className="space-y-8 lg:sticky lg:top-28 lg:self-start lg:pt-10">{aside}</aside>}
           </div>
@@ -52,7 +52,7 @@ export function FormPage({
 export function AsideCard({ title, children, tone = "plain" }: { title: string; children: ReactNode; tone?: "plain" | "brand" }) {
   if (tone === "brand")
     return (
-      <div className="blueprint rounded-xl p-6">
+      <div className="blueprint rounded-[18px] border-[1.5px] border-brand-night p-6 shadow-[5px_6px_0_rgba(23,24,61,0.16)]">
         <h2 className="tag text-sun">{title}</h2>
         <div className="mt-4">{children}</div>
       </div>

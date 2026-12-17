@@ -104,11 +104,11 @@ export function Modal({
         aria-labelledby={titleId}
         aria-describedby={description ? descId : undefined}
         tabIndex={-1}
-        className="relative flex h-dvh w-full animate-pop flex-col overflow-hidden bg-white outline-none sm:h-auto sm:max-h-[calc(100dvh-3rem)] sm:max-w-2xl sm:rounded-xl sm:border-2 sm:border-brand-night sm:shadow-[8px_8px_0_var(--color-brand-night)]"
+        className="relative flex h-dvh w-full animate-pop flex-col overflow-hidden bg-white outline-none sm:h-auto sm:max-h-[calc(100dvh-3rem)] sm:max-w-2xl sm:rounded-[18px] sm:border-[1.5px] sm:border-brand-night sm:shadow-[5px_6px_0_rgba(23,24,61,0.35)]"
       >
         <div className="blueprint relative flex items-start justify-between gap-4 border-b-4 border-sun px-5 pt-6 pb-5 sm:px-9 sm:pt-8 sm:pb-6">
           <div>
-            <h2 id={titleId} className="h-display text-[1.85rem] leading-tight text-white sm:text-[2.2rem]">
+            <h2 id={titleId} className="h-display text-[clamp(1.75rem,3.6vw,2.2rem)] leading-tight text-white">
               {title}
             </h2>
             {description && (

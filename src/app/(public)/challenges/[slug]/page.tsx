@@ -68,7 +68,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ slug
               <ChallengeStatusPill challenge={c} builtAt={builtAt} />
               <span className="tag text-white/70">{c.theme}</span>
             </div>
-            <h1 className="h-display mt-5 text-[2.9rem] leading-[0.96] sm:text-6xl lg:text-[4.6rem]">{c.title}</h1>
+            <h1 className="h-display text-page mt-[18px]">{c.title}</h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/80 sm:text-xl">{c.intro}</p>
             <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               {submit("btn-primary px-7 py-3.5 text-base")}
@@ -99,14 +99,14 @@ export default async function ChallengePage({ params }: { params: Promise<{ slug
             {c.opportunity && (
               <section aria-labelledby="opportunity">
                 <Tag index={idx()}>The problem</Tag>
-                <h2 id="opportunity" className="h-display mt-3 text-[2.2rem] leading-tight text-brand sm:text-[2.6rem]">The problem worth solving</h2>
+                <h2 id="opportunity" className="h-display mt-2.5 text-[clamp(1.6rem,3vw,2.15rem)] leading-[1.08] text-brand">The problem worth solving</h2>
                 <p className="mt-4 text-lg leading-relaxed text-brand-ink/85">{c.opportunity}</p>
               </section>
             )}
 
             <section aria-labelledby="mission">
               <Tag index={idx()}>Your mission</Tag>
-              <h2 id="mission" className="h-display mt-3 text-[2.2rem] leading-tight text-brand sm:text-[2.6rem]">Three steps, your way</h2>
+              <h2 id="mission" className="h-display mt-2.5 text-[clamp(1.6rem,3vw,2.15rem)] leading-[1.08] text-brand">Three steps, your way</h2>
               <ol className="mt-8 grid border-2 border-brand sm:grid-cols-3">
                 {c.steps.map((s, i) => (
                   <li key={s} className={`bg-white p-6 ${i > 0 ? "border-t-2 border-brand sm:border-t-0 sm:border-l-2" : ""}`}>
@@ -129,7 +129,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ slug
 
             <section aria-labelledby="how-to-submit">
               <Tag index={idx()}>How to submit</Tag>
-              <h2 id="how-to-submit" className="h-display mt-3 text-[2.2rem] leading-tight text-brand sm:text-[2.6rem]">Send it in</h2>
+              <h2 id="how-to-submit" className="h-display mt-2.5 text-[clamp(1.6rem,3vw,2.15rem)] leading-[1.08] text-brand">Send it in</h2>
               <ol className="mt-8 border-t-2 border-brand">
                 {SUBMISSION_STEPS.map((s, i) => (
                   <li key={s.title} className="grid grid-cols-[2.75rem_1fr] gap-x-4 border-b border-brand-line py-5">
@@ -148,7 +148,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ slug
 
             <section aria-labelledby="guidelines">
               <Tag index={idx()}>Rules</Tag>
-              <h2 id="guidelines" className="h-display mt-3 text-[2.2rem] leading-tight text-brand sm:text-[2.6rem]">Rules and guidelines</h2>
+              <h2 id="guidelines" className="h-display mt-2.5 text-[clamp(1.6rem,3vw,2.15rem)] leading-[1.08] text-brand">Rules and guidelines</h2>
               <ul className="mt-6 space-y-3">
                 {[...(c.rules ?? []), ...COMMUNITY_GUIDELINES].map((r) => (
                   <li key={r} className="flex gap-3 text-[16.5px] leading-relaxed text-brand-ink/90">
@@ -202,7 +202,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ slug
         <section aria-labelledby="more" className="border-t-2 border-brand bg-paper">
           <div className="container-page section-y">
             <Tag index="→">Keep going</Tag>
-            <h2 id="more" className="h-display mt-3 text-4xl text-brand sm:text-5xl">More challenges</h2>
+            <h2 id="more" className="h-display text-h2 mt-2.5 text-brand">More challenges</h2>
             <div className="mt-10 grid gap-8">
               {others.map((o) => (
                 <ChallengeCard key={o.slug} challenge={o} builtAt={builtAt} />

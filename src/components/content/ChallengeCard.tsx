@@ -33,7 +33,7 @@ export function ChallengeCard({ challenge, headingLevel = 3, builtAt = new Date(
           {challenge.reward && <RewardTag>{challenge.reward.headline}</RewardTag>}
           <span className="tag text-brand-muted">{challenge.theme}</span>
         </div>
-        <H className="h-display mt-4 text-[2rem] leading-[1.02] text-brand sm:text-[2.5rem]">
+        <H className="h-display mt-[15px] text-[clamp(1.6rem,2.6vw,2.1rem)] leading-[1.08] tracking-[-0.7px] text-brand">
           <Link href={challengeHref(challenge.slug)} className="outline-none after:absolute after:inset-0 after:z-10 after:content-['']">
             {challenge.title}
           </Link>

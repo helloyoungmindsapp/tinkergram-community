@@ -15,7 +15,7 @@ export function useIsCurrent(href: string): boolean {
 }
 
 const navClass = (current: boolean) =>
-  `relative inline-flex min-h-11 items-center px-3 text-[15px] font-extrabold whitespace-nowrap text-brand transition-colors hover:text-brand-night after:absolute after:inset-x-3 after:-bottom-[13px] after:h-1 after:rounded-t-sm after:transition-colors ${current ? "after:bg-sun" : "after:bg-transparent hover:after:bg-brand-line"}`;
+  `relative inline-flex h-full items-center px-3 text-[14px] font-extrabold whitespace-nowrap transition-colors after:absolute after:inset-x-3 after:bottom-0 after:h-1 after:rounded-t-[4px] after:transition-colors ${current ? "text-brand after:bg-sun" : "text-brand-deep hover:text-brand after:bg-transparent hover:after:bg-brand-line"}`;
 
 /** Desktop header link: a yellow bar under the current section. */
 export function NavLink({ href, children }: { href: string; children: ReactNode }) {

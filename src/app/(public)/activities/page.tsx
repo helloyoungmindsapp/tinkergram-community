@@ -61,7 +61,7 @@ export default function ActivitiesPage() {
           <div className="grid items-center gap-8 lg:grid-cols-[1.2fr_1fr] lg:gap-14">
             <div>
               <Tag index="02">Workshops · offline</Tag>
-              <h2 id="workshops-title" className="h-display mt-4 text-[2.1rem] leading-[1.02] text-brand sm:text-5xl">
+              <h2 id="workshops-title" className="h-display text-h2 mt-2.5 text-brand">
                 {ws.name}
               </h2>
               <p className="mt-3 max-w-xl text-lg leading-relaxed text-brand-ink/80">{ws.line}</p>
