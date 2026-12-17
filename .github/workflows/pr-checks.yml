@@ -34,12 +34,14 @@ jobs:
       # The test suite arrives with V1; until then there is no "test" script and this step is skipped.
       - run: npm test --if-present
 
-      # Same build as the live deploy, but with no backend URL: nothing in a PR build can reach production.
+      # Same build as the live deploy, but with a placeholder backend address that is not a real
+      # deployment (next.config.ts refuses a GitHub Actions build without one). Nothing in a PR build
+      # can reach the production backend.
       - name: Build static site
         run: npm run build
         env:
           NEXT_PUBLIC_BASE_PATH: ""
-          NEXT_PUBLIC_APPS_SCRIPT_URL: ""
+          NEXT_PUBLIC_APPS_SCRIPT_URL: https://script.google.com/macros/s/PR-CHECK-NOT-A-REAL-DEPLOYMENT/exec
 
       - name: Check the export
         run: |
@@ -47,7 +49,8 @@ jobs:
             test -e "out/$f" || { echo "missing out/$f"; exit 1; }
           done
           if grep -rlE "refresh_token|client_secret|PRIVATE KEY|postgres(ql)?://" out; then echo "unexpected secret-like text in out/"; exit 1; fi
-          if grep -rl "script.google.com/macros/s/" out; then echo "a backend URL leaked into a PR build"; exit 1; fi
+          # The only backend address allowed in a PR build is the placeholder above.
+          if grep -rhoE "script\.google\.com/macros/s/[A-Za-z0-9_-]+" out | sort -u | grep -v "/PR-CHECK-NOT-A-REAL-DEPLOYMENT$"; then echo "a real backend URL leaked into a PR build"; exit 1; fi
           # Sitemap and robots must use the address the site is served from.
           grep -q "<loc>https://www.tinkergram.org/</loc>" out/sitemap.xml || { echo "sitemap does not use https://www.tinkergram.org"; exit 1; }
           grep -q "Sitemap: https://www.tinkergram.org/sitemap.xml" out/robots.txt || { echo "robots.txt does not point at the www sitemap"; exit 1; }
