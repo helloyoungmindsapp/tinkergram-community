@@ -22,7 +22,7 @@ export function configuredUrl(value: string | undefined): string | null {
 
 export const siteConfig = {
   name: "TinkerGram Community",
-  url: "https://tinkergram.org",
+  url: "https://www.tinkergram.org",
   tagline: "An Open Innovation & Entrepreneurship Community for School Students.",
   description:
     "TinkerGram is an independent community where school students explore technology, share unusual ideas, take on challenges, experiment, collaborate and build innovative thinking.",

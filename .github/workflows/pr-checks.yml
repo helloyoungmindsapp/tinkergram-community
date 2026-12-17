@@ -1,0 +1,53 @@
+name: Pull request checks
+
+# Runs on every pull request into `site` (the branch that tinkergram.org is built from).
+# It only reads the code and builds it: it never deploys, and it has no access to Pages,
+# secrets or repository variables. The live deploy stays in deploy.yml (push to `site` only).
+on:
+  pull_request:
+    branches: [site]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run typecheck
+
+      # The test suite arrives with V1; until then there is no "test" script and this step is skipped.
+      - run: npm test --if-present
+
+      # Same build as the live deploy, but with no backend URL: nothing in a PR build can reach production.
+      - name: Build static site
+        run: npm run build
+        env:
+          NEXT_PUBLIC_BASE_PATH: ""
+          NEXT_PUBLIC_APPS_SCRIPT_URL: ""
+
+      - name: Check the export
+        run: |
+          for f in index.html 404.html register/index.html submit-idea/index.html privacy/index.html terms/index.html challenges/index.html whats-happening/index.html .nojekyll robots.txt sitemap.xml brand/tinkergram-logo.svg; do
+            test -e "out/$f" || { echo "missing out/$f"; exit 1; }
+          done
+          if grep -rlE "refresh_token|client_secret|PRIVATE KEY|postgres(ql)?://" out; then echo "unexpected secret-like text in out/"; exit 1; fi
+          if grep -rl "script.google.com/macros/s/" out; then echo "a backend URL leaked into a PR build"; exit 1; fi
+          # Sitemap and robots must use the address the site is served from.
+          grep -q "<loc>https://www.tinkergram.org/</loc>" out/sitemap.xml || { echo "sitemap does not use https://www.tinkergram.org"; exit 1; }
+          grep -q "Sitemap: https://www.tinkergram.org/sitemap.xml" out/robots.txt || { echo "robots.txt does not point at the www sitemap"; exit 1; }
