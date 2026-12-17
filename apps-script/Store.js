@@ -11,6 +11,7 @@ var PROP = {
   uploadsFolder: "UPLOADS_FOLDER_ID",
   membersSheet: "MEMBERSHIP_SPREADSHEET_ID",
   ideasSheet: "IDEAS_SPREADSHEET_ID",
+  storageLabel: "STORAGE_LABEL", // "TEST" in a test project (setupTinkerGramTest)
 };
 
 var FOLDER_MIME = "application/vnd.google-apps.folder";

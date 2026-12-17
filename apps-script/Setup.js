@@ -8,24 +8,41 @@
  *       Idea uploads/                               (private folder; one subfolder per year)
  *   and saves their IDs in Script Properties. Safe to run again: it only creates what is missing.
  *
+ *   setupTinkerGramTest()  the same, but every name ends in " (TEST)". Use it in a separate TEST Apps Script
+ *   project so test submissions never mix with real ones. A project is either TEST or live, never both.
+ *
  *   checkTinkerGram()  reports whether everything is reachable, has the right headers and is private.
  *
  * Production already ran setupTinkerGram() (December 2026): do NOT run it again there. For the V1
  * columns use Migrate.js (previewMigrationV1, then migrateTinkerGramV1), only when approved.
  */
 
+function setupTinkerGramTest() {
+  var p = props_();
+  if (p.getProperty(PROP.rootFolder) && p.getProperty(PROP.storageLabel) !== "TEST") {
+    throw new Error("This project already has live storage. Create a separate Apps Script project for testing.");
+  }
+  p.setProperty(PROP.storageLabel, "TEST");
+  setupTinkerGram();
+}
+
+/** "TinkerGram" → "TinkerGram (TEST)" in a test project. */
+function named_(name) {
+  return props_().getProperty(PROP.storageLabel) === "TEST" ? name + " (TEST)" : name;
+}
+
 function setupTinkerGram() {
   var p = props_();
-  if (!p.getProperty(PROP.rootFolder)) p.setProperty(PROP.rootFolder, createFolder_("TinkerGram"));
+  if (!p.getProperty(PROP.rootFolder)) p.setProperty(PROP.rootFolder, createFolder_(named_("TinkerGram")));
   var root = p.getProperty(PROP.rootFolder);
 
-  if (!p.getProperty(PROP.uploadsFolder)) p.setProperty(PROP.uploadsFolder, createFolder_("Idea uploads", root));
+  if (!p.getProperty(PROP.uploadsFolder)) p.setProperty(PROP.uploadsFolder, createFolder_(named_("Idea uploads"), root));
 
   if (!p.getProperty(PROP.membersSheet)) {
-    p.setProperty(PROP.membersSheet, createSpreadsheet_("TinkerGram – Membership Registrations", [MEMBERSHIP_TAB], root));
+    p.setProperty(PROP.membersSheet, createSpreadsheet_(named_("TinkerGram – Membership Registrations"), [MEMBERSHIP_TAB], root));
   }
   if (!p.getProperty(PROP.ideasSheet)) {
-    p.setProperty(PROP.ideasSheet, createSpreadsheet_("TinkerGram – Silly Idea Submissions", [IDEA_TAB, CLEANUP_TAB], root));
+    p.setProperty(PROP.ideasSheet, createSpreadsheet_(named_("TinkerGram – Silly Idea Submissions"), [IDEA_TAB, CLEANUP_TAB], root));
   }
 
   writeHeaderIfEmpty(p.getProperty(PROP.membersSheet), MEMBERSHIP_TAB, MEMBERSHIP_COLUMNS);
@@ -95,6 +112,7 @@ function checkTinkerGram() {
     }
   }
 
+  if (p.getProperty(PROP.storageLabel) === "TEST") report.unshift("TEST storage (names end in \"(TEST)\")");
   report.push(ok ? "All good. Deploy the web app (Deploy → New deployment → Web app)." : "Some items need attention.");
   console.log(report.join("\n"));
   return { ok: ok, report: report };
@@ -126,8 +144,8 @@ function checkTinkerGramCode() {
     ["Files", has("checkUpload") && has("detectMime")],
     ["Main", has("doPost") && has("doGet") && has("takeRateLimit_") && String(takeRateLimit_).indexOf("verify") !== -1],
     ["Migrate", has("previewMigrationV1") && has("migrateTinkerGramV1")],
-    ["Setup", has("setupTinkerGram") && has("checkTinkerGram") && String(checkTinkerGram).indexOf("previewMigrationV1") !== -1],
-    ["Store", has("readRows") && has("tabSchema") && has("columnLetter_")],
+    ["Setup", has("setupTinkerGram") && has("setupTinkerGramTest") && has("checkTinkerGram") && String(checkTinkerGram).indexOf("previewMigrationV1") !== -1],
+    ["Store", has("readRows") && has("tabSchema") && has("columnLetter_") && !!PROP.storageLabel],
     ["Submissions", has("registerMember") && has("submitIdea") && has("verifyMember") && has("collectUploads_")],
     ["Validation", has("validateMembership") && has("validateIdea") && has("MEMBER_ID_PATTERN") && has("ideaConsent_")],
   ];

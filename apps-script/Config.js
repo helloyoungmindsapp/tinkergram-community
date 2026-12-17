@@ -8,7 +8,7 @@
 var CONSENT_POLICY_VERSION = "2026-12-v2";
 
 /** Which code this is. checkTinkerGramCode() (Setup.js) reports it after the files are pasted in. */
-var BACKEND_CODE_VERSION = "v1-stage2-2026-12-17";
+var BACKEND_CODE_VERSION = "v1-stage2-2026-12-17b";
 
 var STUDENT_AGE = { min: 6, max: 19 };
 var PARENT_EXPECTATIONS_MAX = 2000;
