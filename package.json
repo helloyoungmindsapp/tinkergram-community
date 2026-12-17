@@ -9,7 +9,8 @@
     "build:win": "next build --webpack",
     "postbuild": "node scripts/flatten-prefetch.mjs",
     "postbuild:win": "node scripts/flatten-prefetch.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./tests/register.mjs --test --test-reporter=spec tests/apps-script.test.ts tests/apps-script-v1.test.ts"
   },
   "dependencies": {
     "next": "16.5.1",

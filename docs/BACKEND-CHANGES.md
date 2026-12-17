@@ -1,5 +1,10 @@
 # Backend changes needed for the new forms
 
+> **Superseded by V1 (December 2026): see `docs/BACKEND-API.md`.** V1 implements §3 (`challengeSlug`, also accepted as
+> `challengeId`) and §4 (`files`, up to 3) in the backend code. It does **not** implement §1 (optional guardian email)
+> or §2 (ideas identified by phone), because the confirmed V1 rules need guardian details for under-18s and identify
+> ideas by Member ID. Do not set `NEXT_PUBLIC_FORM_CONTRACT=2`.
+
 The website is ready for four form changes that the deployed Apps Script (production version 2, `apps-script-static`
 branch) does not accept yet. Until the backend is updated, the live site keeps sending exactly today's requests
 (**form contract 1**). After the backend update, build the site with `NEXT_PUBLIC_FORM_CONTRACT=2` (a repository
