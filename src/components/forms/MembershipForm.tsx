@@ -2,25 +2,47 @@
 
 import Link from "next/link";
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
-import { COUNTRY_CODES, INDIAN_STATES, OUTSIDE_INDIA, PARENT_EXPECTATIONS_MAX, STUDENT_AGE } from "@/config/membership";
-import { FORM_CONTRACT } from "@/config/flags";
-import { backend, type MembershipInput } from "@/lib/backend";
-import { fieldErrors, membershipSchema } from "@/lib/validation";
-import { Alert, SubmitButton, TextField } from "./fields";
-import { Checkbox, focusFirstError, Group, Honeypot, SuccessPanel, useSubmissionMeta } from "./form-parts";
+import { INDIAN_STATES, OUTSIDE_INDIA, PARENT_EXPECTATIONS_MAX, STUDENT_AGE } from "@/config/membership";
+import { ADULT_AGE, INTERESTS, SCHOOL_MAX } from "@/config/v1";
+import { backend, type MembershipInput, type RegisteredBy } from "@/lib/backend";
+import type { RegistrationOrigin } from "@/lib/source";
+import { membershipV1Errors } from "@/lib/validation";
+import { Alert, PhoneField, SubmitButton, TextField } from "./fields";
+import { Checkbox, Choice, focusFirstError, Group, Honeypot, SuccessPanel, TestEnvNotice, useSubmissionMeta } from "./form-parts";
 
 /**
- * "Become a Member" registration. Used inside the homepage modal and on /register.
- * `exploreAction` renders the success screen's "Explore Challenges" control.
+ * "Join Community" registration (V1). Used inside the popup and on /register.
+ *  - Under 18: a parent or legal guardian registers the student. Their details and declaration are required.
+ *  - 18–19: the student may register themselves with their own email and/or phone and their own consent.
+ * Every registration starts as pending: the team confirms the guardian (or reviews an 18–19 registration)
+ * before giving community access, so the success screen never says access has been granted.
+ * `origin` is the hidden registration source and activity. `onExistingMember` opens the Member ID check.
  */
-export function MembershipForm({ exploreAction }: { exploreAction: (label: ReactNode) => ReactNode }) {
+export function MembershipForm({
+  exploreAction,
+  origin,
+  onExistingMember,
+}: {
+  exploreAction: (label: ReactNode) => ReactNode;
+  origin: RegistrationOrigin;
+  onExistingMember?: () => void;
+}) {
   const formRef = useRef<HTMLFormElement>(null);
   const meta = useSubmissionMeta();
   const [pending, setPending] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
-  const [reference, setReference] = useState<string | null>(null);
+  const [duplicate, setDuplicate] = useState(false);
+  const [done, setDone] = useState<{ reference: string; by: RegisteredBy } | null>(null);
   const [expectationsLength, setExpectationsLength] = useState(0);
+  const [age, setAge] = useState("");
+  const [chosenBy, setChosenBy] = useState<RegisteredBy | "">("");
+
+  const ageNumber = Number(age);
+  const canSelfRegister = age.trim() !== "" && Number.isInteger(ageNumber) && ageNumber >= ADULT_AGE && ageNumber <= STUDENT_AGE.max;
+  // Under 18 (or no age yet): always the parent/guardian.
+  const by: RegisteredBy = canSelfRegister && chosenBy === "student" ? "student" : "guardian";
+  const self = by === "student";
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -31,29 +53,39 @@ export function MembershipForm({ exploreAction }: { exploreAction: (label: React
       return typeof v === "string" ? v : "";
     };
     const input: MembershipInput = {
+      registeredBy: by,
       studentName: text("studentName"),
       age: text("age"),
+      school: text("school"),
       guardianName: text("guardianName"),
       guardianEmail: text("guardianEmail"),
       countryCode: text("countryCode"),
       phone: text("phone"),
+      studentEmail: text("studentEmail"),
+      studentCountryCode: text("studentCountryCode"),
+      studentPhone: text("studentPhone"),
       city: text("city"),
       state: text("state"),
       parentExpectations: text("parentExpectations"),
+      interests: fd.getAll("interests").filter((v): v is string => typeof v === "string"),
+      source: origin.source,
+      activityId: origin.activityId,
       confirmGuardian: fd.get("confirmGuardian") === "on",
+      selfConsent: fd.get("selfConsent") === "on",
       acceptPolicies: fd.get("acceptPolicies") === "on",
       website: text("website"),
       fillMs: meta.fillMs(),
       submissionKey: meta.key(),
     };
     setFormError(null);
+    setDuplicate(false);
     // Instant feedback in the browser; the backend re-validates everything.
-    const local = membershipSchema.safeParse(input);
-    if (!local.success) {
-      const fields = fieldErrors(local.error);
-      setErrors(fields);
+    const local = membershipV1Errors(input);
+    if (canSelfRegister && !chosenBy) local.registeredBy = "Please say who is filling in this form.";
+    if (Object.keys(local).length) {
+      setErrors(local);
       setFormError("Please check the highlighted fields.");
-      focusFirstError(formRef.current, fields);
+      focusFirstError(formRef.current, local);
       return;
     }
     setPending(true);
@@ -61,21 +93,34 @@ export function MembershipForm({ exploreAction }: { exploreAction: (label: React
     const res = await backend.submitMembership(input);
     setPending(false);
     if (res.ok) {
-      setReference(res.reference);
+      setDone({ reference: res.reference, by });
       return;
     }
     setErrors(res.fields ?? {});
-    setFormError(res.message ?? "Please check the form and try again.");
+    setDuplicate(res.code === "DUPLICATE");
+    setFormError(res.message || "Please check the form and try again.");
     if (res.fields) focusFirstError(formRef.current, res.fields);
   }
 
-  if (reference) {
+  if (done) {
     return (
-      <SuccessPanel heading="Welcome to TinkerGram!" reference={reference} referenceLabel="Membership reference" action={exploreAction("Explore Challenges")}>
-        <p>Your membership registration has been received. We&apos;re excited to have you as part of our community.</p>
-        <p className="mt-3 text-[15px] text-brand-muted">
-          Next, a member of our team will contact you to confirm that you are the student&apos;s parent or guardian.
-        </p>
+      <SuccessPanel heading="Registration received!" reference={done.reference} referenceLabel="Membership reference (your Member ID)" action={exploreAction("Explore Challenges")}>
+        <p>Thank you for registering with TinkerGram.</p>
+        <div className="mt-4 rounded-lg border-l-4 border-sun bg-brand-soft p-4 text-left text-[15px]">
+          <p className="font-extrabold text-brand">What happens next</p>
+          {done.by === "guardian" ? (
+            <p className="mt-1">
+              Your membership is <strong>pending guardian verification</strong>. A member of our team will contact you to confirm that
+              you are the student&apos;s parent or guardian. Community access starts only after that check.
+            </p>
+          ) : (
+            <p className="mt-1">
+              Your membership is <strong>pending review</strong>. Our team will check your registration and contact you. Community access
+              starts only after that review.
+            </p>
+          )}
+          <p className="mt-2 text-brand-muted">Use your Member ID to submit ideas and challenge entries.</p>
+        </div>
       </SuccessPanel>
     );
   }
@@ -83,7 +128,26 @@ export function MembershipForm({ exploreAction }: { exploreAction: (label: React
   return (
     <form ref={formRef} method="post" onSubmit={onSubmit} noValidate className="relative grid gap-8" aria-busy={pending}>
       <Honeypot />
-      {formError && <Alert tone="error">{formError}</Alert>}
+      <TestEnvNotice />
+      {onExistingMember && (
+        <p className="rounded-lg bg-sun-soft px-4 py-3 text-[15px] leading-relaxed text-brand-ink">
+          Already registered?{" "}
+          <button type="button" className="link font-bold" onClick={onExistingMember}>
+            Confirm your membership with your Member ID
+          </button>{" "}
+          instead. There&apos;s no need to register again.
+        </p>
+      )}
+      {formError && (
+        <Alert tone="error">
+          {formError}
+          {duplicate && onExistingMember && (
+            <button type="button" className="btn-indigo mt-3 px-4 py-2 text-sm" onClick={onExistingMember}>
+              Confirm my membership
+            </button>
+          )}
+        </Alert>
+      )}
 
       <Group step={1} title="Student details">
         <TextField label="Student name" name="studentName" autoComplete="off" required maxLength={120} error={errors.studentName} data-autofocus />
@@ -96,62 +160,54 @@ export function MembershipForm({ exploreAction }: { exploreAction: (label: React
           max={STUDENT_AGE.max}
           step={1}
           required
+          value={age}
+          onChange={(e) => setAge(e.target.value)}
           inputClassName="max-w-40"
-          hint={`For school students aged ${STUDENT_AGE.min}–${STUDENT_AGE.max}.`}
+          hint={`For school students aged ${STUDENT_AGE.min}–${STUDENT_AGE.max}. Under ${ADULT_AGE}, a parent or guardian registers the student.`}
           error={errors.age}
         />
+        <TextField label="School" name="school" optional autoComplete="off" maxLength={SCHOOL_MAX} error={errors.school} hint="The school or college the student goes to." />
+        {canSelfRegister && (
+          <Choice<RegisteredBy>
+            name="registeredBy"
+            legend="Who is filling in this form?"
+            value={chosenBy}
+            onChange={setChosenBy}
+            error={errors.registeredBy}
+            options={[
+              { value: "student", label: `I'm the student (${ADULT_AGE}–19)`, hint: "Register yourself with your own contact details." },
+              { value: "guardian", label: "I'm the parent or guardian", hint: "Register the student on their behalf." },
+            ]}
+          />
+        )}
+        {!canSelfRegister && errors.registeredBy && <p className="field-error">{errors.registeredBy}</p>}
       </Group>
 
-      <Group step={2} title="Parent / guardian details">
-        <TextField label="Parent / guardian name" name="guardianName" autoComplete="name" required maxLength={120} error={errors.guardianName} />
-        {FORM_CONTRACT === 2 ? (
-          <TextField
-            label="Parent / guardian email"
-            name="guardianEmail"
-            type="email"
-            autoComplete="email"
-            inputMode="email"
+      {self ? (
+        <Group step={2} title="Your contact details" description="Give us at least one way to reach you: an email address, a phone number, or both.">
+          <TextField label="Your email" name="studentEmail" type="email" autoComplete="email" inputMode="email" optional maxLength={254} error={errors.studentEmail} />
+          <PhoneField
+            label="Your phone number"
+            codeName="studentCountryCode"
+            phoneName="studentPhone"
             optional
-            maxLength={254}
-            hint="Leave it empty if you don't use email. We'll contact you by phone."
-            error={errors.guardianEmail}
+            error={errors.studentPhone}
+            codeError={errors.studentCountryCode}
+            hint="Indian mobile numbers: 10 digits. We only use it to contact you about your membership."
           />
-        ) : (
+        </Group>
+      ) : (
+        <Group step={2} title="Parent / guardian details">
+          <TextField label="Parent / guardian name" name="guardianName" autoComplete="name" required maxLength={120} error={errors.guardianName} />
           <TextField label="Parent / guardian email" name="guardianEmail" type="email" autoComplete="email" inputMode="email" required maxLength={254} error={errors.guardianEmail} />
-        )}
-        <div>
-          <span id="m-phone-label" className="field-label">Phone number</span>
-          <div className="flex gap-2">
-            <label htmlFor="m-countryCode" className="sr-only">Country code</label>
-            <select id="m-countryCode" name="countryCode" defaultValue="+91" className="input w-[7.5rem] shrink-0 px-2.5" aria-invalid={errors.countryCode ? true : undefined}>
-              {COUNTRY_CODES.map((c) => (
-                <option key={c.code} value={c.code} title={c.label}>
-                  {c.code} {c.short}
-                </option>
-              ))}
-            </select>
-            <input
-              id="m-phone"
-              name="phone"
-              type="tel"
-              autoComplete="tel-national"
-              inputMode="tel"
-              required
-              maxLength={20}
-              placeholder="98765 43210"
-              className="input min-w-0 flex-1"
-              aria-labelledby="m-phone-label"
-              aria-invalid={errors.phone ? true : undefined}
-              aria-describedby={errors.phone ? "m-phone-error" : "m-phone-hint"}
-            />
-          </div>
-          {errors.phone ? (
-            <p id="m-phone-error" className="field-error">{errors.phone}</p>
-          ) : (
-            <p id="m-phone-hint" className="field-hint">Indian mobile numbers: 10 digits. We only call to confirm the registration.</p>
-          )}
-        </div>
-      </Group>
+          <PhoneField
+            label="Phone number"
+            error={errors.phone}
+            codeError={errors.countryCode}
+            hint="Indian mobile numbers: 10 digits. We only call to confirm the registration."
+          />
+        </Group>
+      )}
 
       <Group step={3} title="Location">
         <div className="grid gap-5 sm:grid-cols-2">
@@ -172,10 +228,27 @@ export function MembershipForm({ exploreAction }: { exploreAction: (label: React
         </div>
       </Group>
 
-      <Group step={4} title="Your hopes for TinkerGram">
+      <Group step={4} title="Interests and hopes">
+        <fieldset className="min-w-0" aria-describedby={errors.interests ? "m-interests-error" : undefined}>
+          <legend className="field-label">
+            What {self ? "are you" : "is the student"} interested in?
+            <span className="ml-1.5 text-sm font-semibold text-brand-muted">(optional)</span>
+          </legend>
+          <div className="mt-1 grid gap-2 sm:grid-cols-2">
+            {INTERESTS.map((i) => (
+              <label key={i.value} className="flex cursor-pointer items-center gap-3 rounded-lg border-2 border-brand-line bg-paper px-3.5 py-2.5 text-[15px] text-brand-ink">
+                <input type="checkbox" name="interests" value={i.value} className="h-5 w-5 shrink-0 accent-[#3F408C]" />
+                {i.label}
+              </label>
+            ))}
+          </div>
+          {errors.interests && <p id="m-interests-error" className="field-error">{errors.interests}</p>}
+        </fieldset>
         <div>
           <label htmlFor="m-expectations" className="field-label">
-            What would you like your child to explore or achieve through TinkerGram? Any concerns you&apos;d like us to know about?
+            {self
+              ? "What would you like to explore or achieve through TinkerGram? Anything you'd like us to know?"
+              : "What would you like your child to explore or achieve through TinkerGram? Any concerns you'd like us to know about?"}
             <span className="ml-1.5 text-sm font-semibold text-brand-muted">(optional)</span>
           </label>
           <textarea
@@ -195,17 +268,29 @@ export function MembershipForm({ exploreAction }: { exploreAction: (label: React
         </div>
       </Group>
 
-      <Group step={5} title="Parent / guardian consent">
-        <div className="rounded-md border-l-4 border-sun bg-brand-soft p-4 text-[15px] leading-relaxed text-brand-ink">
-          TinkerGram is for school students, most of whom are under 18, so a parent or lawful guardian must register them.
-          Ticking the boxes below records your consent; our team then contacts you to confirm you are the student&apos;s parent
-          or guardian. You can withdraw consent at any time.
-        </div>
-        <Checkbox
-          name="confirmGuardian"
-          error={errors.confirmGuardian}
-          label="I am the parent or lawful guardian of the student named above, and I am registering on their behalf."
-        />
+      <Group step={5} title={self ? "Your consent" : "Parent / guardian consent"}>
+        {self ? (
+          <>
+            <div className="rounded-md border-l-4 border-sun bg-brand-soft p-4 text-[15px] leading-relaxed text-brand-ink">
+              Students aged {ADULT_AGE} or 19 may register themselves. Our team reviews every registration before giving community
+              access. You can withdraw your consent at any time.
+            </div>
+            <Checkbox name="selfConsent" error={errors.selfConsent} label={`I am ${ADULT_AGE} or 19 years old, I am the student named above, and I agree to join TinkerGram.`} />
+          </>
+        ) : (
+          <>
+            <div className="rounded-md border-l-4 border-sun bg-brand-soft p-4 text-[15px] leading-relaxed text-brand-ink">
+              TinkerGram is for school students, most of whom are under 18, so a parent or lawful guardian registers them. Ticking the
+              boxes below records your consent; our team then contacts you to confirm you are the student&apos;s parent or guardian
+              before giving community access. You can withdraw consent at any time.
+            </div>
+            <Checkbox
+              name="confirmGuardian"
+              error={errors.confirmGuardian}
+              label="I am the parent or lawful guardian of the student named above, and I am registering on their behalf."
+            />
+          </>
+        )}
         <Checkbox
           name="acceptPolicies"
           error={errors.acceptPolicies}
@@ -213,8 +298,8 @@ export function MembershipForm({ exploreAction }: { exploreAction: (label: React
             <>
               I have read and agree to the{" "}
               <Link href="/terms" target="_blank" className="link">Terms and Conditions</Link> and the{" "}
-              <Link href="/privacy" target="_blank" className="link">Privacy Policy</Link>, and I consent to TinkerGram processing my
-              child&apos;s and my personal data as described there.
+              <Link href="/privacy" target="_blank" className="link">Privacy Policy</Link>, and I consent to TinkerGram processing{" "}
+              {self ? "my" : "my child's and my"} personal data as described there.
             </>
           }
         />

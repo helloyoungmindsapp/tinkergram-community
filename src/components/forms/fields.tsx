@@ -81,21 +81,30 @@ export function PhoneField({
   error,
   codeError,
   autoComplete = "tel-national",
+  codeName = "countryCode",
+  phoneName = "phone",
+  optional,
 }: {
   label?: ReactNode;
   hint?: ReactNode;
   error?: string;
   codeError?: string;
   autoComplete?: string;
+  codeName?: string;
+  phoneName?: string;
+  optional?: boolean;
 }) {
   const id = useId();
   const problem = error ?? codeError;
   return (
     <div>
-      <span id={`${id}-label`} className="field-label">{label}</span>
+      <span id={`${id}-label`} className="field-label">
+        {label}
+        {optional && <span className="ml-1.5 text-sm font-semibold text-brand-muted">(optional)</span>}
+      </span>
       <div className="flex gap-2">
         <label htmlFor={`${id}-code`} className="sr-only">Country code</label>
-        <select id={`${id}-code`} name="countryCode" defaultValue="+91" className="input w-[7.5rem] shrink-0 px-2.5" aria-invalid={codeError ? true : undefined}>
+        <select id={`${id}-code`} name={codeName} defaultValue="+91" className="input w-[7.5rem] shrink-0 px-2.5" aria-invalid={codeError ? true : undefined}>
           {COUNTRY_CODES.map((c) => (
             <option key={c.code} value={c.code} title={c.label}>
               {c.code} {c.short}
@@ -104,11 +113,11 @@ export function PhoneField({
         </select>
         <input
           id={`${id}-phone`}
-          name="phone"
+          name={phoneName}
           type="tel"
           autoComplete={autoComplete}
           inputMode="tel"
-          required
+          required={!optional}
           maxLength={20}
           placeholder="98765 43210"
           className="input min-w-0 flex-1"

@@ -80,7 +80,7 @@ export function CommunitySpaces({ index }: { index: string }) {
                     ))}
                   </ul>
                 )}
-                <PopupLink kind="membership" href="/register/" className={`${look.button} mt-6 self-start px-5 py-3 text-[15px]`}>
+                <PopupLink kind="membership" href="/register/" origin={{ source: "space", activityId: slug }} className={`${look.button} mt-6 self-start px-5 py-3 text-[15px]`}>
                   I&apos;m interested in {e.name}
                   <ArrowRight size={16} />
                 </PopupLink>

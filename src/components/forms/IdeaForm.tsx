@@ -1,38 +1,67 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { FORM_CONTRACT } from "@/config/flags";
-import { IDEA_DESCRIPTION, IDEA_TITLE_MAX } from "@/config/ideas";
-import { STUDENT_AGE } from "@/config/membership";
-import { getChallenge, ideaFormChallenges } from "@/content/challenges";
+import { IDEA_TITLE_MAX } from "@/config/ideas";
+import { IDEA_PART } from "@/config/v1";
+import { ideaFormChallenges } from "@/content/challenges";
 import { backend, type IdeaInput } from "@/lib/backend";
-import { challengeLineLength, composeDescription } from "@/lib/entry";
-import { fieldErrors, ideaSchema } from "@/lib/validation";
-import { FileField } from "./FileField";
-import { Alert, PhoneField, SubmitButton, TextField } from "./fields";
-import { Checkbox, focusFirstError, Honeypot, SuccessPanel, useSubmissionMeta } from "./form-parts";
+import { filesProblem, ideaV1Errors } from "@/lib/validation";
+import { MultiFileField } from "./FileField";
+import { Alert, SubmitButton, TextField } from "./fields";
+import { Choice, focusFirstError, Honeypot, SuccessPanel, TestEnvNotice, useSubmissionMeta } from "./form-parts";
+import { IdeaConsent, IdeaIdentityFields, PublicationChoice, readSender, useIdeaSender } from "./IdeaParts";
+
+type SubmissionType = IdeaInput["submissionType"];
+
+/** A counted textarea for one part of the idea ("What did you notice?" / "What if…?"). */
+function IdeaText({ name, label, placeholder, error }: { name: string; label: string; placeholder: string; error?: string }) {
+  const [length, setLength] = useState(0);
+  const id = `i-${name}`;
+  return (
+    <div>
+      <label htmlFor={id} className="field-label">{label}</label>
+      <textarea
+        id={id}
+        name={name}
+        rows={4}
+        required
+        maxLength={IDEA_PART.max}
+        onChange={(e) => setLength(e.target.value.length)}
+        placeholder={placeholder}
+        className="input min-h-28 resize-y"
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${id}-error ${id}-count` : `${id}-count`}
+      />
+      <p id={`${id}-count`} className="field-hint text-right">
+        {length}/{IDEA_PART.max}
+      </p>
+      {error && <p id={`${id}-error`} className="field-error">{error}</p>}
+    </div>
+  );
+}
 
 /**
- * "Got a Silly Idea?" submission with one optional attachment. Used in the modal and on /submit-idea.
- * `challengeSlug` preselects the challenge (e.g. when opened from a challenge page); the student can
- * still change it. The challenge is attached automatically: the student's own title is left alone.
+ * "Submit an Idea" (V1): an independent idea or a challenge entry, sent by a member (Member ID + the
+ * contact they registered with) or, as before, with the student's name, age and a parent/guardian email.
+ * Up to 3 files, 10 MB in total, stored privately. Publication permission defaults to No.
+ * `challengeSlug` preselects a challenge (e.g. when opened from a challenge page).
  */
-export function IdeaForm({ doneAction, challengeSlug = "" }: { doneAction: (label: ReactNode) => ReactNode; challengeSlug?: string }) {
+export function IdeaForm({ doneAction, challengeSlug = "", onJoin }: { doneAction: (label: ReactNode) => ReactNode; challengeSlug?: string; onJoin?: () => void }) {
   const formRef = useRef<HTMLFormElement>(null);
   const meta = useSubmissionMeta();
-  const [file, setFile] = useState<File | null>(null);
+  const sender = useIdeaSender();
+  const [files, setFiles] = useState<File[]>([]);
   const [pending, setPending] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [reference, setReference] = useState<string | null>(null);
-  const [descriptionLength, setDescriptionLength] = useState(0);
+  const [publish, setPublish] = useState<"yes" | "no">("no");
 
   // Challenges a general idea can answer (mission challenges have their own form on their page).
   const options = useMemo(() => ideaFormChallenges(), []);
-  const [slug, setSlug] = useState(options.some((c) => c.slug === challengeSlug) ? challengeSlug : "");
-  const challenge = slug ? getChallenge(slug) ?? null : null;
-  const descriptionMax = IDEA_DESCRIPTION.max - challengeLineLength(challenge);
+  const preselected = options.some((c) => c.slug === challengeSlug) ? challengeSlug : "";
+  const [type, setType] = useState<SubmissionType>(preselected ? "challenge" : "independent");
+  const [slug, setSlug] = useState(preselected || (options.length === 1 ? options[0].slug : ""));
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -43,26 +72,22 @@ export function IdeaForm({ doneAction, challengeSlug = "" }: { doneAction: (labe
       return typeof v === "string" ? v : "";
     };
     const input: IdeaInput = {
-      studentName: text("studentName"),
-      age: text("age"),
-      guardianEmail: text("guardianEmail"),
-      countryCode: text("countryCode"),
-      phone: text("phone"),
-      challengeSlug: challenge?.slug ?? "",
+      ...readSender(fd, sender),
       ideaTitle: text("ideaTitle"),
-      ideaDescription: composeDescription({ challenge, text: text("ideaDescription") }),
-      guardianConsent: fd.get("guardianConsent") === "on",
+      problemNoticed: text("problemNoticed"),
+      proposedSolution: text("proposedSolution"),
+      submissionType: type,
+      challengeId: type === "challenge" ? slug : "",
+      publicationConsent: publish === "yes",
       website: text("website"),
       fillMs: meta.fillMs(),
       submissionKey: meta.key(),
     };
     setFormError(null);
     // Instant feedback in the browser (before any upload); the backend re-validates everything.
-    const local = ideaSchema.safeParse(input);
-    const ownText = text("ideaDescription").trim();
-    const fields: Record<string, string> = local.success ? {} : fieldErrors(local.error);
-    if (ownText.length < IDEA_DESCRIPTION.min) fields.ideaDescription = "Please tell us a little more about your idea.";
-    if (errors.file) fields.file = errors.file;
+    const fields = ideaV1Errors(input);
+    const fileIssue = errors.files ?? filesProblem(files);
+    if (fileIssue) fields.files = fileIssue;
     if (Object.keys(fields).length) {
       setErrors(fields);
       setFormError("Please check the highlighted fields.");
@@ -71,14 +96,14 @@ export function IdeaForm({ doneAction, challengeSlug = "" }: { doneAction: (labe
     }
     setPending(true);
     setErrors({});
-    const res = await backend.submitIdea(input, file ? [file] : []);
+    const res = await backend.submitIdea(input, files);
     setPending(false);
     if (res.ok) {
       setReference(res.reference);
       return;
     }
     setErrors(res.fields ?? {});
-    setFormError(res.message ?? "Please check the form and try again.");
+    setFormError(res.message || "Please check the form and try again.");
     if (res.fields) focusFirstError(formRef.current, res.fields);
   }
 
@@ -86,108 +111,95 @@ export function IdeaForm({ doneAction, challengeSlug = "" }: { doneAction: (labe
     return (
       <SuccessPanel heading="Your idea has landed at TinkerGram!" reference={reference} referenceLabel="Submission reference" action={doneAction("Explore Challenges")}>
         <p>Thank you for sharing your idea. Remember, no idea is too silly to explore.</p>
+        <p className="mt-3 text-[15px] text-brand-muted">
+          It&apos;s stored privately and seen only by the TinkerGram team.{" "}
+          {publish === "yes" ? "Our team reviews every idea before anything is shown publicly." : "It won't be shown publicly."}
+        </p>
       </SuccessPanel>
     );
   }
 
   return (
-    <form ref={formRef} method="post" onSubmit={onSubmit} noValidate className="relative grid gap-5" aria-busy={pending}>
+    <form ref={formRef} method="post" onSubmit={onSubmit} noValidate className="relative grid gap-6" aria-busy={pending}>
       <Honeypot />
+      <TestEnvNotice />
       {formError && <Alert tone="error">{formError}</Alert>}
 
-      <div className="grid gap-5 sm:grid-cols-[1fr_9rem]">
-        <TextField label="Student name" name="studentName" autoComplete="off" required maxLength={120} error={errors.studentName} data-autofocus />
-        <TextField label="Age" name="age" type="number" inputMode="numeric" min={STUDENT_AGE.min} max={STUDENT_AGE.max} step={1} required error={errors.age} />
-      </div>
-      {FORM_CONTRACT === 2 ? (
-        <PhoneField
-          label="Mobile number"
-          error={errors.phone}
-          codeError={errors.countryCode}
-          hint="Under 18? Please use your parent or guardian's number. We only use it to contact you about your idea and never show it publicly."
-        />
-      ) : (
-        <TextField
-          label="Parent / guardian email"
-          name="guardianEmail"
-          type="email"
-          autoComplete="email"
-          inputMode="email"
-          required
-          maxLength={254}
-          hint="We only use this to contact your parent or guardian about your idea."
-          error={errors.guardianEmail}
-        />
-      )}
+      <IdeaIdentityFields sender={sender} errors={errors} onJoin={onJoin} />
 
-      {options.length > 0 && (
+      <Choice<SubmissionType>
+        name="submissionType"
+        legend="What kind of idea is it?"
+        value={type}
+        onChange={setType}
+        error={errors.submissionType}
+        options={[
+          { value: "independent", label: "My own idea", hint: "Anything you've been wondering about." },
+          {
+            value: "challenge",
+            label: "For a challenge",
+            hint: options.length ? "An entry for an open challenge." : "No challenge is open for ideas right now.",
+          },
+        ]}
+      />
+      {type === "challenge" && (
         <div>
-          <label htmlFor="i-challenge" className="field-label">
-            Is it for a challenge? <span className="ml-1 text-sm font-semibold text-brand-muted">(optional)</span>
-          </label>
-          <select id="i-challenge" name="challenge" value={slug} onChange={(e) => setSlug(e.target.value)} className="input">
-            <option value="">No, it&apos;s just an idea</option>
+          <label htmlFor="i-challenge" className="field-label">Which challenge?</label>
+          <select
+            id="i-challenge"
+            name="challengeId"
+            value={slug}
+            onChange={(e) => setSlug(e.target.value)}
+            className="input"
+            aria-invalid={errors.challengeId ? true : undefined}
+            aria-describedby={errors.challengeId ? "i-challenge-error" : undefined}
+          >
+            <option value="">Choose…</option>
             {options.map((c) => (
               <option key={c.slug} value={c.slug}>
                 {c.title}
               </option>
             ))}
           </select>
+          {errors.challengeId && <p id="i-challenge-error" className="field-error">{errors.challengeId}</p>}
         </div>
       )}
 
       <TextField label="Idea title" name="ideaTitle" required maxLength={IDEA_TITLE_MAX} placeholder="e.g. A schoolbag that walks itself home" error={errors.ideaTitle} />
-      <div>
-        <label htmlFor="i-description" className="field-label">Tell us about your idea</label>
-        <textarea
-          id="i-description"
-          name="ideaDescription"
-          rows={6}
-          required
-          maxLength={descriptionMax}
-          onChange={(e) => setDescriptionLength(e.target.value.length)}
-          placeholder="What is it? What problem does it solve? How might it work?"
-          className="input min-h-36 resize-y"
-          aria-invalid={errors.ideaDescription ? true : undefined}
-          aria-describedby={errors.ideaDescription ? "i-description-error i-description-count" : "i-description-count"}
-        />
-        <p id="i-description-count" className="field-hint text-right">
-          {descriptionLength}/{descriptionMax}
-        </p>
-        {errors.ideaDescription && <p id="i-description-error" className="field-error">{errors.ideaDescription}</p>}
-      </div>
+      <IdeaText
+        name="problemNoticed"
+        label="What problem did you notice?"
+        placeholder="Something that bugs you, at home, at school or anywhere."
+        error={errors.problemNoticed}
+      />
+      <IdeaText
+        name="proposedSolution"
+        label="What is your solution? What if…?"
+        placeholder="Your idea to fix it. How might it work?"
+        error={errors.proposedSolution}
+      />
 
-      <FileField
-        file={file}
-        error={errors.file}
+      <MultiFileField
+        files={files}
+        error={errors.files}
         onChange={(next, problem) => {
-          setFile(next);
+          setFiles(next);
           setErrors((prev) => {
             const rest = { ...prev };
-            delete rest.file;
-            return problem ? { ...rest, file: problem } : rest;
+            delete rest.files;
+            return problem ? { ...rest, files: problem } : rest;
           });
         }}
       />
 
-      <div className="rounded-md border-l-4 border-sun bg-brand-soft p-4 text-[15px] leading-relaxed text-brand-ink">
-        Your idea and any file are stored privately and seen only by the TinkerGram team. We won&apos;t publish anything
-        without asking your parent or guardian first.
-      </div>
-      <Checkbox
-        name="guardianConsent"
-        error={errors.guardianConsent}
-        label={
-          <>
-            My parent or guardian knows I&apos;m sharing this idea and agrees to TinkerGram storing it as described in the{" "}
-            <Link href="/privacy/" target="_blank" className="link">Privacy Policy</Link> and{" "}
-            <Link href="/terms/" target="_blank" className="link">Terms and Conditions</Link>. (If you&apos;re the parent or
-            guardian filling this in, tick to confirm.)
-          </>
-        }
-      />
+      <PublicationChoice value={publish} onChange={setPublish} error={errors.publicationConsent} />
 
-      <SubmitButton pending={pending} pendingText={file ? "Uploading your idea…" : "Sending your idea…"}>
+      <div className="rounded-md border-l-4 border-sun bg-brand-soft p-4 text-[15px] leading-relaxed text-brand-ink">
+        Your idea and any files are stored privately and seen only by the TinkerGram team.
+      </div>
+      <IdeaConsent sender={sender} error={errors.guardianConsent} />
+
+      <SubmitButton pending={pending} pendingText={files.length ? "Uploading your idea…" : "Sending your idea…"}>
         Submit my idea
       </SubmitButton>
     </form>

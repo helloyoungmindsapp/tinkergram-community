@@ -1,17 +1,17 @@
 /**
- * Build-time switches. Neither is set by the deploy workflow, so the live site always gets the defaults.
+ * Build-time switches. The deploy workflow sets neither, so the live site always gets the defaults.
  *
- * NEXT_PUBLIC_FORM_CONTRACT
- *   "1" (default): the forms speak the Apps Script contract deployed today (guardianEmail required on both
- *   forms, one attachment per idea, no challenge or phone field).
- *   "2": the forms prepared for the coordinated backend update: optional membership email, a mobile
- *   number instead of email on ideas, the challenge sent as challengeSlug, and one file per mission.
- *   Switch to "2" only after the backend accepts it (see docs/BACKEND-CHANGES.md).
+ * NEXT_PUBLIC_BACKEND_ENV
+ *   "test" on local and preview builds pointed at the TEST Apps Script web app: every form shows a
+ *   "test environment, dummy data only" notice. Leave it unset for production.
  *
  * NEXT_PUBLIC_REVIEW_PREVIEW
  *   "1" on local review builds only: shows draft news, clearly labelled demo showcase items, and
  *   challenge entry forms before they open. Never set it for production.
+ *
+ * (The earlier NEXT_PUBLIC_FORM_CONTRACT switch is gone: the forms now always send the V1 requests in
+ * docs/BACKEND-API.md, which need the V1 backend and the migrated sheets.)
  */
-export const FORM_CONTRACT: 1 | 2 = process.env.NEXT_PUBLIC_FORM_CONTRACT === "2" ? 2 : 1;
+export const BACKEND_ENV: "test" | "production" = process.env.NEXT_PUBLIC_BACKEND_ENV === "test" ? "test" : "production";
 
 export const REVIEW_PREVIEW = process.env.NEXT_PUBLIC_REVIEW_PREVIEW === "1";

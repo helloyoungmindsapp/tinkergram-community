@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
+import { BACKEND_ENV } from "@/config/flags";
 
 /** Section of a form with a numbered heading. */
 export function Group({ step, title, description, children }: { step: number; title: string; description?: string; children: ReactNode }) {
@@ -18,14 +19,30 @@ export function Group({ step, title, description, children }: { step: number; ti
   );
 }
 
-export function Checkbox({ name, label, error }: { name: string; label: ReactNode; error?: string }) {
+export function Checkbox({
+  name,
+  label,
+  error,
+  value,
+  defaultChecked,
+  required = true,
+}: {
+  name: string;
+  label: ReactNode;
+  error?: string;
+  value?: string;
+  defaultChecked?: boolean;
+  required?: boolean;
+}) {
   return (
     <div>
       <label className="flex cursor-pointer items-start gap-3 text-[15px] leading-relaxed text-brand-ink">
         <input
           type="checkbox"
           name={name}
-          required
+          value={value}
+          defaultChecked={defaultChecked}
+          required={required}
           className="mt-1 h-5 w-5 shrink-0 accent-[#3F408C]"
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${name}-error` : undefined}
@@ -38,6 +55,77 @@ export function Checkbox({ name, label, error }: { name: string; label: ReactNod
         </p>
       )}
     </div>
+  );
+}
+
+/**
+ * One choice from a few (radio buttons in a fieldset). Controlled when `value` is given. The first
+ * option carries the `name` used to focus the field when it has an error.
+ */
+export function Choice<T extends string>({
+  name,
+  legend,
+  options,
+  value,
+  onChange,
+  error,
+  hint,
+}: {
+  name: string;
+  legend: ReactNode;
+  options: readonly { value: T; label: ReactNode; hint?: ReactNode }[];
+  value: T | "";
+  onChange: (value: T) => void;
+  error?: string;
+  hint?: ReactNode;
+}) {
+  const id = useId();
+  return (
+    <fieldset className="min-w-0" aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined}>
+      <legend className="field-label">{legend}</legend>
+      {hint && (
+        <p id={`${id}-hint`} className="field-hint -mt-1 mb-2">
+          {hint}
+        </p>
+      )}
+      <div className="grid gap-2 sm:grid-cols-2">
+        {options.map((o) => (
+          <label
+            key={o.value}
+            className={`flex cursor-pointer items-start gap-3 rounded-lg border-2 px-3.5 py-3 text-[15px] leading-snug text-brand-ink transition-colors ${value === o.value ? "border-brand bg-brand-soft" : "border-brand-line bg-paper hover:border-brand/50"}`}
+          >
+            <input
+              type="radio"
+              name={name}
+              value={o.value}
+              checked={value === o.value}
+              onChange={() => onChange(o.value)}
+              className="mt-0.5 h-5 w-5 shrink-0 accent-[#3F408C]"
+              aria-invalid={error ? true : undefined}
+            />
+            <span>
+              <span className="font-bold">{o.label}</span>
+              {o.hint && <span className="mt-0.5 block text-sm text-brand-muted">{o.hint}</span>}
+            </span>
+          </label>
+        ))}
+      </div>
+      {error && (
+        <p id={`${id}-error`} className="field-error">
+          {error}
+        </p>
+      )}
+    </fieldset>
+  );
+}
+
+/** Shown on every form in builds pointed at the TEST backend (NEXT_PUBLIC_BACKEND_ENV=test). */
+export function TestEnvNotice() {
+  if (BACKEND_ENV !== "test") return null;
+  return (
+    <p className="rounded-md border-2 border-dashed border-danger/50 bg-danger-soft px-3.5 py-2.5 text-sm font-bold text-danger">
+      TEST environment: submissions go to the TinkerGram TEST backend. Use dummy data only, never a real student&apos;s details.
+    </p>
   );
 }
 

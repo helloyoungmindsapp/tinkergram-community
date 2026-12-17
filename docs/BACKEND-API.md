@@ -150,8 +150,13 @@ V1 adds these optional fields:
   "website": "", "fillMs": 60000, "submissionKey": "…" }
 ```
 
-## Website switch-over (Stage 3)
+## Website (Stage 3)
 
-The website keeps sending today's requests (`NEXT_PUBLIC_FORM_CONTRACT` unset, which means contract 1) until the V1 forms are built.
-
-**Don't set `NEXT_PUBLIC_FORM_CONTRACT=2`.** That older plan (`docs/BACKEND-CHANGES.md`) made the guardian email optional and identified ideas by phone. Both conflict with the confirmed V1 rules, so those two changes were not implemented. Its other two changes, `challengeSlug` and `files`, are implemented.
+The website now sends the V1 requests above (src/lib/backend/apps-script.ts); the old
+`NEXT_PUBLIC_FORM_CONTRACT` switch has been removed.
+- Ideas always send `problemNoticed` / `proposedSolution` (or, for a mission entry, `ideaDescription`),
+  plus `submissionType`, `publicationConsent` and `files`. These need the migrated Ideas sheet.
+- A parent/guardian registration without a school or interests sends only the original fields plus
+  `registeredBy`, `source` and `activityId`, so it works on either sheet layout.
+- **Before these forms go live, the production backend must run this V1 code with migrated sheets.**
+  Otherwise every idea is refused with `NOT_READY`.

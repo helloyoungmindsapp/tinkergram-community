@@ -3,13 +3,16 @@
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useMemo, useState, type MouseEvent, type ReactNode } from "react";
 import { IdeaForm } from "@/components/forms/IdeaForm";
-import { MembershipForm } from "@/components/forms/MembershipForm";
+import { JoinForms } from "@/components/forms/JoinForms";
 import { Modal } from "@/components/ui/Modal";
 import { withBase } from "@/lib/base-path";
+import { originFromPage, type RegistrationOrigin } from "@/lib/source";
 
 export type PopupKind = "membership" | "idea";
 
-const PopupContext = createContext<{ open: (kind: PopupKind, challengeSlug?: string) => void } | null>(null);
+type OpenOptions = { challenge?: string; origin?: Partial<RegistrationOrigin> };
+
+const PopupContext = createContext<{ open: (kind: PopupKind, options?: OpenOptions) => void } | null>(null);
 
 /** Hosts the "Join Community" and "Submit an Idea" popups for the public pages. */
 export function PopupProvider({ children }: { children: ReactNode }) {
@@ -18,20 +21,26 @@ export function PopupProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState(0);
   // Challenge the idea popup was opened for (preselected in the form).
   const [challengeSlug, setChallengeSlug] = useState("");
+  // Where the membership popup was opened from (hidden source / activity fields).
+  const [origin, setOrigin] = useState<RegistrationOrigin>({ source: "direct", activityId: "" });
   const pathname = usePathname();
   const router = useRouter();
 
-  const open = useCallback((k: PopupKind, slug = "") => {
-    setSession((s) => s + 1);
-    setChallengeSlug(slug);
-    setKind(k);
-  }, []);
+  const open = useCallback(
+    (k: PopupKind, options: OpenOptions = {}) => {
+      setSession((s) => s + 1);
+      setChallengeSlug(options.challenge ?? "");
+      setOrigin({ ...originFromPage(pathname ?? "/", window.location.search), ...options.origin });
+      setKind(k);
+    },
+    [pathname],
+  );
   const close = useCallback(() => setKind(null), []);
 
   const exploreChallenges = useCallback(() => {
     setKind(null);
     // Close the popup and open the Challenges page (already there: just close).
-    if (pathname?.replace(/\/$/, "") !== "/challenges") router.push("/challenges/");
+    if (pathname?.replace(/\/$/, "") !== "/activities") router.push("/activities/#challenges");
   }, [pathname, router]);
 
   const value = useMemo(() => ({ open }), [open]);
@@ -48,9 +57,9 @@ export function PopupProvider({ children }: { children: ReactNode }) {
         open={kind === "membership"}
         onClose={close}
         title="Join Community"
-        description="Free to join. A parent or guardian registers the student."
+        description="Free to join. Under 18? A parent or guardian registers the student."
       >
-        <MembershipForm key={`m-${session}`} exploreAction={exploreButton} />
+        <JoinForms key={`m-${session}`} exploreAction={exploreButton} origin={origin} />
       </Modal>
       <Modal
         open={kind === "idea"}
@@ -58,7 +67,7 @@ export function PopupProvider({ children }: { children: ReactNode }) {
         title="Got a “what if…”?"
         description="Every great innovation starts with an idea. Share yours with TinkerGram!"
       >
-        <IdeaForm key={`i-${session}`} doneAction={exploreButton} challengeSlug={challengeSlug} />
+        <IdeaForm key={`i-${session}`} doneAction={exploreButton} challengeSlug={challengeSlug} onJoin={() => open("membership")} />
       </Modal>
     </PopupContext.Provider>
   );
@@ -75,10 +84,13 @@ export function PopupLink({
   children,
   onOpen,
   challenge,
+  origin,
 }: {
   kind: PopupKind;
   /** Idea popup only: preselect this challenge. */
   challenge?: string;
+  /** Membership popup only: overrides the registration source / activity worked out from the page. */
+  origin?: Partial<RegistrationOrigin>;
   href: string;
   className?: string;
   children: ReactNode;
@@ -89,7 +101,7 @@ export function PopupLink({
     if (!ctx || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
     onOpen?.();
-    ctx.open(kind, challenge);
+    ctx.open(kind, { challenge, origin });
   }
   return (
     <a href={withBase(href)} className={className} onClick={onClick} aria-haspopup="dialog">

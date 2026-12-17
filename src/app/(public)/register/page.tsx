@@ -7,7 +7,7 @@ import { FreeToJoin } from "@/components/ui/FreeToJoin";
 
 export const metadata: Metadata = {
   title: "Join Community",
-  description: "Join TinkerGram Community for free. A parent or guardian registers the student.",
+  description: "Join TinkerGram Community for free. Under 18, a parent or guardian registers the student; at 18–19 you can register yourself.",
   alternates: { canonical: "/register/" },
 };
 
@@ -16,7 +16,7 @@ const WHY = ["Take on challenges", "Explore workshops and events", "Meet fellow 
 const STEPS = [
   "Fill in this form together. It takes about two minutes.",
   "You get a membership number straight away.",
-  "We check with the parent or guardian, then you're in!",
+  "We check with the parent or guardian (or review an 18–19 registration), then you're in!",
 ];
 
 /** Full-page version of the "Join Community" popup (direct links, new tabs, no JavaScript). */
@@ -30,7 +30,7 @@ export default function RegisterPage() {
         </>
       }
       badge={<FreeToJoin className="w-40" />}
-      intro="It's free! A parent or guardian fills this in with you. Takes 2 minutes."
+      intro="It's free! Under 18? A parent or guardian fills this in with you. Takes 2 minutes."
       aside={
         <>
           <AsideCard title="You're joining TinkerGram" tone="brand">
@@ -59,7 +59,7 @@ export default function RegisterPage() {
           <AsideCard title="For parents and guardians">
             <ul className="space-y-2.5 text-[15px] leading-relaxed text-brand-ink/85">
               {[
-                "No school name, home address or ID is asked for.",
+                "The school name is optional. No home address or ID is asked for.",
                 "No accounts or passwords for students.",
                 "No advertising, tracking or analytics.",
                 "You can see, correct or erase the details at any time.",
