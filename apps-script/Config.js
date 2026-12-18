@@ -8,7 +8,7 @@
 var CONSENT_POLICY_VERSION = "2026-12-v2";
 
 /** Which code this is. checkTinkerGramCode() (Setup.js) reports it after the files are pasted in. */
-var BACKEND_CODE_VERSION = "v1-stage2-2026-12-17b";
+var BACKEND_CODE_VERSION = "v1-2026-12-17-ratelimit";
 
 var STUDENT_AGE = { min: 6, max: 19 };
 var PARENT_EXPECTATIONS_MAX = 2000;
@@ -136,13 +136,19 @@ var RATE_LIMITS = {
   membershipAll: 200,
   ideaPerEmail: 10,
   ideaAll: 120,
-  /** Existing-member checks: per Member ID and per contact entered, and for the whole site. */
-  verifyPerKey: 5,
+  /**
+   * Existing-member checks (verifyMember, and ideas sent with a Member ID). Only FAILED matches count
+   * per contact entered and per Member ID, so a member who enters the right details is never slowed
+   * down and nobody can lock a member out with a few wrong guesses. Every attempt counts site-wide.
+   */
+  verifyFailPerContact: 5,
+  verifyFailPerMember: 20,
   verifyAll: 300,
 };
 
 var MESSAGES = {
   rateLimited: "Too many submissions right now. Please try again in an hour.",
+  verifyRateLimited: "Too many attempts to confirm a membership. Please try again in an hour.",
   spam: "We couldn't accept this form. Please wait a moment and try again.",
   badRequest: "Invalid request. Please reload the page and try again.",
   invalid: "Please check the highlighted fields.",

@@ -11,11 +11,50 @@
  *   setupTinkerGramTest()  the same, but every name ends in " (TEST)". Use it in a separate TEST Apps Script
  *   project so test submissions never mix with real ones. A project is either TEST or live, never both.
  *
+ *   inspectTinkerGramStorage()  lists what the project is linked to. clearTestStorageReferences() forgets
+ *   TEST links in a project that should be production (nothing in Drive is deleted).
+ *
  *   checkTinkerGram()  reports whether everything is reachable, has the right headers and is private.
  *
  * Production already ran setupTinkerGram() (December 2026): do NOT run it again there. For the V1
  * columns use Migrate.js (previewMigrationV1, then migrateTinkerGramV1), only when approved.
  */
+
+// inspectTinkerGramStorage is deliberately the FIRST function in this file: the Apps Script editor
+// preselects it, and it changes nothing.
+
+/** Lists which folder and spreadsheets this project is linked to (IDs and names only; changes nothing). */
+function inspectTinkerGramStorage() {
+  var p = props_().getProperties();
+  var keys = Object.keys(p)
+    .filter(function (k) {
+      return isStorageKey_(k) && k !== PROP.storageLabel;
+    })
+    .sort();
+  var lines = ["Storage label: " + (p[PROP.storageLabel] || "(none — production)")];
+  if (!keys.length) lines.push("No storage linked yet.");
+  keys.forEach(function (k) {
+    var name;
+    try {
+      name = Drive.Files.get(p[k], { fields: "name" }).name;
+    } catch (e) {
+      name = "(cannot open)";
+    }
+    lines.push(k + " = " + p[k] + "  →  " + name);
+  });
+  console.log(lines.join("\n"));
+  return lines;
+}
+
+function setupTinkerGram() {
+  if (props_().getProperty(PROP.storageLabel) === "TEST") {
+    throw new Error(
+      "This project is linked to TEST storage. In the production project run clearTestStorageReferences() first; " +
+        "in the TEST project run setupTinkerGramTest() instead.",
+    );
+  }
+  setupStorage_();
+}
 
 function setupTinkerGramTest() {
   var p = props_();
@@ -23,7 +62,44 @@ function setupTinkerGramTest() {
     throw new Error("This project already has live storage. Create a separate Apps Script project for testing.");
   }
   p.setProperty(PROP.storageLabel, "TEST");
-  setupTinkerGram();
+  setupStorage_();
+}
+
+/**
+ * Production project only, if it was accidentally set up with TEST storage: forgets the links to that TEST
+ * storage so setupTinkerGram() can create the real one. Deletes nothing in Google Drive.
+ */
+function clearTestStorageReferences() {
+  var store = props_();
+  var p = store.getProperties();
+  if (p[PROP.storageLabel] !== "TEST") {
+    throw new Error("This project is not linked to TEST storage; nothing was changed.");
+  }
+  var keys = Object.keys(p).filter(isStorageKey_);
+  keys.forEach(function (k) {
+    store.deleteProperty(k);
+  });
+  console.log(
+    "Forgot these links (the Drive items themselves are untouched):\n" +
+      keys
+        .map(function (k) {
+          return k + " = " + p[k];
+        })
+        .join("\n"),
+  );
+  return keys;
+}
+
+/** Script Properties that point at storage, plus the TEST marker. */
+function isStorageKey_(k) {
+  return (
+    k === PROP.rootFolder ||
+    k === PROP.uploadsFolder ||
+    k === PROP.membersSheet ||
+    k === PROP.ideasSheet ||
+    k === PROP.storageLabel ||
+    /^UPLOADS_FOLDER_\d{4}$/.test(k)
+  );
 }
 
 /** "TinkerGram" → "TinkerGram (TEST)" in a test project. */
@@ -31,7 +107,7 @@ function named_(name) {
   return props_().getProperty(PROP.storageLabel) === "TEST" ? name + " (TEST)" : name;
 }
 
-function setupTinkerGram() {
+function setupStorage_() {
   var p = props_();
   if (!p.getProperty(PROP.rootFolder)) p.setProperty(PROP.rootFolder, createFolder_(named_("TinkerGram")));
   var root = p.getProperty(PROP.rootFolder);
@@ -142,9 +218,9 @@ function checkTinkerGramCode() {
   var files = [
     ["Config", has("BACKEND_CODE_VERSION") && has("V1_MEMBERSHIP_COLUMNS") && MEMBERSHIP_COLUMNS.length === 23 && IDEA_COLUMNS.length === 23],
     ["Files", has("checkUpload") && has("detectMime")],
-    ["Main", has("doPost") && has("doGet") && has("takeRateLimit_") && String(takeRateLimit_).indexOf("verify") !== -1],
+    ["Main", has("doPost") && has("doGet") && has("takeRateLimit_") && has("verifyAllowed_") && has("noteVerify_")],
     ["Migrate", has("previewMigrationV1") && has("migrateTinkerGramV1")],
-    ["Setup", has("setupTinkerGram") && has("setupTinkerGramTest") && has("checkTinkerGram") && String(checkTinkerGram).indexOf("previewMigrationV1") !== -1],
+    ["Setup", has("setupTinkerGram") && has("setupTinkerGramTest") && has("checkTinkerGram") && has("inspectTinkerGramStorage") && has("clearTestStorageReferences") && String(checkTinkerGram).indexOf("previewMigrationV1") !== -1],
     ["Store", has("readRows") && has("tabSchema") && has("columnLetter_") && !!PROP.storageLabel],
     ["Submissions", has("registerMember") && has("submitIdea") && has("verifyMember") && has("collectUploads_")],
     ["Validation", has("validateMembership") && has("validateIdea") && has("MEMBER_ID_PATTERN") && has("ideaConsent_")],

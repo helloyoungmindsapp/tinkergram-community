@@ -204,7 +204,7 @@ function verifyMember(raw) {
   if (contact.length < 3 || contact.length > 254) f.contact = "Please enter the email or phone number you registered with.";
   if (Object.keys(f).length) return fail_("INVALID", MESSAGES.invalid, f);
 
-  if (!takeRateLimit_("verify", [memberId, contact])) return fail_("RATE_LIMITED", MESSAGES.rateLimited);
+  if (!verifyAllowed_(memberId, contact)) return fail_("RATE_LIMITED", MESSAGES.verifyRateLimited);
 
   var rows;
   try {
@@ -213,7 +213,9 @@ function verifyMember(raw) {
     logError_("verify.read_failed", {}, e);
     return fail_("STORAGE_UNAVAILABLE", MESSAGES.membershipDown);
   }
-  if (!findMember_(rows, memberId, contact)) return fail_("NOT_VERIFIED", MESSAGES.notVerified);
+  var matched = !!findMember_(rows, memberId, contact);
+  noteVerify_(memberId, contact, matched);
+  if (!matched) return fail_("NOT_VERIFIED", MESSAGES.notVerified);
   return { ok: true, verified: true, reference: memberId };
 }
 
@@ -298,7 +300,7 @@ function submitIdea(raw, now) {
 
   // A member: confirm the ID and contact, then take the student's details from the membership record.
   if (isMember) {
-    if (!takeRateLimit_("verify", [memberId, raw.memberContact.trim()])) return fail_("RATE_LIMITED", MESSAGES.rateLimited);
+    if (!verifyAllowed_(memberId, raw.memberContact.trim())) return fail_("RATE_LIMITED", MESSAGES.verifyRateLimited);
     var members;
     try {
       members = readRows(prop_(PROP.membersSheet), MEMBERSHIP_TAB, MEMBERSHIP_COLUMNS.length);
@@ -307,6 +309,7 @@ function submitIdea(raw, now) {
       return fail_("STORAGE_UNAVAILABLE", MESSAGES.ideaSheetsDown);
     }
     var m = findMember_(members, memberId, raw.memberContact);
+    noteVerify_(memberId, raw.memberContact.trim(), !!m);
     if (!m) return fail_("NOT_VERIFIED", MESSAGES.notVerified, { memberId: MESSAGES.notVerified });
     var M = function (name) {
       return cell_(m, MEMBERSHIP_COLUMNS, name);
@@ -338,7 +341,8 @@ function submitIdea(raw, now) {
   if (schema !== "current" && needsV1Columns) return fail_("NOT_READY", MESSAGES.notReady);
   var columns = schema === "current" ? IDEA_COLUMNS : LEGACY_IDEA_COLUMNS;
 
-  if (!takeRateLimit_("idea", data.guardianEmail || memberId)) return fail_("RATE_LIMITED", MESSAGES.rateLimited);
+  // Members are counted by Member ID, so siblings registered with one guardian email each have their own allowance.
+  if (!takeRateLimit_("idea", isMember ? memberId : data.guardianEmail)) return fail_("RATE_LIMITED", MESSAGES.rateLimited);
 
   var sameIdea = rows.some(function (r) {
     if (!same_(r[C("Idea Title")], data.ideaTitle)) return false;

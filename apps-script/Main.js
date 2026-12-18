@@ -47,7 +47,6 @@ function takeRateLimit_(kind, identity) {
   var limits = {
     membership: { one: RATE_LIMITS.membershipPerEmail, all: RATE_LIMITS.membershipAll },
     idea: { one: RATE_LIMITS.ideaPerEmail, all: RATE_LIMITS.ideaAll },
-    verify: { one: RATE_LIMITS.verifyPerKey, all: RATE_LIMITS.verifyAll },
   }[kind];
   var keys = (Array.isArray(identity) ? identity : [identity])
     .filter(function (x) {
@@ -68,6 +67,38 @@ function takeRateLimit_(kind, identity) {
   });
   cache.put(allKey, String(all + 1), 3700);
   return true;
+}
+
+/**
+ * Member ID checks. Refused before the check when the site-wide cap is reached, or when this contact or
+ * this Member ID has had too many FAILED matches this hour. Identities are hashed (none is kept).
+ */
+function verifyAllowed_(memberId, contact) {
+  var cache = CacheService.getScriptCache();
+  var k = verifyKeys_(memberId, contact);
+  if (Number(cache.get(k.all) || 0) >= RATE_LIMITS.verifyAll) return false;
+  if (Number(cache.get(k.contact) || 0) >= RATE_LIMITS.verifyFailPerContact) return false;
+  if (Number(cache.get(k.member) || 0) >= RATE_LIMITS.verifyFailPerMember) return false;
+  return true;
+}
+
+/** Records a Member ID check: always site-wide, and against the contact and Member ID only if it failed. */
+function noteVerify_(memberId, contact, matched) {
+  var cache = CacheService.getScriptCache();
+  var k = verifyKeys_(memberId, contact);
+  var bump = function (key) {
+    cache.put(key, String(Number(cache.get(key) || 0) + 1), 3700);
+  };
+  bump(k.all);
+  if (!matched) {
+    bump(k.contact);
+    bump(k.member);
+  }
+}
+
+function verifyKeys_(memberId, contact) {
+  var p = "rl:verify:" + Math.floor(Date.now() / 3600000) + ":";
+  return { all: p + "all", contact: p + "c:" + hash_(String(contact).trim().toLowerCase()), member: p + "m:" + hash_(memberId) };
 }
 
 function handle_(body, now) {
