@@ -21,7 +21,7 @@ export default function HomePage() {
             <Sticker tone="indigo" tilt={-2} className="text-[13px] tracking-[0.04em] uppercase">
               TinkerGram Community
             </Sticker>
-            <h1 id="hero-title" className="h-display mt-4 text-[2.3rem] min-[375px]:text-[2.5rem] min-[420px]:text-[2.8rem] sm:mt-5 sm:text-[4.6rem] lg:text-[4.3rem] xl:text-[5.1rem]">
+            <h1 id="hero-title" className="h-display mt-4 text-[2.3rem] min-[375px]:text-[2.5rem] min-[420px]:text-[2.8rem] sm:mt-5 sm:text-[4.6rem] lg:text-[3.2rem] xl:text-[3.4rem]">
               Got an{" "}
               <span className="relative inline-block -rotate-2 border-[3px] border-ink bg-sun px-2 shadow-[4px_4px_0_var(--color-ink)] sm:px-3">idea?</span>
               <br />
