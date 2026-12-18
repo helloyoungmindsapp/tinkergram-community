@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { COUNTRY_CODES, INDIAN_STATES, OUTSIDE_INDIA, PARENT_EXPECTATIONS_MAX, STUDENT_AGE } from "@/config/membership";
+import { INDIAN_STATES, OUTSIDE_INDIA, PARENT_EXPECTATIONS_MAX, STUDENT_AGE } from "@/config/membership";
 import { backend, type MembershipInput } from "@/lib/backend";
 import { fieldErrors, membershipSchema } from "@/lib/validation";
-import { Alert, SubmitButton, TextField } from "./fields";
+import { Alert, PhoneField, SubmitButton, TextField } from "./fields";
 import { ErrorSummary } from "./ErrorSummary";
 import { Checkbox, focusFirstError, Group, Honeypot, SuccessPanel, useSubmissionMeta } from "./form-parts";
 
@@ -72,7 +72,7 @@ export function MembershipForm({
     };
     setFormError(null);
     // Instant feedback in the browser; the backend re-validates everything.
-    const local = membershipSchema.safeParse(input);
+    const local = membershipSchema.safeParse({ ...input, phoneCheck: text("phoneCheck") });
     if (!local.success) {
       const fields = fieldErrors(local.error);
       setErrors(fields);
@@ -140,38 +140,12 @@ export function MembershipForm({
 
       <Group step={2} title="Parent or guardian" description="A parent or guardian registers the student. Only the phone number is needed to reach you.">
         <TextField label="Parent / guardian name" name="guardianName" autoComplete="name" required maxLength={120} error={errors.guardianName} />
-        <div>
-          <span id="m-phone-label" className="field-label">Phone number</span>
-          <div className="flex gap-2">
-            <label htmlFor="m-countryCode" className="sr-only">Country code</label>
-            <select id="m-countryCode" name="countryCode" defaultValue="+91" className="input w-[7.5rem] shrink-0 px-2.5" aria-invalid={errors.countryCode ? true : undefined}>
-              {COUNTRY_CODES.map((c) => (
-                <option key={c.code} value={c.code} title={c.label}>
-                  {c.code} {c.short}
-                </option>
-              ))}
-            </select>
-            <input
-              id="m-phone"
-              name="phone"
-              type="tel"
-              autoComplete="tel-national"
-              inputMode="tel"
-              required
-              maxLength={20}
-              placeholder="98765 43210"
-              className="input min-w-0 flex-1"
-              aria-labelledby="m-phone-label"
-              aria-invalid={errors.phone ? true : undefined}
-              aria-describedby={errors.phone ? "m-phone-error" : "m-phone-hint"}
-            />
-          </div>
-          {errors.phone ? (
-            <p id="m-phone-error" className="field-error">{errors.phone}</p>
-          ) : (
-            <p id="m-phone-hint" className="field-hint">Indian mobile numbers: 10 digits. We only use it to confirm the registration, and never show it.</p>
-          )}
-        </div>
+        <PhoneField
+          label="Phone number"
+          hint="Choose the country, then the number. We only use it to confirm the registration, and never show it."
+          error={errors.phone}
+          codeError={errors.countryCode}
+        />
         <TextField
           label="Parent / guardian email"
           name="guardianEmail"

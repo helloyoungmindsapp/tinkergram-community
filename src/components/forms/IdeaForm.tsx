@@ -80,7 +80,7 @@ export function IdeaForm({
     };
     setFormError(null);
     // Instant feedback in the browser (before any upload); the backend re-validates everything.
-    const local = asMember ? memberIdeaSchema.safeParse(input) : ideaSchema.safeParse(input);
+    const local = asMember ? memberIdeaSchema.safeParse(input) : ideaSchema.safeParse({ ...input, phoneCheck: text("phoneCheck") });
     const ownText = text("ideaDescription").trim();
     const fields: Record<string, string> = local.success ? {} : fieldErrors(local.error);
     if (ownText.length < IDEA_DESCRIPTION.min) fields.ideaDescription = "Please tell us a little more about your idea.";

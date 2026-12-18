@@ -71,7 +71,7 @@ export function MissionEntryForm({ challenge }: { challenge: Challenge }) {
       member: asMember && member ? member : undefined,
     };
     setFormError(null);
-    const local = asMember ? memberIdeaSchema.safeParse(input) : ideaSchema.safeParse(input);
+    const local = asMember ? memberIdeaSchema.safeParse(input) : ideaSchema.safeParse({ ...input, phoneCheck: text("phoneCheck") });
     const fields: Record<string, string> = local.success ? {} : fieldErrors(local.error);
     delete fields.ideaDescription; // reported per mission below
     answers.forEach((a, i) => {

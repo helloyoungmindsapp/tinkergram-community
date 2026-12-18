@@ -104,7 +104,7 @@ function VerifyMemberForm({ onConfirmed, onRegister, notice }: { onConfirmed: (m
       return typeof v === "string" ? v : "";
     };
     const memberId = text("memberId").trim().toUpperCase();
-    const { fields, contact } = verifyErrors({ memberId, countryCode: text("countryCode"), phone: text("phone") });
+    const { fields, contact } = verifyErrors({ memberId, countryCode: text("countryCode"), phone: text("phone"), phoneCheck: text("phoneCheck") });
     setFormError(null);
     if (Object.keys(fields).length) {
       setErrors(fields);

@@ -8,7 +8,7 @@ import { Christmas2050Cover, Upgrade2027Cover } from "./ChallengeCovers";
 const CHALLENGE_ART = { "christmas-2050": Christmas2050Cover, "upgrade-2027": Upgrade2027Cover } as const;
 
 /** A real photo when one is set; otherwise the challenge's own illustration. Decorative: the title carries the meaning. */
-/** A challenge's artwork, never stretched: it fills its frame with object-fit cover. */
+/** A challenge's artwork, never stretched: it covers its frame, or with `fit: "contain"` shows whole on its matte colour. */
 export function EventArtwork({ artwork: a, eager = false, sizes }: { artwork: NonNullable<Challenge["artwork"]>; eager?: boolean; sizes: string }) {
   const srcSet = a.srcSet
     .split(",")
@@ -28,7 +28,8 @@ export function EventArtwork({ artwork: a, eager = false, sizes }: { artwork: No
       alt={a.alt}
       loading={eager ? "eager" : "lazy"}
       decoding="async"
-      className="block h-full w-full object-cover"
+      className={`block h-full w-full ${a.fit === "contain" ? "object-contain" : "object-cover"}`}
+      style={a.matte ? { backgroundColor: a.matte } : undefined}
     />
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, type InputHTMLAttributes, type ReactNode } from "react";
-import { COUNTRY_CODES } from "@/config/membership";
+import { IntlPhoneInput } from "./IntlPhoneInput";
 
 type FieldProps = {
   label: ReactNode;
@@ -74,7 +74,7 @@ export function SubmitButton({ pending, children, pendingText, className = "btn-
   );
 }
 
-/** Country code + mobile number, with hint and error wired up for screen readers. */
+/** Country (searchable, every country, India first) + phone number, with hint and error wired up for screen readers. */
 export function PhoneField({
   label = "Mobile number",
   hint,
@@ -92,31 +92,14 @@ export function PhoneField({
   const problem = error ?? codeError;
   return (
     <div>
-      <span id={`${id}-label`} className="field-label">{label}</span>
-      <div className="flex gap-2">
-        <label htmlFor={`${id}-code`} className="sr-only">Country code</label>
-        <select id={`${id}-code`} name="countryCode" defaultValue="+91" className="input w-[7.5rem] shrink-0 px-2.5" aria-invalid={codeError ? true : undefined}>
-          {COUNTRY_CODES.map((c) => (
-            <option key={c.code} value={c.code} title={c.label}>
-              {c.code} {c.short}
-            </option>
-          ))}
-        </select>
-        <input
-          id={`${id}-phone`}
-          name="phone"
-          type="tel"
-          autoComplete={autoComplete}
-          inputMode="tel"
-          required
-          maxLength={20}
-          placeholder="98765 43210"
-          className="input min-w-0 flex-1"
-          aria-labelledby={`${id}-label`}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={problem ? `${id}-error` : hint ? `${id}-hint` : undefined}
-        />
-      </div>
+      <label id={`${id}-label`} htmlFor={`${id}-phone`} className="field-label">{label}</label>
+      <IntlPhoneInput
+        id={`${id}-phone`}
+        autoComplete={autoComplete}
+        invalid={Boolean(problem)}
+        labelledBy={`${id}-label`}
+        describedBy={problem ? `${id}-error` : hint ? `${id}-hint` : undefined}
+      />
       {problem ? (
         <p id={`${id}-error`} className="field-error">{problem}</p>
       ) : (

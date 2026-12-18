@@ -78,7 +78,10 @@ export function useSubmissionMeta() {
 /** Focuses the first field that has an error, in form order. */
 export function focusFirstError(form: HTMLFormElement | null, fields: Record<string, string> | undefined) {
   if (!form || !fields) return;
-  const el = [...form.querySelectorAll<HTMLElement>("[name]")].find((n) => fields[n.getAttribute("name") ?? ""]);
+  // data-field: a visible input whose value reaches the form through hidden fields (the phone field).
+  const el = [...form.querySelectorAll<HTMLElement>("[name],[data-field]")].find(
+    (n) => n.getAttribute("type") !== "hidden" && fields[n.getAttribute("data-field") ?? n.getAttribute("name") ?? ""],
+  );
   el?.focus();
 }
 

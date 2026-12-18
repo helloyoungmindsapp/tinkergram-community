@@ -464,3 +464,51 @@ body {
     animation: none !important;
   }
 }
+
+/* Phone field (IntlPhoneInput, built on intl-tel-input): full width, the site's borders, colours and type.
+   The country list is drawn by the library outside the form (fixed, or full screen on phones). */
+:root {
+  --iti-border-color: var(--color-ink);
+  --iti-border-width: 2.5px;
+  --iti-hover-color: var(--color-sun-soft);
+  --iti-icon-color: var(--color-ink);
+  --iti-country-selector-bg: #fff;
+}
+.iti--tg {
+  display: block;
+  width: 100%;
+}
+.iti--tg .iti__selected-country {
+  border-right: 2.5px solid var(--color-ink);
+  font-weight: 700;
+  color: var(--color-ink);
+}
+.iti--tg .iti__selected-country:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: -5px;
+}
+.iti__country-selector {
+  border: 2.5px solid var(--color-ink) !important;
+  border-radius: 0 !important;
+  box-shadow: 6px 6px 0 var(--color-ink) !important;
+  font-family: inherit;
+  color: var(--color-ink);
+}
+.iti__search-input {
+  min-height: 48px;
+  border-bottom: 2.5px solid var(--color-ink) !important;
+  border-radius: 0 !important;
+  font: inherit;
+  font-size: 16px; /* no zoom on iPhone */
+  color: var(--color-ink);
+}
+.iti__search-input:focus {
+  outline: none;
+  background: var(--color-sun-soft);
+}
+.iti__country {
+  min-height: 44px;
+}
+.iti__dial-code {
+  color: var(--color-brand-muted);
+}

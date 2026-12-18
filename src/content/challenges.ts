@@ -80,7 +80,11 @@ export type Challenge = {
   resourcesUrl?: string | null;
 
   /** The event artwork (WebP in /public/events), used on cards and the challenge page. */
-  artwork?: { src: string; srcSet: string; width: number; height: number; alt: string };
+  /**
+   * `fit: "contain"` shows the whole picture in any frame (never cropped), on `matte`, the picture's own edge colour,
+   * so the frame looks filled. Without it the picture covers its frame.
+   */
+  artwork?: { src: string; srcSet: string; width: number; height: number; alt: string; fit?: "contain"; matte?: string };
   /** Programme line shown with the title, e.g. "TinkerGram | Startup IRL". */
   programme?: string;
   /** Dated tasks, shown as a numbered timeline on the challenge page. */
@@ -251,6 +255,9 @@ export const challenges: Challenge[] = [
       width: 970,
       height: 647,
       alt: "A cream card reading 2027 with a loading bar labelled Upgrade and a rocket taking off",
+      // The official challenge image: shown whole, never cropped, on its own purple.
+      fit: "contain",
+      matte: "#50278B",
     },
   },
 ];

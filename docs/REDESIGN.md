@@ -28,6 +28,21 @@ The journey every page supports: **Discover → Explore → Participate → Crea
 | Forms | Membership and idea forms, as popups and as full pages, posting to the Apps Script backend (`src/lib/backend`) |
 | Build | Next.js 16 static export, GitHub Pages via `.github/workflows/deploy.yml` on the `site` branch, CSP in a `<meta>` tag |
 
+## Update 8 (19 December 2026): phone numbers from every country, 2027 Upgrade image
+
+- **Phone field** (`src/components/forms/IntlPhoneInput.tsx`, used by `PhoneField` in every form: membership,
+  member check, entry forms): intl-tel-input 29.5.13 (MIT, no dependencies). Searchable list of every country with
+  flag, name and calling code; search by name or code ("germ", "971", "+44"); India (+91) first and selected by
+  default; formats as you type; checks the number with libphonenumber's precise rules for the chosen country. Its
+  code loads only when a form is shown; the number rules (~260 KB) load after it. On phones the list opens full screen.
+- The forms still send `countryCode` + `phone` (the national number), so the backend stores `+<code><number>` in the
+  same `Phone` column as before; duplicate detection and member verification are unchanged. India keeps its
+  10-digit mobile rule. `CALLING_CODES` (206, `src/config/membership.ts`) replaces the 11-code list.
+- **Needs the backend update** `v1-2026-12-19-intl-phone` (branch `backend/membership-email`, commit 4b76f6d): the
+  live V1 backend accepts only the 11 old codes, so deploy that backend first (TEST, then production, with approval).
+- **The 2027 Upgrade image**: WebP copies re-made from the original file (same artwork); shown whole (never cropped)
+  on the event card and the challenge page, on its own purple where the frame is wider (`artwork.fit`, `matte`).
+
 ## Update 7 (18 December 2026): hero picture, REGISTER NOW, phone layout
 
 - Hero: the picture "Collaborative Ideas in Motion" (`public/hero/`, WebP at 640/960/1536 from the supplied PNG),

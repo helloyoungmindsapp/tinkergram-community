@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { FORM_CONTRACT } from "@/config/flags";
 import { IDEA_DESCRIPTION, IDEA_TITLE_MAX } from "@/config/ideas";
-import { COUNTRY_CODES, PARENT_EXPECTATIONS_MAX, STATE_OPTIONS, STUDENT_AGE } from "@/config/membership";
+import { CALLING_CODES, PARENT_EXPECTATIONS_MAX, STATE_OPTIONS, STUDENT_AGE } from "@/config/membership";
 
 /**
  * Validation schemas used in the browser for instant feedback. The backend (apps-script/Validation.js)
@@ -49,10 +49,15 @@ const freeText = (max: number, tooLong: string) =>
     .transform((s) => s.replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").trim())
     .pipe(z.string().max(max, tooLong));
 
-const countryCodes = COUNTRY_CODES.map((c) => c.code) as [string, ...string[]];
+const countryCodeSchema = z.enum(CALLING_CODES, { error: "Please choose a country." });
+/** IntlPhoneInput's verdict for the selected country ("" when valid or not known yet). */
+const phoneCheckSchema = z.string().optional();
 
-/** Turns a country code and local number into E.164, or reports a problem. */
-export function normalisePhone(countryCode: string, local: string): { ok: true; e164: string } | { ok: false; message: string } {
+/**
+ * Turns a country code and local number into E.164, or reports a problem. Same rules as the backend; `check` is the
+ * phone field's own check for the selected country (libphonenumber), applied on top in the browser.
+ */
+export function normalisePhone(countryCode: string, local: string, check?: string): { ok: true; e164: string } | { ok: false; message: string } {
   const digits = local.replace(/[\s()-]/g, "").replace(/^0+/, "");
   if (!/^\d+$/.test(digits)) return { ok: false, message: "Use digits only for the phone number." };
   if (countryCode === "+91") {
@@ -62,6 +67,7 @@ export function normalisePhone(countryCode: string, local: string): { ok: true; 
   } else if (digits.length < 6 || digits.length + countryCode.length - 1 > 15) {
     return { ok: false, message: "Enter a valid phone number." };
   }
+  if (check) return { ok: false, message: check };
   return { ok: true, e164: `${countryCode}${digits}` };
 }
 
@@ -74,7 +80,8 @@ export const membershipSchema = z
     // Needs the backend change "v1-2026-12-18-optional-email"; an older backend answers a blank email with a
     // field error under the email box, so the form never fails silently.
     guardianEmail: optionalEmailSchema,
-    countryCode: z.enum(countryCodes, { error: "Please choose a country code." }),
+    countryCode: countryCodeSchema,
+    phoneCheck: phoneCheckSchema,
     phone: z.string({ error: "Please enter a phone number." }).trim().min(1, "Please enter a phone number.").max(20),
     city: z
       .string({ error: "Please enter your city." })
@@ -94,7 +101,7 @@ export const membershipSchema = z
     }),
   })
   .superRefine((v, ctx) => {
-    const phone = normalisePhone(v.countryCode, v.phone);
+    const phone = normalisePhone(v.countryCode, v.phone, v.phoneCheck);
     if (!phone.ok) ctx.addIssue({ code: "custom", path: ["phone"], message: phone.message });
   })
   .transform((v) => {
@@ -122,11 +129,12 @@ const ideaFields = {
 export const ideaPhoneSchema = z
   .object({
     ...ideaFields,
-    countryCode: z.enum(countryCodes, { error: "Please choose a country code." }),
+    countryCode: countryCodeSchema,
+    phoneCheck: phoneCheckSchema,
     phone: z.string({ error: "Please enter a mobile number." }).trim().min(1, "Please enter a mobile number.").max(20, "Enter a valid mobile number."),
   })
   .superRefine((v, ctx) => {
-    const phone = normalisePhone(v.countryCode, v.phone);
+    const phone = normalisePhone(v.countryCode, v.phone, v.phoneCheck);
     if (!phone.ok) ctx.addIssue({ code: "custom", path: ["phone"], message: phone.message });
   });
 
@@ -146,10 +154,10 @@ export const memberIdeaSchema = z.object({
 export const MEMBER_ID_PATTERN = /^TG\d{6,}$/;
 
 /** Member check: Member ID and the parent or guardian's mobile number used to register. */
-export function verifyErrors(input: { memberId: string; countryCode: string; phone: string }): { fields: Record<string, string>; contact: string } {
+export function verifyErrors(input: { memberId: string; countryCode: string; phone: string; phoneCheck?: string }): { fields: Record<string, string>; contact: string } {
   const fields: Record<string, string> = {};
   if (!MEMBER_ID_PATTERN.test(input.memberId.trim().toUpperCase())) fields.memberId = "Please enter your Member ID. It starts with TG, like TG000123.";
-  const phone = normalisePhone(input.countryCode, input.phone);
+  const phone = normalisePhone(input.countryCode, input.phone, input.phoneCheck);
   if (!phone.ok) fields.phone = input.phone.trim() ? phone.message : "Please enter the mobile number used to register.";
   return { fields, contact: phone.ok ? phone.e164 : "" };
 }
