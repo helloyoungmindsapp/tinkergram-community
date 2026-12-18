@@ -2,6 +2,7 @@ import type { ExperienceSlug } from "@/content/experiences";
 
 /**
  * One drawing per experience, each with its own personality but the same thick-outline blueprint hand:
+ * - Build Room: a workbench in progress (shared with the homepage card; making, not electronics).
  * - Tinkering Series: a breadboard with an LED, battery and wires (drawn for an indigo surface).
  * - Weekly Challenges: a pinned challenge poster with tear-off tabs (for a white/paper surface).
  * - Silly Idea → Startup: sticky notes turning a silly idea into a startup (for a paper surface).
@@ -17,6 +18,7 @@ export function ExperienceArt({ slug, className = "" }: { slug: ExperienceSlug; 
   const common = { viewBox: "0 0 400 260", className, "aria-hidden": true, xmlns: "http://www.w3.org/2000/svg", strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
   switch (slug) {
     case "build-room":
+      return <BuildRoomArt className={className} />;
     case "tinkering-series":
       return (
         <svg {...common}>
@@ -173,4 +175,38 @@ export function ExperienceArt({ slug, className = "" }: { slug: ExperienceSlug; 
         </svg>
       );
   }
+}
+
+const BINK = "#111111";
+
+/** Build Room: a workbench in progress — a sketch pinned up, a cardboard model on version 2, tape and a star for sharing. */
+export function BuildRoomArt({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 360 200" className={className} aria-hidden xmlns="http://www.w3.org/2000/svg" strokeLinecap="round" strokeLinejoin="round">
+      {/* pinned sketch */}
+      <g transform="rotate(-5 80 70)">
+        <rect x="26" y="18" width="104" height="96" fill={BINK} transform="translate(5 5)" />
+        <rect x="26" y="18" width="104" height="96" fill="#fff" stroke={BINK} strokeWidth="3.5" />
+        <path d="M40 42 h76 M40 56 h56" stroke={BINK} strokeWidth="2.5" strokeDasharray="2 6" />
+        <path d="M48 98 L62 70 L78 88 L92 66 L112 98 Z" fill="none" stroke="#3F408C" strokeWidth="3.5" />
+        <circle cx="78" cy="10" r="7" fill="#FF5A36" stroke={BINK} strokeWidth="3" />
+      </g>
+      {/* bench */}
+      <rect x="10" y="168" width="340" height="12" fill="#C99A66" stroke={BINK} strokeWidth="3.5" />
+      {/* cardboard model, version 2 */}
+      <rect x="160" y="96" width="120" height="72" fill={BINK} transform="translate(6 6)" />
+      <rect x="160" y="96" width="120" height="72" fill="#E8C39A" stroke={BINK} strokeWidth="3.5" />
+      <path d="M160 96 L188 70 H252 L280 96" fill="#fff" stroke={BINK} strokeWidth="3.5" />
+      <rect x="184" y="116" width="28" height="28" fill="#7CC4FF" stroke={BINK} strokeWidth="3" />
+      <rect x="230" y="116" width="30" height="52" fill="#FED700" stroke={BINK} strokeWidth="3" />
+      <g transform="rotate(8 300 74)">
+        <rect x="282" y="62" width="44" height="24" fill="#6EE7B7" stroke={BINK} strokeWidth="3" />
+        <text x="304" y="80" textAnchor="middle" fill={BINK} className="font-display" fontSize="14" fontWeight="900">v2</text>
+      </g>
+      {/* tape and a share star */}
+      <circle cx="120" cy="152" r="14" fill="#FED700" stroke={BINK} strokeWidth="3.5" />
+      <circle cx="120" cy="152" r="5" fill="#fff" stroke={BINK} strokeWidth="2.5" />
+      <path d="M326 118 l5 -14 l5 14 l14 5 l-14 5 l-5 14 l-5 -14 l-14 -5 Z" fill="#fff" stroke={BINK} strokeWidth="3" />
+    </svg>
+  );
 }

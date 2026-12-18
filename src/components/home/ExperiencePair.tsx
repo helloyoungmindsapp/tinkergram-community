@@ -2,40 +2,9 @@ import Link from "next/link";
 import { ArrowRight } from "@/components/ui/glyphs";
 import { Sticker } from "@/components/ui/Kit";
 import { getExperience, type ExperienceSlug } from "@/content/experiences";
+import { BuildRoomArt } from "@/components/experiences/ExperienceArt";
 
 const INK = "#111111";
-
-/** Build Room: a workbench in progress — a sketch pinned up, a cardboard model on version 2, tape and a star for sharing. */
-function BuildArt() {
-  return (
-    <svg viewBox="0 0 360 200" className="block h-auto w-full" aria-hidden xmlns="http://www.w3.org/2000/svg" strokeLinecap="round" strokeLinejoin="round">
-      {/* pinned sketch */}
-      <g transform="rotate(-5 80 70)">
-        <rect x="26" y="18" width="104" height="96" fill={INK} transform="translate(5 5)" />
-        <rect x="26" y="18" width="104" height="96" fill="#fff" stroke={INK} strokeWidth="3.5" />
-        <path d="M40 42 h76 M40 56 h56" stroke={INK} strokeWidth="2.5" strokeDasharray="2 6" />
-        <path d="M48 98 L62 70 L78 88 L92 66 L112 98 Z" fill="none" stroke="#3F408C" strokeWidth="3.5" />
-        <circle cx="78" cy="10" r="7" fill="#FF5A36" stroke={INK} strokeWidth="3" />
-      </g>
-      {/* bench */}
-      <rect x="10" y="168" width="340" height="12" fill="#C99A66" stroke={INK} strokeWidth="3.5" />
-      {/* cardboard model, version 2 */}
-      <rect x="160" y="96" width="120" height="72" fill={INK} transform="translate(6 6)" />
-      <rect x="160" y="96" width="120" height="72" fill="#E8C39A" stroke={INK} strokeWidth="3.5" />
-      <path d="M160 96 L188 70 H252 L280 96" fill="#fff" stroke={INK} strokeWidth="3.5" />
-      <rect x="184" y="116" width="28" height="28" fill="#7CC4FF" stroke={INK} strokeWidth="3" />
-      <rect x="230" y="116" width="30" height="52" fill="#FED700" stroke={INK} strokeWidth="3" />
-      <g transform="rotate(8 300 74)">
-        <rect x="282" y="62" width="44" height="24" fill="#6EE7B7" stroke={INK} strokeWidth="3" />
-        <text x="304" y="80" textAnchor="middle" fill={INK} className="font-display" fontSize="14" fontWeight="900">v2</text>
-      </g>
-      {/* tape and a share star */}
-      <circle cx="120" cy="152" r="14" fill="#FED700" stroke={INK} strokeWidth="3.5" />
-      <circle cx="120" cy="152" r="5" fill="#fff" stroke={INK} strokeWidth="2.5" />
-      <path d="M326 118 l5 -14 l5 14 l14 5 l-14 5 l-5 14 l-5 -14 l-14 -5 Z" fill="#fff" stroke={INK} strokeWidth="3" />
-    </svg>
-  );
-}
 
 /** Startup IRL: problem → idea → next step, as notes on a dark board, with a peer's question. */
 function StartupArt() {
@@ -76,7 +45,7 @@ function PairCard({ slug }: { slug: ExperienceSlug }) {
           <i className="block size-3 border-2 border-ink bg-white" />
         </span>
       </div>
-      <div className={`m-5 border-[3px] p-4 sm:m-7 sm:p-5 ${dark ? "border-white/80 bg-[#1f1f1f]" : "bg-grid border-ink bg-white"}`}>{dark ? <StartupArt /> : <BuildArt />}</div>
+      <div className={`m-5 border-[3px] p-4 sm:m-7 sm:p-5 ${dark ? "border-white/80 bg-[#1f1f1f]" : "bg-grid border-ink bg-white"}`}>{dark ? <StartupArt /> : <BuildRoomArt className="block h-auto w-full" />}</div>
       <div className="flex flex-1 flex-col px-5 pb-6 sm:px-7 sm:pb-8">
         <h3 className="h-display text-[2.4rem] sm:text-[3rem]">{e.name}</h3>
         <p className={`mt-3 max-w-md text-[17px] leading-relaxed font-semibold ${dark ? "text-white/90" : "text-ink/85"}`}>{p.description}</p>
