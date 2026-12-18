@@ -24,7 +24,10 @@ export type SimState = {
 };
 
 /** Failure switches: each counts down the number of calls that should throw. */
-export type SimFaults = { read: number; append: number; upload: number; permissions: number; remove: number; appendLandsAnyway: boolean };
+export type SimFaults = { read: number; append: number; upload: number; permissions: number; remove: number; mail: number; propsWrite: number; appendLandsAnyway: boolean };
+
+/** An email the simulated MailApp "sent". Only ever kept in memory; nothing leaves the machine. */
+export type SimMail = { to: string; subject: string; htmlBody: string; body: string; name?: string };
 
 const toSigned = (buf: Buffer) => Array.from(buf, (b) => (b > 127 ? b - 256 : b));
 const toBuffer = (bytes: number[]) => Buffer.from(bytes.map((b) => b & 0xff));
@@ -48,7 +51,8 @@ export function createAppsScriptSim(opts: { dataDir?: string } = {}) {
     mkdirSync(path.dirname(statePath), { recursive: true });
     writeFileSync(statePath, JSON.stringify(state, null, 2));
   };
-  const faults: SimFaults = { read: 0, append: 0, upload: 0, permissions: 0, remove: 0, appendLandsAnyway: false };
+  const faults: SimFaults = { read: 0, append: 0, upload: 0, permissions: 0, remove: 0, mail: 0, propsWrite: 0, appendLandsAnyway: false };
+  const mail = { quota: 100, sent: [] as SimMail[] };
   const trip = (k: Exclude<keyof SimFaults, "appendLandsAnyway">) => {
     if (faults[k] > 0) {
       faults[k]--;
@@ -203,9 +207,15 @@ export function createAppsScriptSim(opts: { dataDir?: string } = {}) {
       getScriptProperties: () => ({
         getProperty: (k: string) => state.props[k] ?? null,
         setProperty: (k: string, v: string) => {
+          trip("propsWrite");
           state.props[k] = v;
           save();
         },
+        deleteProperty: (k: string) => {
+          delete state.props[k];
+          save();
+        },
+        getProperties: () => ({ ...state.props }),
       }),
     },
     CacheService: {
@@ -214,6 +224,15 @@ export function createAppsScriptSim(opts: { dataDir?: string } = {}) {
         put: (k: string, v: string) => void cache.set(k, v),
         remove: (k: string) => void cache.delete(k),
       }),
+    },
+    MailApp: {
+      getRemainingDailyQuota: () => mail.quota,
+      sendEmail(m: SimMail) {
+        trip("mail");
+        if (mail.quota <= 0) throw new Error("Service invoked too many times for one day: email.");
+        mail.quota--;
+        mail.sent.push({ ...m });
+      },
     },
     LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock: () => undefined }) },
     ContentService: {
@@ -252,6 +271,8 @@ export function createAppsScriptSim(opts: { dataDir?: string } = {}) {
     },
     faults,
     logs,
+    /** Simulated MailApp: remaining quota (settable) and every email "sent". */
+    mail,
     rows(kind: "membership" | "idea" | "cleanup") {
       const id = state.props[kind === "membership" ? "MEMBERSHIP_SPREADSHEET_ID" : "IDEAS_SPREADSHEET_ID"];
       const tab = kind === "membership" ? "Members" : kind === "idea" ? "Ideas" : "Cleanup";

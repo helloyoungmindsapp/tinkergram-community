@@ -188,6 +188,15 @@ function checkTinkerGram() {
     }
   }
 
+  // Membership emails (Mail.js) and the members-only switch: reported, never changed here.
+  try {
+    report.push("INFO  Email: " + (mailOff_() ? "membership emails OFF (MAIL_DISABLED = true)" : "welcome emails ON") + ", remaining daily quota " + MailApp.getRemainingDailyQuota());
+  } catch (e) {
+    line(false, "Email: MailApp not authorised (" + e.message + ") — run checkTinkerGram() from the editor and allow sending email");
+  }
+  report.push("INFO  Team notification: " + (teamNotifyEmail_() ? "ON" : "off (set TEAM_NOTIFY_EMAIL to turn it on)"));
+  report.push("INFO  Members only: " + (membershipRequired_() ? "ON, entries need a Member ID" : "off (REQUIRE_MEMBERSHIP not \"true\")"));
+
   if (p.getProperty(PROP.storageLabel) === "TEST") report.unshift("TEST storage (names end in \"(TEST)\")");
   report.push(ok ? "All good. Deploy the web app (Deploy → New deployment → Web app)." : "Some items need attention.");
   console.log(report.join("\n"));

@@ -8,7 +8,7 @@
 var CONSENT_POLICY_VERSION = "2026-12-v2";
 
 /** Which code this is. checkTinkerGramCode() (Setup.js) reports it after the files are pasted in. */
-var BACKEND_CODE_VERSION = "v1-2026-12-18-optional-email";
+var BACKEND_CODE_VERSION = "v1-2026-12-18-membership-email";
 
 var STUDENT_AGE = { min: 6, max: 19 };
 var PARENT_EXPECTATIONS_MAX = 2000;
@@ -166,4 +166,10 @@ var MESSAGES = {
   notVerified:
     "We couldn't confirm that membership. Check your Member ID and the email or phone number you registered with.",
   notReady: "This form isn't available yet. Please try again later.",
+  membershipRequired: "Challenge entries are for TinkerGram members. Please use your Member ID, or register for free first.",
 };
+
+/** Script Property REQUIRE_MEMBERSHIP: "true" refuses idea entries without a verified Member ID. Default off. */
+function membershipRequired_() {
+  return String(PropertiesService.getScriptProperties().getProperty("REQUIRE_MEMBERSHIP") || "").toLowerCase() === "true";
+}

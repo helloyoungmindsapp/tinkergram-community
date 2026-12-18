@@ -183,10 +183,19 @@ function registerMember(raw, now) {
       return record[c];
     }));
   } catch (e) {
-    if (landed_(sheetId, MEMBERSHIP_TAB, MEMBERSHIP_COLUMNS, key)) return { ok: true, reference: reference };
-    logError_("membership.append_failed", { reference: reference }, e);
-    return fail_("STORAGE_UNAVAILABLE", MESSAGES.membershipDown);
+    if (!landed_(sheetId, MEMBERSHIP_TAB, MEMBERSHIP_COLUMNS, key)) {
+      logError_("membership.append_failed", { reference: reference }, e);
+      return fail_("STORAGE_UNAVAILABLE", MESSAGES.membershipDown);
+    }
   }
+  // Stored. Emails come only now, and their outcome never changes the answer (Mail.js).
+  sendMembershipEmails_({
+    memberId: reference,
+    studentName: data.studentName,
+    email: data.guardianEmail || data.studentEmail || "",
+    phone: data.phoneE164 || data.studentPhoneE164 || "",
+    registeredAt: stamp,
+  });
   return { ok: true, reference: reference };
 }
 
@@ -281,6 +290,8 @@ function submitIdea(raw, now) {
 
   var memberId = memberIdOf_(raw.memberId);
   var isMember = !blank_(raw.memberId);
+  // Script Property REQUIRE_MEMBERSHIP = "true": only members' entries are accepted (checked below against the sheet).
+  if (!isMember && membershipRequired_()) return fail_("MEMBERSHIP_REQUIRED", MESSAGES.membershipRequired);
   var v = validateIdea(raw, { member: isMember });
   var fields = v.ok ? {} : v.fields;
   if (isMember) {

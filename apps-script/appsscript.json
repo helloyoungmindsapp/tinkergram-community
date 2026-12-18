@@ -2,7 +2,7 @@
   "timeZone": "Asia/Kolkata",
   "runtimeVersion": "V8",
   "exceptionLogging": "STACKDRIVER",
-  "oauthScopes": ["https://www.googleapis.com/auth/drive.file"],
+  "oauthScopes": ["https://www.googleapis.com/auth/drive.file", "https://www.googleapis.com/auth/script.send_mail"],
   "dependencies": {
     "enabledAdvancedServices": [
       { "userSymbol": "Drive", "serviceId": "drive", "version": "v3" },
