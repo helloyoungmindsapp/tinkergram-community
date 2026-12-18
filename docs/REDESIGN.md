@@ -28,6 +28,29 @@ The journey every page supports: **Discover → Explore → Participate → Crea
 | Forms | Membership and idea forms, as popups and as full pages, posting to the Apps Script backend (`src/lib/backend`) |
 | Build | Next.js 16 static export, GitHub Pages via `.github/workflows/deploy.yml` on the `site` branch, CSP in a `<meta>` tag |
 
+## Update 6 (18 December 2026): two audiences, members-only entries
+
+Current structure (supersedes the lists below where they differ):
+
+```
+/                         Hero (notice → imagine → experiment → pitch) · What's Happening (two event cards)
+                          · Build Room and Startup IRL (equal pair) · join band
+/whats-happening/         Featured challenges · Four Ways In · workshops and activities · join band
+/challenges/[slug]/       Christmas in 2050 (missions page), The 2027 Upgrade (timeline page: tasks, details,
+                          final submission, closing line)
+/challenges/the-2027-upgrade/enter/   Full-page entry (also the popup)
+/build-room/, /tinkering-series/, /workshops/, /startup-irl/   Programme pages
+/register/, /privacy/, /terms/
+/ideas/, /submit-idea/    "Moved" pages only (noindex, not in the sitemap). The idea gallery is gone from the site;
+                          no backend data was touched.
+```
+
+Header: **Home · What's Happening · [Become a Member]**. Footer: logo, one line, Home, What's Happening, Become a
+Member, Privacy Policy, Terms and Conditions, www.tinkergram.org.
+
+Event status (Open, n days left, Closed) follows each challenge's `opens` and `closes` in the visitor's browser, so it
+changes without a rebuild. Challenge entries are for members: see `docs/MEMBERSHIP-GATE.md`.
+
 ## Site structure
 
 ```
