@@ -46,7 +46,7 @@ Each experience page has:
 - a photo and video strip that appears once real media is added;
 - Become a Member and Instagram.
 
-**Header** (unchanged, as requested): Home · What's Happening · Explore Challenges · Submit an Idea · Become a Member.
+**Header** (Dec 2026 redesign): Home · What's Happening · Become a Member.
 The four experiences are linked from the homepage, the mobile menu ("Experiences") and the footer.
 
 ## Content rules

@@ -1,5 +1,10 @@
 # Backend changes needed for the new forms
 
+> **Update, December 2026:** the membership email change no longer waits for contract 2. The redesign always
+> lets the email be blank, and the matching backend change is on branch `backend/optional-email`
+> (`v1-2026-12-18-optional-email`: `Validation.js`, `Submissions.js`, `Config.js`). Deploy that backend first,
+> then the website. The other changes below still depend on `NEXT_PUBLIC_FORM_CONTRACT=2`.
+
 The website is ready for four form changes that the deployed Apps Script (production version 2, `apps-script-static`
 branch) does not accept yet. Until the backend is updated, the live site keeps sending exactly today's requests
 (**form contract 1**). After the backend update, build the site with `NEXT_PUBLIC_FORM_CONTRACT=2` (a repository

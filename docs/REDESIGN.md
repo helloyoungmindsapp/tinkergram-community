@@ -1,5 +1,20 @@
 # TinkerGram website redesign: Phase 1
 
+> **December 2026 idea-zine redesign** (branch `redesign/neo-brutalist`). Sections below this note describe
+> earlier iterations and are kept for history. What changed:
+>
+> - **Header:** Home · What's Happening · **Become a Member** (yellow). No other links. **Footer:** Home, What's
+>   Happening, Become a Member, Privacy, Terms, YoungMinds.app, Instagram and contact.
+> - **General "Submit an Idea" is retired.** Ideas enter through a challenge: missions on the challenge page
+>   (`/challenges/christmas-in-2050/#enter`), other challenges at `/challenges/<slug>/enter/`. `/submit-idea/`
+>   stays as a noindex page that points to the challenges, so old links and the deploy check keep working; it
+>   is no longer in the sitemap.
+> - **Membership email is optional** (always, not through `NEXT_PUBLIC_FORM_CONTRACT`, which now only affects
+>   the idea forms). This needs backend `v1-2026-12-18-optional-email` (branch `backend/optional-email`).
+>   Against the older backend a blank email gets a field error under the email box.
+> - Design tokens, type and components: see `docs/DESIGN-SYSTEM.md`.
+
+
 The journey every page supports: **Discover → Explore → Participate → Create → Share**.
 
 ## Audit summary (before the redesign)
