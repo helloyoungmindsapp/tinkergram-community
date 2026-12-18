@@ -64,7 +64,7 @@ export default async function EnterChallengePage({ params }: { params: Promise<{
           <WhenStatus challenge={c} builtAt={builtAt} is={["active"]}>
             <p className="text-[17px] leading-relaxed">Entries go through the official {c.title} form. Confirm your membership first (or join free), then the form opens.</p>
             <RegisterButton url={c.externalFormUrl} programme={c.title} className="btn-primary justify-self-start px-8 py-4 text-[19px] uppercase">
-              Register now
+              {c.registerLabel ?? "Register now"}
               <ArrowRight size={19} />
             </RegisterButton>
           </WhenStatus>

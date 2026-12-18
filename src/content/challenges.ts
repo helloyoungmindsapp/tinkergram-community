@@ -87,8 +87,8 @@ export type Challenge = {
   artwork?: { src: string; srcSet: string; width: number; height: number; alt: string; fit?: "contain"; matte?: string };
   /** Programme line shown with the title, e.g. "TinkerGram | Startup IRL". */
   programme?: string;
-  /** Dated tasks, shown as a numbered timeline on the challenge page. */
-  timeline?: { title: string; date: string; text: string[] }[];
+  /** Tasks, shown as a numbered timeline on the challenge page. `optional` adds an OPTIONAL badge. */
+  timeline?: { title: string; text: string[]; optional?: boolean }[];
   /** A short reassurance box. */
   reassurance?: { title: string; text: string };
   /** Exactly as announced, for the details box. */
@@ -100,6 +100,10 @@ export type Challenge = {
    * entries use the site's own form, which posts to the Apps Script backend.
    */
   externalFormUrl?: string | null;
+  /** Label of the button that opens the official form (default "Register now"). */
+  registerLabel?: string;
+  /** Heading of the final submission section on a timeline challenge page. */
+  submitTitle?: string;
 };
 
 /** Only a Google Forms address is accepted as a challenge's external form. */
@@ -217,7 +221,6 @@ export const challenges: Challenge[] = [
     timeline: [
       {
         title: "Identify the problem",
-        date: "December 20",
         text: [
           "Find a real problem you experienced or noticed in 2026.",
           "It could be something at school, at home or in your neighbourhood.",
@@ -226,12 +229,11 @@ export const challenges: Challenge[] = [
       },
       {
         title: "Find a solution",
-        date: "December 21",
         text: ["Think of different ways to solve the problem.", "Choose your best idea and explain how it works and how it could help people."],
       },
       {
         title: "Design your idea",
-        date: "December 23",
+        optional: true,
         text: [
           "Bring your idea to life through a drawing, sketch, digital design or simple model.",
           "Show what your solution looks like and how it works.",
@@ -245,7 +247,9 @@ export const challenges: Challenge[] = [
     reward: { headline: "Win ₹500", text: "₹500 for the winner." },
     periodLabel: "December 18–24, 2026",
     deadlineLabel: "December 24, 11:00 PM IST",
-    submitSteps: ["Complete all three tasks.", "Submit your work together through the official form."],
+    submitSteps: ["Complete Tasks 1 and 2. Task 3 is optional.", "Submit your work together through our official Google Form."],
+    registerLabel: "Register now to participate",
+    submitTitle: "Participate and send your creations",
     closing: "One problem. One idea. One upgrade for 2027.",
     resourcesUrl: configuredUrl(process.env.CHALLENGE_2027_UPGRADE_URL),
     externalFormUrl: googleFormUrl(OFFICIAL_FORMS["the-2027-upgrade"]),

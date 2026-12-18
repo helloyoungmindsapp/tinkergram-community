@@ -12,7 +12,7 @@ import { COMMUNITY_GUIDELINES } from "@/content/guidelines";
 const TASK_TONES = ["bg-tomato", "bg-sky", "bg-mint"];
 
 /**
- * A challenge told as dated tasks (The 2027 Upgrade): hero with the artwork, the three tasks on a
+ * A challenge told as tasks (The 2027 Upgrade): hero with the artwork, the tasks (optional ones marked) on a
  * timeline, the reassurance box, the details (period, prize, deadline), the final submission and the
  * closing line. Short on phones: one column, the details right after the tasks.
  */
@@ -21,6 +21,7 @@ export function TimelineChallenge({ challenge: c, builtAt }: { challenge: Challe
   const programme = c.programme ?? c.eyebrow;
   const prize = c.reward?.headline.replace(/^Win\s+/i, "");
   const opensOn = c.opens ? formatChallengeDate(c.opens, { day: "numeric", month: "long" }) : null;
+  const registerLabel = c.registerLabel ?? "Register now";
 
   /** REGISTER NOW (official form, after the membership check) or the site's own entry popup. */
   const submit = (className: string, label: string) => (
@@ -73,7 +74,7 @@ export function TimelineChallenge({ challenge: c, builtAt }: { challenge: Challe
               </p>
             ))}
             <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
-              {submit("btn-primary px-7 py-3.5 text-[18px] uppercase [--btn-shadow:#fff]", c.externalFormUrl ? "Register now" : "Submit your work")}
+              {submit("btn-primary px-7 py-3.5 text-[18px] uppercase [--btn-shadow:#fff]", c.externalFormUrl ? registerLabel : "Submit your work")}
               <a href="#tasks" className="btn-light px-6 py-3.5 text-[17px]">
                 See the 3 tasks
               </a>
@@ -114,10 +115,9 @@ export function TimelineChallenge({ challenge: c, builtAt }: { challenge: Challe
                   <div className={`min-w-0 border-[3px] border-ink bg-white p-4 shadow-[5px_5px_0_var(--color-ink)] sm:p-6 ${i % 2 ? "sm:rotate-[0.4deg]" : "sm:-rotate-[0.4deg]"}`}>
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="tag text-brand">Task {i + 1}</p>
-                      <p className="tag border-2 border-ink bg-sun px-2 py-0.5 text-[13px]">
-                        <span className="sr-only">Date: </span>
-                        {t.date}
-                      </p>
+                      {t.optional && (
+                        <p className="tag -rotate-2 border-[3px] border-ink bg-sun px-2.5 py-0.5 text-[14px] shadow-[3px_3px_0_var(--color-ink)]">Optional</p>
+                      )}
                     </div>
                     <h3 className="h-display mt-2 text-[1.6rem] sm:text-[2.1rem]">{t.title}</h3>
                     <ul className="mt-2 grid gap-1.5 sm:mt-3 sm:gap-2">
@@ -182,7 +182,11 @@ export function TimelineChallenge({ challenge: c, builtAt }: { challenge: Challe
           <div>
             <Tag index="02">Final submission</Tag>
             <h2 id="submit-title" className="h-display mt-4 text-[2.4rem] sm:text-[3.2rem]">
-              Send all three tasks <span className="inline-block -rotate-1 bg-ink px-2 text-sun">together.</span>
+              {c.submitTitle ?? (
+                <>
+                  Send your tasks <span className="inline-block -rotate-1 bg-ink px-2 text-sun">together.</span>
+                </>
+              )}
             </h2>
             <ol className="mt-6 grid gap-3">
               {(c.submitSteps ?? []).map((s, i) => (
@@ -195,7 +199,7 @@ export function TimelineChallenge({ challenge: c, builtAt }: { challenge: Challe
               ))}
             </ol>
             <p className="mt-5 text-[16px] font-semibold text-ink/85">For TinkerGram members. Not a member yet? Register for free on the way, then carry straight on to the form.</p>
-            <div className="mt-8">{submit("btn-dark px-8 py-4 text-[19px] uppercase", "Submit your work")}</div>
+            <div className="mt-8">{submit("btn-dark px-8 py-4 text-[19px] uppercase", c.externalFormUrl ? registerLabel : "Submit your work")}</div>
           </div>
           <div className="border-[3px] border-ink bg-white p-5 shadow-[6px_6px_0_var(--color-ink)] sm:p-6">
             <h3 className="tag flex items-center gap-2">

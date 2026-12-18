@@ -28,6 +28,16 @@ The journey every page supports: **Discover → Explore → Participate → Crea
 | Forms | Membership and idea forms, as popups and as full pages, posting to the Apps Script backend (`src/lib/backend`) |
 | Build | Next.js 16 static export, GitHub Pages via `.github/workflows/deploy.yml` on the `site` branch, CSP in a `<meta>` tag |
 
+## Update 10 (18 December 2026): The 2027 Upgrade, Task 3 optional
+
+- The three task cards no longer show dates (the challenge period and deadline are unchanged).
+- Task 3 "Design your idea" is optional (`optional: true` in `timeline`), with a yellow OPTIONAL badge; Tasks 1
+  and 2 are required.
+- Final submission: "Participate and send your creations", steps "Complete Tasks 1 and 2. Task 3 is optional." and
+  "Submit your work together through our official Google Form.". Buttons read "Register now to participate"
+  (`registerLabel`, `submitTitle` in `challenges.ts`; other challenges keep their wording).
+- The drawn 2027 cover has no emojis; nothing to remove there.
+
 ## Update 9 (19 December 2026): "ideas in action" hero, live mascot, release switch
 
 - **Hero** (`src/components/home/HeroScene.tsx`): a redesign of the first zine hero (301c943) with the same frame,
