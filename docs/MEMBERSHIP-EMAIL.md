@@ -65,3 +65,17 @@ Rollback: Manage deployments → choose the previous version. Statuses in Script
 valid email, no email, invalid email, duplicate request, duplicate student, quota used up, delivery failure, status
 not writable, leftover Pending, append that landed, storage failure, mail disabled, HTML escaping, team notification off,
 invalid and on, the report, and members-only off and on (accepted, NOT_VERIFIED). These prove the logic, not Google's delivery.
+
+## Phone numbers from every country (`v1-2026-12-19-intl-phone`)
+
+Added 19 December 2026 on this branch, together with the redesign's new phone field (searchable list of every
+country, India first; `IntlPhoneInput` on `redesign/neo-brutalist`). **Not deployed**: same TEST-first route as above.
+
+- `COUNTRY_CODES` (Config.js) now lists every country calling code (206, from intl-tel-input 29.5.13) instead of 11.
+  The site checks the same list (`CALLING_CODES` in `src/config/membership.ts` on the redesign branch).
+- Nothing else changes: India keeps the 10-digit mobile rule (6–9 first), other countries 6–15 digits in total;
+  the number is stored as before, with its country code (`+4915123456789`) in the same `Phone` column; duplicate
+  detection and member verification compare the same way. No new column, sheet or setting.
+- Until this is deployed, the live V1 backend accepts only the 11 old codes, so the new site and this backend go
+  live together (backend first).
+- Tests: `4a. phone numbers from every country` in `tests/apps-script-v1.test.ts` (231/231 pass).

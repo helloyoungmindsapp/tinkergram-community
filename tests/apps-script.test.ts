@@ -64,7 +64,9 @@ describe("website and backend agree", () => {
     expect(g.IDEA_TITLE_MAX).toBe(IDEA_TITLE_MAX);
     expect(g.IDEA_DESCRIPTION).toEqual(IDEA_DESCRIPTION);
     expect(g.MAX_UPLOAD_BYTES).toBe(MAX_UPLOAD_BYTES);
-    expect(g.COUNTRY_CODES).toEqual(COUNTRY_CODES.map((c) => c.code));
+    // The backend accepts every calling code (206); every code this frontend offers must be among them.
+    expect((g.COUNTRY_CODES as string[]).length).toBe(206);
+    for (const c of COUNTRY_CODES) expect((g.COUNTRY_CODES as string[]).includes(c.code)).toBe(true);
     expect(g.STATE_OPTIONS).toEqual([...STATE_OPTIONS]);
     expect(g.ALLOWED_UPLOADS).toEqual(ALLOWED_UPLOADS);
   });

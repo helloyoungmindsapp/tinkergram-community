@@ -197,6 +197,37 @@ describe("3. ages 18–19 register themselves", () => {
   });
 });
 
+describe("4a. phone numbers from every country (Dec 2026: 11 codes → all 206)", () => {
+  it("stores numbers from countries outside the old list with their country code, in the same Phone column", () => {
+    expect(sim.post(guardianSignup({ countryCode: "+49", phone: "1512 3456789" }))).toEqual({ ok: true, reference: "TG000001" });
+    expect(lastMember().Phone).toBe("+4915123456789");
+    expect(sim.post(guardianSignup({ studentName: "Test Student Two", countryCode: "+254", phone: "712 345678" })).ok).toBe(true);
+    expect(lastMember().Phone).toBe("+254712345678");
+  });
+
+  it("still stores the old list's countries the same way", () => {
+    sim.post(guardianSignup({ countryCode: "+971", phone: "50 123 4567" }));
+    expect(lastMember().Phone).toBe("+971501234567");
+    sim.post(guardianSignup({ studentName: "Test Student Two", countryCode: "+1", phone: "(201) 555-0123" }));
+    expect(lastMember().Phone).toBe("+12015550123");
+  });
+
+  it("refuses a code that isn't a country's, and keeps India's 10-digit mobile rule", () => {
+    expect(sim.post(guardianSignup({ countryCode: "+999" }))).toMatchObject({ ok: false, fields: { countryCode: "Please choose a country code." } });
+    expect(sim.post(guardianSignup({ countryCode: "91" })).ok).toBe(false);
+    expect(String((sim.post(guardianSignup({ countryCode: "+91", phone: "5876543210" })) as { fields: { phone: string } }).fields.phone)).toMatch(/10-digit Indian mobile/);
+    expect(sim.post(guardianSignup({ countryCode: "+49", phone: "12345" })).ok).toBe(false);
+  });
+
+  it("finds a duplicate and verifies a member with an international number", () => {
+    sim.post(guardianSignup({ countryCode: "+49", phone: "1512 3456789" }));
+    expect(sim.post(guardianSignup({ countryCode: "+49", phone: "01512 3456789", guardianEmail: "other.address@example.test" }))).toMatchObject({ ok: false, code: "DUPLICATE" });
+    expect(sim.post(verify("TG000001", "+4915123456789"))).toMatchObject({ ok: true, verified: true });
+    expect(sim.post(verify("TG000001", "1512 3456789"))).toMatchObject({ ok: true, verified: true });
+    expect(sim.post(verify("TG000001", "+4915123456780"))).toMatchObject({ ok: false, code: "NOT_VERIFIED" });
+  });
+});
+
 describe("4. duplicate registrations", () => {
   it("catches the same student registered again with the same guardian phone but another email", () => {
     sim.post(guardianSignup());
