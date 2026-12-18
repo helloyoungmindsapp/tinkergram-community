@@ -123,10 +123,9 @@ export function ExperiencePage({ slug }: { slug: ExperienceSlug }) {
                 Become a Member
                 <ArrowRight size={18} />
               </PopupLink>
-              <PopupLink kind="idea" href="/submit-idea/" className="btn-secondary px-6 py-3.5 text-base">
-                <Bulb size={18} />
-                Share an idea
-              </PopupLink>
+              <Link href="/challenges/" className="btn-secondary px-6 py-3.5 text-base">
+                See the challenges
+              </Link>
             </div>
           </div>
 

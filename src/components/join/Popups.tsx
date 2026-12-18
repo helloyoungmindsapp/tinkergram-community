@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useMemo, useState, type MouseEvent, type ReactNode } from "react";
 import { IdeaForm } from "@/components/forms/IdeaForm";
+import { getChallenge } from "@/content/challenges";
 import { MembershipForm } from "@/components/forms/MembershipForm";
 import { Modal } from "@/components/ui/Modal";
 import { withBase } from "@/lib/base-path";
@@ -11,12 +12,15 @@ export type PopupKind = "membership" | "idea";
 
 const PopupContext = createContext<{ open: (kind: PopupKind, challengeSlug?: string) => void } | null>(null);
 
-/** Hosts the "Become a Member" and "Submit a Silly Idea" popups for the public pages. */
+/**
+ * Hosts the "Become a Member" popup and the challenge entry popup ("idea" kind, always for one challenge;
+ * there is no general idea submission any more).
+ */
 export function PopupProvider({ children }: { children: ReactNode }) {
   const [kind, setKind] = useState<PopupKind | null>(null);
   // Remount the form each time a popup opens, so it starts clean with a fresh submission key.
   const [session, setSession] = useState(0);
-  // Challenge the idea popup was opened for (preselected in the form).
+  // Challenge the entry popup was opened for.
   const [challengeSlug, setChallengeSlug] = useState("");
   const pathname = usePathname();
   const router = useRouter();
@@ -36,7 +40,7 @@ export function PopupProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo(() => ({ open }), [open]);
   const exploreButton = (label: ReactNode) => (
-    <button type="button" className="btn-indigo px-6 py-3 text-base" onClick={exploreChallenges}>
+    <button type="button" className="btn-indigo px-6 py-3 text-[17px]" onClick={exploreChallenges}>
       {label}
     </button>
   );
@@ -53,10 +57,10 @@ export function PopupProvider({ children }: { children: ReactNode }) {
         <MembershipForm key={`m-${session}`} exploreAction={exploreButton} />
       </Modal>
       <Modal
-        open={kind === "idea"}
+        open={kind === "idea" && Boolean(challengeSlug)}
         onClose={close}
-        title="Got a Silly Idea?"
-        description="Every great innovation starts with an idea. Share yours with TinkerGram!"
+        title={`Enter ${getChallenge(challengeSlug)?.title ?? "the challenge"}`}
+        description="Show us your idea: what it is, and how it works. Add a drawing, photo or document if you have one."
       >
         <IdeaForm key={`i-${session}`} doneAction={exploreButton} challengeSlug={challengeSlug} />
       </Modal>
@@ -77,7 +81,7 @@ export function PopupLink({
   challenge,
 }: {
   kind: PopupKind;
-  /** Idea popup only: preselect this challenge. */
+  /** Entry popup ("idea"): the challenge being entered. Required for that kind. */
   challenge?: string;
   href: string;
   className?: string;
@@ -87,6 +91,7 @@ export function PopupLink({
   const ctx = useContext(PopupContext);
   function onClick(e: MouseEvent<HTMLAnchorElement>) {
     if (!ctx || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    if (kind === "idea" && !challenge) return; // no general idea popup: follow the link
     e.preventDefault();
     onOpen?.();
     ctx.open(kind, challenge);

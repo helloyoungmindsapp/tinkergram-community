@@ -13,7 +13,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/challenges/",
     "/ideas/",
     "/whats-happening/",
-    "/submit-idea/",
     "/register/",
     "/privacy/",
     "/terms/",

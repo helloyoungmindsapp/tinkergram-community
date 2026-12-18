@@ -125,7 +125,7 @@ export function MissionEntryForm({ challenge }: { challenge: Challenge }) {
       {formError && <Alert tone="error">{formError}</Alert>}
 
       <fieldset className="grid gap-5">
-        <legend className="mb-4 font-display text-xl font-bold text-brand">About you</legend>
+        <legend className="h-display mb-4 text-[1.5rem] text-ink">About you</legend>
         <div className="grid gap-5 sm:grid-cols-[1fr_9rem]">
           <TextField label="Student name" name="studentName" autoComplete="off" required maxLength={120} error={errors.studentName} />
           <TextField label="Age" name="age" type="number" inputMode="numeric" min={STUDENT_AGE.min} max={STUDENT_AGE.max} step={1} required error={errors.age} />
@@ -161,14 +161,14 @@ export function MissionEntryForm({ challenge }: { challenge: Challenge }) {
       </fieldset>
 
       <fieldset className="grid gap-5">
-        <legend className="mb-4 font-display text-xl font-bold text-brand">Your three missions</legend>
+        <legend className="h-display mb-4 text-[1.5rem] text-ink">Your three missions</legend>
         {missions.map((m, i) => {
           const n = String(i + 1).padStart(2, "0");
           const err = errors[`mission${i + 1}`];
           return (
-            <div key={m.title} className="rounded-lg border-2 border-brand-line bg-paper p-4 sm:p-5">
+            <div key={m.title} className="border-[3px] border-ink bg-paper p-4 sm:p-5">
               <label htmlFor={`m-${i}`} className="field-label">
-                <span className="mr-2 rounded-full bg-brand px-2.5 py-0.5 text-xs font-black tracking-wide text-sun">MISSION {n}</span>
+                <span className="tag mr-2 border-2 border-ink bg-brand px-2 py-0.5 text-[11px] text-sun">MISSION {n}</span>
                 {m.title}
               </label>
               <textarea
@@ -216,7 +216,7 @@ export function MissionEntryForm({ challenge }: { challenge: Challenge }) {
               </>
             }
           />
-          <p className="rounded-xl bg-sun-soft px-4 py-3 text-[15px] leading-relaxed text-brand-ink">
+          <p className="border-[3px] border-ink bg-sun-soft px-4 py-3 text-[16px] leading-relaxed text-ink">
             <strong>Made an animation or a 3D model?</strong> Add screenshots of it to your file.
           </p>
         </div>

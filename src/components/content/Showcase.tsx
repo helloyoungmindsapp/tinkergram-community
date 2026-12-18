@@ -9,9 +9,9 @@ const TILT = ["-rotate-[1.4deg]", "rotate-[1deg]", "rotate-[-0.5deg]", "rotate-[
 export function ShowcaseCard({ item, index = 0, compact = false, invert = false }: { item: ShowcaseItem; index?: number; compact?: boolean; invert?: boolean }) {
   const challenge = item.challenge ? getChallenge(item.challenge) : undefined;
   return (
-    <figure className={`relative bg-white p-3 pb-4 shadow-[4px_5px_0_rgb(29_30_74/0.16)] ring-1 ring-brand-line transition-transform duration-300 hover:rotate-0 ${TILT[index % TILT.length]}`}>
-      <span aria-hidden className="absolute -top-3 left-1/2 h-6 w-20 -translate-x-1/2 rotate-[-3deg] bg-sun/80" />
-      <div className="relative aspect-[4/3] overflow-hidden bg-paper">
+    <figure className={`relative border-[3px] border-ink bg-white p-3 pb-4 shadow-[5px_5px_0_var(--color-ink)] ${TILT[index % TILT.length]}`}>
+      <span aria-hidden className="absolute -top-3 left-1/2 h-6 w-20 -translate-x-1/2 rotate-[-3deg] border-2 border-ink bg-sun" />
+      <div className="relative aspect-[4/3] overflow-hidden border-[3px] border-ink bg-paper">
         {item.image ? (
           // eslint-disable-next-line @next/next/no-img-element -- static export: images are served as-is
           <img src={withBase(item.image)} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
@@ -27,8 +27,8 @@ export function ShowcaseCard({ item, index = 0, compact = false, invert = false 
           <span>{item.medium}</span>
           {challenge && !compact && <span className="text-brand">· {challenge.title}</span>}
         </p>
-        <p className={`h-display mt-1.5 leading-tight text-brand ${compact ? "text-lg" : "text-xl"}`}>{item.title}</p>
-        {!compact && <p className="mt-1.5 text-[15px] leading-relaxed text-brand-ink/80">{item.summary}</p>}
+        <p className={`h-display mt-1.5 text-ink ${compact ? "text-lg" : "text-[1.4rem]"}`}>{item.title}</p>
+        {!compact && <p className="mt-1.5 text-[16px] leading-relaxed text-ink/85">{item.summary}</p>}
         {item.creator && <p className={`mt-2 text-sm font-bold ${invert ? "text-brand-ink" : "text-brand-ink"}`}>by {item.creator}</p>}
       </figcaption>
     </figure>
@@ -44,15 +44,15 @@ export function ShowcaseEmpty({ invert = false }: { invert?: boolean }) {
         {frames.map((label, i) => (
           <li
             key={label}
-            className={`relative flex aspect-[3/4] items-end border-2 border-dashed p-3 ${TILT[i]} ${invert ? "border-white/35 text-white" : "border-brand/30 bg-white/70 text-brand"}`}
+            className={`relative flex aspect-[3/4] items-end border-[3px] border-dashed p-3 ${TILT[i]} ${invert ? "border-white text-white" : "border-ink bg-white text-ink"}`}
           >
-            <span aria-hidden className="absolute -top-3 left-1/2 h-6 w-16 -translate-x-1/2 rotate-[-3deg] bg-sun/70" />
-            <span className="h-display text-base leading-tight sm:text-xl">{label}</span>
+            <span aria-hidden className="absolute -top-3 left-1/2 h-6 w-16 -translate-x-1/2 rotate-[-3deg] border-2 border-ink bg-sun" />
+            <span className="h-display text-[15px] sm:text-xl">{label}</span>
           </li>
         ))}
       </ul>
-      <p className={`mt-7 max-w-xl text-[16px] leading-relaxed ${invert ? "text-white/80" : "text-brand-ink/80"}`}>
-        First ideas get pinned soon. Yours could be one! We only show an idea once a parent or guardian says yes.
+      <p className={`mt-7 max-w-xl text-[17px] leading-relaxed ${invert ? "text-white/85" : "text-ink/85"}`}>
+        The first challenge entries get pinned here soon. Yours could be one!
       </p>
     </div>
   );

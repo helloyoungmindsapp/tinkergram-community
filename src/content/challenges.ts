@@ -205,6 +205,19 @@ export function challengeHref(slug: string): string {
   return `/challenges/${slug}/`;
 }
 
+/**
+ * Full-page entry form for a challenge without missions (the no-JavaScript fallback of the entry popup).
+ * Mission challenges take entries on their own page, at #enter.
+ */
+export function entryHref(c: Pick<Challenge, "slug" | "missions">): string {
+  return c.missions ? `${challengeHref(c.slug)}#enter` : `${challengeHref(c.slug)}enter/`;
+}
+
+/** Challenges that get a /challenges/<slug>/enter/ page. */
+export function entryFormChallenges(): Challenge[] {
+  return challenges.filter((c) => !c.missions);
+}
+
 export function getChallenge(slug: string): Challenge | undefined {
   return challenges.find((c) => c.slug === slug);
 }

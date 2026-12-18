@@ -1,54 +1,65 @@
 "use client";
 
-import { ChallengeCard } from "@/components/content/ChallengeCard";
 import { useNow } from "@/components/content/LiveStatus";
+import { ChallengeTicket } from "@/components/home/ChallengeTickets";
 import { PopupLink } from "@/components/join/Popups";
 import { Bulb, Calendar, Trophy } from "@/components/ui/glyphs";
 import { EmptyState, SectionHeading } from "@/components/ui/Section";
 import { siteConfig } from "@/config/site";
-import { challenges, statusAt } from "@/content/challenges";
+import { challenges, statusAt, type Challenge } from "@/content/challenges";
 
-/** Active, upcoming and completed challenges, grouped by their dates on the visitor's clock. */
+function Tickets({ list, now }: { list: Challenge[]; now: Date }) {
+  return (
+    <ul className="grid gap-8 sm:gap-10">
+      {list.map((c, i) => (
+        <li key={c.slug} className={i % 2 ? "lg:ml-12 lg:rotate-[0.5deg]" : "lg:mr-12 lg:-rotate-[0.5deg]"}>
+          <ChallengeTicket challenge={c} now={now} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Open, upcoming and completed challenges, grouped by their dates on the visitor's clock. */
 export function ChallengeSections({ builtAt }: { builtAt: string }) {
   const now = useNow(builtAt);
   const active = challenges.filter((c) => statusAt(c, now) === "active");
   const upcoming = challenges.filter((c) => statusAt(c, now) === "upcoming");
   const completed = challenges.filter((c) => statusAt(c, now) === "completed");
+  const instagram = siteConfig.social.instagram;
 
   return (
     <>
-      <section aria-labelledby="active" className="bg-grid bg-white"><div className="container-page section-y">
-        <SectionHeading id="active" index="01" eyebrow={`${active.length} open now`} title="Active challenges" intro="Pick one, or try them all." />
-        {active.length ? (
-          <div className="mt-12 grid gap-8">
-            {active.map((c) => (
-              <ChallengeCard key={c.slug} challenge={c} builtAt={builtAt} />
-            ))}
-          </div>
-        ) : (
-          <div className="mt-12">
-            <EmptyState icon={<Bulb size={26} />} title="No challenge is open right now">
-              The next one is on its way. Meanwhile, you can share any idea you like.
-            </EmptyState>
-          </div>
-        )}
-      </div></section>
-
-      <section aria-labelledby="upcoming" className="border-y-2 border-brand bg-paper">
+      <section aria-labelledby="active" className="bg-grid bg-white">
         <div className="container-page section-y">
-          <SectionHeading id="upcoming" index="02" eyebrow="Next up" title="Upcoming challenges" />
-          <div className="mt-12">
-            {upcoming.length ? (
-              <div className="grid gap-8">
-                {upcoming.map((c) => (
-                  <ChallengeCard key={c.slug} challenge={c} builtAt={builtAt} />
-                ))}
-              </div>
+          <SectionHeading id="active" eyebrow={`${active.length} open now`} title="Open challenges" intro="Pick one, or try them all." />
+          <div className="mt-10 sm:mt-12">
+            {active.length ? (
+              <Tickets list={active} now={now} />
             ) : (
-              <EmptyState icon={<Calendar size={26} />} title="New challenges are being prepared">
+              <EmptyState icon={<Bulb size={28} />} title="No challenge is open right now">
+                The next one is on its way. Follow{" "}
+                <a href={instagram.url} target="_blank" rel="noopener noreferrer" className="link">
+                  {instagram.handle}
+                </a>{" "}
+                to hear first.
+              </EmptyState>
+            )}
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="upcoming" className="border-y-[3px] border-ink bg-sky/40">
+        <div className="container-page section-y">
+          <SectionHeading id="upcoming" eyebrow="Next up" title="Coming soon" />
+          <div className="mt-10 sm:mt-12">
+            {upcoming.length ? (
+              <Tickets list={upcoming} now={now} />
+            ) : (
+              <EmptyState icon={<Calendar size={28} />} title="New challenges are being prepared">
                 Follow{" "}
-                <a href={siteConfig.social.instagram.url} target="_blank" rel="noopener noreferrer" className="link">
-                  {siteConfig.social.instagram.handle}
+                <a href={instagram.url} target="_blank" rel="noopener noreferrer" className="link">
+                  {instagram.handle}
                 </a>{" "}
                 on Instagram to see them first, or{" "}
                 <PopupLink kind="membership" href="/register/" className="link">
@@ -61,20 +72,18 @@ export function ChallengeSections({ builtAt }: { builtAt: string }) {
         </div>
       </section>
 
-      <section aria-labelledby="completed" className="container-page section-y">
-        <SectionHeading id="completed" index="03" eyebrow="Archive" title="Completed challenges" />
-        <div className="mt-12">
-          {completed.length ? (
-            <div className="grid gap-8">
-              {completed.map((c) => (
-                <ChallengeCard key={c.slug} challenge={c} builtAt={builtAt} />
-              ))}
-            </div>
-          ) : (
-            <EmptyState icon={<Trophy size={26} />} title="The archive starts here">
-              Finished challenges, and the ideas they inspired, will be collected here.
-            </EmptyState>
-          )}
+      <section aria-labelledby="completed" className="bg-paper">
+        <div className="container-page section-y">
+          <SectionHeading id="completed" eyebrow="Archive" title="Finished challenges" />
+          <div className="mt-10 sm:mt-12">
+            {completed.length ? (
+              <Tickets list={completed} now={now} />
+            ) : (
+              <EmptyState icon={<Trophy size={28} />} title="The archive starts here">
+                Finished challenges, and the ideas they inspired, will be collected here.
+              </EmptyState>
+            )}
+          </div>
         </div>
       </section>
     </>

@@ -15,12 +15,13 @@ export default function ChallengesPage() {
         eyebrow="Weekly Challenges"
         title={
           <>
-            Pick a challenge. <span className="hl text-brand-night">Make something</span> of it.
+            Pick a challenge. <span className="text-brand">Make something</span> of it.
           </>
         }
         intro="No wrong answers. Only interesting ones."
+        edge="text-white"
       >
-        <a href="#active" className="btn-primary px-6 py-3 text-base">
+        <a href="#active" className="btn-dark px-7 py-3.5 text-[18px]">
           See open challenges
         </a>
       </PageHero>

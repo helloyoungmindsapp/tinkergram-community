@@ -62,11 +62,11 @@ export function MissionChallenge({ challenge: c, builtAt }: { challenge: Challen
               {c.reward && <RewardTag light>{c.reward.headline}</RewardTag>}
             </div>
             <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <a href="#enter" className="btn-primary px-7 py-3.5 text-base">
+              <a href="#enter" className="btn-primary px-7 py-3.5 text-[18px] [--btn-shadow:#fff]">
                 Submit your entry
                 <ArrowRight size={18} />
               </a>
-              <a href="#missions" className="btn-light px-6 py-3.5 text-base">
+              <a href="#missions" className="btn-light px-6 py-3.5 text-[17px]">
                 See the missions
               </a>
             </div>
@@ -95,9 +95,9 @@ export function MissionChallenge({ challenge: c, builtAt }: { challenge: Challen
             ))}
             <p className="mt-4 text-lg leading-relaxed font-semibold text-brand-ink/80">Make all three. Any tools. Send them in one entry.</p>
           </div>
-          <ol aria-label="The three missions" className="border-t-2 border-brand">
+          <ol aria-label="The three missions" className="border-t-[3px] border-ink">
             {missions.map((m, i) => (
-              <li key={m.title} className="border-b-2 border-brand">
+              <li key={m.title} className="border-b-[3px] border-ink">
                 <a href={`#mission-${i + 1}`} className="group flex items-center gap-4 py-3 pr-2 sm:gap-5 sm:py-4">
                   <span className="relative h-12 w-16 shrink-0 overflow-hidden rounded-md ring-1 ring-brand-line sm:h-16 sm:w-20">
                     <MissionArt art={m.art} />
@@ -115,7 +115,7 @@ export function MissionChallenge({ challenge: c, builtAt }: { challenge: Challen
       </section>
 
       {/* 3. Missions: one spread each, alternating sides */}
-      <section id="missions" aria-labelledby="missions-title" className="border-t-2 border-brand bg-paper">
+      <section id="missions" aria-labelledby="missions-title" className="border-t-[3px] border-ink bg-paper">
         <div className="container-page section-y">
           <Tag index="02">Your 3 challenge missions</Tag>
           <h2 id="missions-title" className="h-display mt-4 text-[2.4rem] leading-[1.02] text-brand sm:text-[3.3rem]">
@@ -125,7 +125,7 @@ export function MissionChallenge({ challenge: c, builtAt }: { challenge: Challen
             {missions.map((m, i) => (
               <li key={m.title} id={`mission-${i + 1}`} className="grid scroll-mt-28 items-center gap-6 sm:gap-10 lg:grid-cols-2 lg:gap-16">
                 <CropMarks className={`mx-3 sm:mx-0 ${i % 2 ? "lg:order-2" : ""}`}>
-                  <div className="aspect-[16/11] overflow-hidden rounded-md border-2 border-brand">
+                  <div className="aspect-[16/11] overflow-hidden border-[3px] border-ink">
                     <MissionArt art={m.art} />
                   </div>
                 </CropMarks>
@@ -202,7 +202,7 @@ export function MissionChallenge({ challenge: c, builtAt }: { challenge: Challen
                 </div>
                 <Countdown challenge={c} builtAt={builtAt} />
               </div>
-              <ol className="relative mt-10 grid gap-8 border-t-2 border-brand pt-8 sm:grid-cols-3 sm:gap-4">
+              <ol className="relative mt-10 grid gap-8 border-t-[3px] border-ink pt-8 sm:grid-cols-3 sm:gap-4">
                 {[
                   { label: "Starts", value: formatChallengeDate(c.opens, { day: "numeric", month: "long" }) },
                   { label: "Duration", value: "7 days" },
@@ -219,7 +219,7 @@ export function MissionChallenge({ challenge: c, builtAt }: { challenge: Challen
             </div>
           )}
           {c.reward && (
-            <div className="self-start rounded-xl border-2 border-brand-night bg-white p-7 shadow-[6px_6px_0_var(--color-sun)] sm:p-9">
+            <div className="self-start border-[3px] border-ink bg-white p-7 shadow-[6px_6px_0_var(--color-sun)] sm:p-9">
               <Tag>Reward</Tag>
               <p className="h-display mt-5 text-[2.8rem] leading-none text-brand">{c.reward.headline}!</p>
               <p className="mt-4 text-lg leading-relaxed text-brand-ink/85">{c.reward.text}</p>
@@ -229,7 +229,7 @@ export function MissionChallenge({ challenge: c, builtAt }: { challenge: Challen
       </section>
 
       {/* 7. How to submit + 8. Entry form */}
-      <section id="enter" aria-labelledby="enter-title" className="scroll-mt-20 border-t-2 border-brand bg-paper">
+      <section id="enter" aria-labelledby="enter-title" className="scroll-mt-20 border-t-[3px] border-ink bg-paper">
         <div className="container-page grid gap-9 py-14 sm:gap-12 sm:py-24 lg:grid-cols-[1fr_1.35fr] lg:gap-14">
           <div className="lg:sticky lg:top-28 lg:self-start">
             <Tag index="05">Ready to submit?</Tag>
@@ -237,10 +237,10 @@ export function MissionChallenge({ challenge: c, builtAt }: { challenge: Challen
               Send your entry
             </h2>
             {c.submitSteps && (
-              <ol className="mt-8 border-t-2 border-brand">
+              <ol className="mt-8 border-t-[3px] border-ink">
                 {c.submitSteps.map((s, i) => (
                   <li key={s} className="flex items-center gap-4 border-b border-brand-line py-3.5 text-[17px] font-bold text-brand-ink">
-                    <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full border-2 border-brand-night bg-sun font-mono text-sm font-bold text-brand-night">
+                    <span aria-hidden className="grid size-9 shrink-0 place-items-center -rotate-3 border-[3px] border-ink bg-sun font-display text-[16px] font-black text-ink">
                       {i + 1}
                     </span>
                     {s}
@@ -256,14 +256,14 @@ export function MissionChallenge({ challenge: c, builtAt }: { challenge: Challen
             )}
           </div>
 
-          <div className="rounded-xl border-2 border-brand bg-white p-5 shadow-[6px_6px_0_var(--color-brand)] sm:p-8">
+          <div className="border-[3px] border-ink bg-white p-5 shadow-[6px_6px_0_var(--color-ink)] sm:p-8 lg:shadow-[10px_10px_0_var(--color-brand)]">
             <WhenStatus challenge={c} builtAt={builtAt} is={["active"]}>
               <MissionEntryForm challenge={c} />
             </WhenStatus>
             <WhenStatus challenge={c} builtAt={builtAt} is={["upcoming"]}>
               {REVIEW_PREVIEW ? (
                 <>
-                  <p className="mb-6 rounded-lg border-2 border-dashed border-brand/40 bg-sun-soft px-4 py-3 text-[15px] font-bold text-brand-ink">
+                  <p className="mb-6 border-[3px] border-dashed border-ink bg-sun-soft px-4 py-3 text-[15px] font-bold text-brand-ink">
                     Review preview: on the live site this form appears on {opensOn}, when the challenge opens.
                   </p>
                   <MissionEntryForm challenge={c} />
@@ -302,7 +302,7 @@ export function MissionChallenge({ challenge: c, builtAt }: { challenge: Challen
             <h2 id="closing" className="h-display text-[2.3rem] leading-[1.05] sm:text-[3.3rem]">
               {c.closing ?? "Good luck!"} <span aria-hidden>🚀🎄</span>
             </h2>
-            <a href="#enter" className="btn-primary mt-9 px-7 py-3.5 text-base">
+            <a href="#enter" className="btn-primary mt-9 px-7 py-3.5 text-[18px] [--btn-shadow:#fff]">
               Submit your entry
               <ArrowRight size={18} />
             </a>
