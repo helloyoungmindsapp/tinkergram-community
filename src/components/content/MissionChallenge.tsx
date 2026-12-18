@@ -340,7 +340,7 @@ export function MissionChallenge({ challenge: c, builtAt }: { challenge: Challen
         <div className="container-page grid items-center gap-8 py-10 sm:gap-10 sm:py-24 lg:grid-cols-[1.4fr_1fr]">
           <div>
             <h2 id="closing" className="h-display text-[2.3rem] leading-[1.05] sm:text-[3.3rem]">
-              {c.closing ?? "Good luck!"} <span aria-hidden>🚀🎄</span>
+              {c.closing ?? "Good luck!"} <span aria-hidden></span>
             </h2>
             <div className="mt-9">
               {register(
