@@ -2,7 +2,7 @@ import Link from "next/link";
 import { siteConfig } from "@/config/site";
 
 const SIZES = {
-  md: "h-10 sm:h-11", // header
+  md: "h-10 lg:h-11", // header
   lg: "h-16 sm:h-[4.5rem]", // footer, 404 page
 } as const;
 
@@ -32,9 +32,9 @@ export function Logo({
     <Link
       href={href}
       aria-label={`${siteConfig.name} home`}
-      className={`inline-flex shrink-0 items-center gap-2.5 rounded-lg sm:gap-3 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-brand ${className}`}
+      className={`inline-flex min-h-12 shrink-0 items-center gap-2.5 sm:gap-3 ${className}`}
     >
-      <span className={`relative block overflow-hidden ${SIZES[size]} ${light ? "rounded-md bg-white ring-4 ring-white" : ""}`} style={{ aspectRatio: `${artwork.width} / ${artwork.height}` }}>
+      <span className={`relative block overflow-hidden ${SIZES[size]} ${light ? "bg-white ring-4 ring-white" : ""}`} style={{ aspectRatio: `${artwork.width} / ${artwork.height}` }}>
         {/* eslint-disable-next-line @next/next/no-img-element -- vector logo shown as-is; no optimisation wanted */}
         <img
           src={src}
@@ -53,9 +53,9 @@ export function Logo({
         />
       </span>
       {withName && (
-        <span className={`flex flex-col font-display ${light ? "text-white" : "text-brand"}`} aria-hidden>
-          <span className={`leading-none font-bold tracking-[-0.01em] ${size === "md" ? "text-[1.25rem] sm:text-[1.4rem]" : "text-[1.45rem] sm:text-[1.7rem]"}`}>TinkerGram</span>
-          <span className={`mt-1 leading-none font-semibold tracking-[0.02em] ${size === "md" ? "text-[0.72rem] sm:text-[0.78rem]" : "text-[0.8rem] sm:text-[0.9rem]"}`}>Community</span>
+        <span className={`flex flex-col font-display [font-stretch:112%] ${light ? "text-white" : "text-brand"}`} aria-hidden>
+          <span className={`leading-none font-black tracking-[-0.01em] ${size === "md" ? "text-[1.05rem] min-[400px]:text-[1.2rem] lg:text-[1.35rem]" : "text-[1.45rem] sm:text-[1.7rem]"}`}>TinkerGram</span>
+          <span className={`mt-1 leading-none font-bold tracking-[0.08em] uppercase ${size === "md" ? "text-[0.62rem] lg:text-[0.7rem]" : "text-[0.72rem] sm:text-[0.8rem]"}`}>Community</span>
         </span>
       )}
     </Link>

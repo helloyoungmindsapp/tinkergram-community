@@ -19,6 +19,8 @@ export type Experience = {
   name: string;
   /** Short name for small spaces (menu chips). */
   short: string;
+  /** The one-line promise shown on the homepage collage. */
+  tagline: string;
   /** One line. */
   line: string;
   /** Three short moments: what you actually do there. */
@@ -34,6 +36,7 @@ export const experiences: Experience[] = [
     href: "/tinkering-series/",
     name: "Tinkering Series",
     short: "Tinkering",
+    tagline: "Explore. Experiment. Make.",
     line: "Experiment, explore and build things.",
     moments: ["Get hands-on with real tech", "Experiment, break it, fix it", "Build something that works"],
     media: [],
@@ -43,6 +46,7 @@ export const experiences: Experience[] = [
     href: "/challenges/",
     name: "Weekly Challenges",
     short: "Challenges",
+    tagline: "A new challenge. A new possibility.",
     line: "Open creative challenges. Solve them your way.",
     moments: ["Pick a challenge", "Make your answer: draw, build, code", "Show what you made"],
     media: [],
@@ -52,6 +56,7 @@ export const experiences: Experience[] = [
     href: "/workshops/",
     name: "Silly Idea → Startup",
     short: "Workshops",
+    tagline: "What if your silliest idea became something real?",
     line: "Offline workshops: see how odd ideas can become businesses.",
     moments: ["Bring your silliest idea", "Spot the opportunity hiding in it", "See how a startup could begin"],
     note: "In person and hands-on. You do the thinking, not the listening.",
@@ -62,6 +67,7 @@ export const experiences: Experience[] = [
     href: "/startup-irl/",
     name: "Startup IRL",
     short: "Startup IRL",
+    tagline: "A peer group for student founders.",
     line: "Meet, talk, share ideas and explore startups together.",
     moments: ["Share your startup idea", "Swap feedback and fixes", "Show your progress, learn from others"],
     note: "Not a course. Not a competition. Just students building things, together.",

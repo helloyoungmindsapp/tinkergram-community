@@ -19,7 +19,7 @@ export function Countdown({ challenge, builtAt, className = "" }: { challenge: C
           : `Open: ${plural(daysUntil(challenge.closes, now))} left`
         : "Closed";
   return (
-    <p className={`tag inline-flex rounded-md border-2 border-brand-night bg-sun px-3 py-1.5 font-bold text-brand-night ${className}`} aria-live="polite">
+    <p className={`tag inline-flex border-[3px] border-ink bg-sun px-3 py-1.5 text-ink shadow-[3px_3px_0_var(--color-ink)] ${className}`} aria-live="polite">
       {text}
     </p>
   );

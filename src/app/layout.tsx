@@ -1,14 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Fredoka, Nunito } from "next/font/google";
+import { Archivo, Nunito } from "next/font/google";
 import { siteConfig } from "@/config/site";
 import { APPS_SCRIPT_URL } from "@/lib/backend/apps-script";
 import "./globals.css";
 
-// Both self-hosted by next/font at build time (no runtime request to Google).
-// Nunito: friendly, highly readable body text. Fredoka: bold, rounded geometric display face for the
-// brand name and headings (closest web match to the TinkerGram lettering reference).
+// Both self-hosted by next/font at build time (no runtime request to Google, so the CSP stays 'self').
+// Archivo (variable weight and width): the bold, wide display face for headings, buttons and labels.
+// Nunito: friendly, highly readable body text.
 const nunito = Nunito({ subsets: ["latin"], variable: "--font-nunito", display: "swap" });
-const display = Fredoka({ subsets: ["latin"], variable: "--font-rounded", display: "swap" });
+const display = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
@@ -36,7 +36,7 @@ const CSP = [
   ...(backendOrigin ? [] : ["upgrade-insecure-requests"]),
 ].join("; ");
 
-export const viewport: Viewport = { themeColor: "#3F408C" };
+export const viewport: Viewport = { themeColor: "#FED700" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

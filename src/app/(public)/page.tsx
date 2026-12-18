@@ -1,317 +1,225 @@
 import Link from "next/link";
-import { Countdown } from "@/components/content/Countdown";
-import { ChallengeCover, HappeningCover } from "@/components/content/Covers";
-import { ChallengeStatusPill } from "@/components/content/LiveStatus";
-import { MissionArt } from "@/components/content/MissionArt";
-import { OfflineBand } from "@/components/community/OfflineBand";
-import { WhatIfGallery } from "@/components/community/WhatIfGallery";
-import { HeroWorld } from "@/components/home/HeroWorld";
-import { ExperienceArt } from "@/components/experiences/ExperienceArt";
-import { ExperienceShowcase } from "@/components/experiences/ExperienceShowcase";
+import type { CSSProperties } from "react";
+import { ChallengeRows, HappeningRow } from "@/components/content/Bulletin";
+import { ChallengeTickets } from "@/components/home/ChallengeTickets";
+import { HeroScene } from "@/components/home/HeroScene";
+import { IdeaWall } from "@/components/home/IdeaWall";
+import { WaysIn } from "@/components/home/WaysIn";
 import { PopupLink } from "@/components/join/Popups";
-import { InstagramIcon } from "@/components/ui/icons";
 import { FreeToJoin } from "@/components/ui/FreeToJoin";
-import { CropMarks, RewardTag, Ruler, Tag } from "@/components/ui/Kit";
+import { InstagramIcon } from "@/components/ui/icons";
+import { Edge, Sticker, TapeStrip } from "@/components/ui/Kit";
 import { ArrowLink, SectionHeading } from "@/components/ui/Section";
-import { ArrowRight, Bulb, Check } from "@/components/ui/glyphs";
+import { ArrowRight } from "@/components/ui/glyphs";
 import { siteConfig } from "@/config/site";
-import { challengeHref, challenges, formatChallengeDate, spotlightChallenge, statusAt } from "@/content/challenges";
-import { getExperience } from "@/content/experiences";
-import { CATEGORY_LABEL, formatDate, happeningHref, sortedHappenings } from "@/content/happenings";
-import { showCommunityPhotos } from "@/content/community";
+import { challenges } from "@/content/challenges";
+import { sortedHappenings } from "@/content/happenings";
 
-const MEMBERSHIP = ["Join every challenge", "Share what you make", "A parent or guardian stays in the loop", "No fees. No ads."];
+const PATH = [
+  { word: "Imagine", bg: "var(--color-sky)" },
+  { word: "Experiment", bg: "var(--color-tomato)" },
+  { word: "Innovate", bg: "var(--color-mint)" },
+  { word: "Start up", bg: "var(--color-sun)" },
+];
 
 export default function HomePage() {
   const builtAt = new Date().toISOString();
-  const now = new Date(builtAt);
-  const spotlight = spotlightChallenge(now);
-  const alsoOpen = challenges.filter((c) => c.slug !== spotlight?.slug && statusAt(c, now) === "active");
-  const latest = sortedHappenings().filter((h) => h.status !== "past").slice(0, 3);
-  const irl = getExperience("startup-irl");
-  const openNow = challenges.filter((c) => statusAt(c, now) === "active").length;
-  const short = { day: "numeric", month: "short" } as const;
+  const upcoming = sortedHappenings()
+    .filter((h) => h.status !== "past")
+    .reverse()
+    .slice(0, 3);
+  const { instagram } = siteConfig.social;
 
   return (
     <>
-      {/* 1. Hero: "ideas can become anything", with the mascot walking through the drawing */}
-      <section className="blueprint relative overflow-hidden">
-        <div className="container-page relative grid items-center gap-8 pt-9 pb-14 sm:gap-12 sm:pt-14 sm:pb-20 lg:grid-cols-[1.08fr_1fr] lg:gap-10 lg:pt-20 lg:pb-24">
-          <div className="animate-rise">
-            <p className="font-display text-xl font-semibold tracking-[0.01em] text-sun sm:text-[1.35rem]">{siteConfig.name}</p>
-            <h1 className="h-display mt-4 text-[2.75rem] leading-[0.95] text-white sm:mt-6 sm:text-[4.4rem] lg:text-[5rem]">
-              Got an idea? <span className="hl text-brand-night">Make something happen.</span>
+      {/* 1 · Hero */}
+      <section aria-labelledby="hero-title" className="relative overflow-hidden bg-paper">
+        <div className="container-page grid items-center gap-10 pt-8 pb-12 sm:pt-12 sm:pb-16 lg:grid-cols-12 lg:gap-10 lg:pt-16 lg:pb-20">
+          <div className="lg:col-span-6">
+            <Sticker tone="indigo" tilt={-2} className="text-[13px] tracking-[0.04em] uppercase">
+              TinkerGram Community
+            </Sticker>
+            <h1 id="hero-title" className="h-display mt-5 text-[3.1rem] sm:text-[4.6rem] lg:text-[4.3rem] xl:text-[5.1rem]">
+              Got an{" "}
+              <span className="relative inline-block -rotate-2 border-[3px] border-ink bg-sun px-2 shadow-[4px_4px_0_var(--color-ink)] sm:px-3">idea?</span>
+              <br />
+              Make something <span className="text-brand">happen.</span>
             </h1>
-            <p className="mt-5 max-w-xl text-lg leading-snug font-bold text-white/90 sm:mt-7 sm:text-[1.35rem]">
-              A community to explore ideas, experiment, create and discover where your imagination can take you.
+            <p className="mt-6 max-w-xl text-[18px] leading-relaxed font-semibold text-ink/85 sm:text-[20px]">
+              An open innovation and entrepreneurship community for school students. Tinker, take on challenges, turn silly ideas into
+              startups, and meet other young founders.
             </p>
-            <div className="mt-7 flex flex-col gap-3 sm:mt-9 sm:flex-row sm:items-center">
-              <Link href="/whats-happening/" className="btn-primary px-7 py-3.5 text-base">
-                Explore What&apos;s Happening
-                <ArrowRight size={18} />
-              </Link>
-              <PopupLink kind="membership" href="/register/" className="btn-light px-7 py-3.5 text-base">
-                Join the Community
+            <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:flex-wrap">
+              <PopupLink kind="membership" href="/register/" className="btn-primary px-7 py-3.5 text-[18px]">
+                Become a Member
+                <ArrowRight size={19} />
               </PopupLink>
+              <Link href="/whats-happening/" className="btn-secondary px-7 py-3.5 text-[18px]">
+                What&apos;s Happening
+              </Link>
             </div>
           </div>
 
-          <div className="relative -mx-3 sm:mx-auto sm:w-full sm:max-w-[38rem]">
-            <HeroWorld />
+          <div className="lg:col-span-6">
+            <HeroScene />
+            {/* the path, one step lit at a time */}
+            <ol aria-label="How an idea grows" className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:grid-cols-4 sm:gap-2">
+              {PATH.map((p, i) => (
+                <li key={p.word} className="flex">
+                  <span
+                    className="path-step tag flex min-h-11 flex-1 items-center gap-2 border-[3px] border-ink px-2.5 py-1.5 text-[14px] lg:text-[13px] xl:text-[14px]"
+                    style={{ "--i": i, "--step-bg": p.bg, backgroundColor: p.bg } as CSSProperties}
+                  >
+                    <span aria-hidden>{i + 1}</span>
+                    {p.word}
+                  </span>
+                </li>
+              ))}
+            </ol>
           </div>
         </div>
-        <Ruler light className="absolute inset-x-0 bottom-0" />
       </section>
 
-      {/* 2. Four ways in: the experiences */}
-      <section aria-labelledby="ways-in" className="overflow-hidden bg-white py-14 sm:py-20">
+      <TapeStrip />
+
+      {/* 2 · Four ways in */}
+      <section aria-labelledby="ways-title" className="bg-dots section-y bg-paper">
         <div className="container-page">
           <SectionHeading
-            id="ways-in"
-            index="01"
+            id="ways-title"
             eyebrow="Four ways in"
             title={
               <>
-                Find your way to <span className="hl text-brand-night">make something happen.</span>
+                Make things. <span className="text-brand">Start things.</span>
               </>
             }
-            intro="Build things, take on challenges, test odd ideas, meet other young founders. Jump into one, or all four."
+            intro="Four ways to take part. Try one, or try them all."
           />
-        </div>
-        <div className="mt-6 sm:mt-8">
-          <ExperienceShowcase notes={openNow ? { "weekly-challenges": `${openNow} open now` } : {}} />
+          <div className="mt-10 sm:mt-14">
+            <WaysIn builtAt={builtAt} />
+          </div>
         </div>
       </section>
 
-      {/* 3. The open challenge */}
-      {spotlight && (
-        <section aria-labelledby="spotlight" className="bg-grid-light section-y relative bg-brand-night text-white">
-          <div className="container-page">
-            <div className="grid items-center gap-9 sm:gap-14 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
-              <CropMarks light>
-                <Link href={challengeHref(spotlight.slug)} tabIndex={-1} aria-hidden className="block aspect-[16/10] overflow-hidden rounded-md sm:aspect-[4/3]">
-                  <ChallengeCover challenge={spotlight} />
-                </Link>
-              </CropMarks>
-
-              <div>
-                <Tag light index="02">
-                  Current challenge
-                </Tag>
-                <div className="mt-5 flex flex-wrap items-center gap-3">
-                  <ChallengeStatusPill challenge={spotlight} builtAt={builtAt} />
-                  {spotlight.opens && spotlight.closes && (
-                    <span className="tag text-white/70">
-                      {formatChallengeDate(spotlight.opens, short)} – {formatChallengeDate(spotlight.closes, short)}
-                    </span>
-                  )}
-                </div>
-                <h2 id="spotlight" className="h-display mt-5 text-[2.6rem] leading-[0.98] sm:text-6xl">
-                  {spotlight.title}
-                </h2>
-                {spotlight.question && <p className="mt-4 font-display text-xl font-semibold text-sun sm:text-2xl">{spotlight.question}</p>}
-                {!spotlight.missions && <p className="mt-4 max-w-xl text-[17px] leading-relaxed text-white/75">{spotlight.intro}</p>}
-
-                {spotlight.missions && (
-                  <ol className="mt-6 divide-y divide-white/15 border-y border-white/15">
-                    {spotlight.missions.map((m, i) => (
-                      <li key={m.title} className="flex items-center gap-4 py-3">
-                        <span aria-hidden className="size-12 shrink-0 overflow-hidden rounded-md ring-1 ring-white/20 sm:size-14">
-                          <MissionArt art={m.art} className="h-full w-full" />
-                        </span>
-                        <span>
-                          <span className="tag block text-sun">Mission 0{i + 1}</span>
-                          <span className="mt-0.5 block font-display text-lg font-semibold">{m.title}</span>
-                        </span>
-                      </li>
-                    ))}
-                  </ol>
-                )}
-
-                <div className="mt-7 flex flex-wrap items-center gap-3 sm:mt-9 sm:gap-4">
-                  <Link href={challengeHref(spotlight.slug)} className="btn-primary w-full px-7 py-3.5 text-base sm:w-auto">
-                    Explore Challenge
-                    <ArrowRight size={18} />
-                  </Link>
-                  {spotlight.reward && <RewardTag light>{spotlight.reward.headline}</RewardTag>}
-                  <Countdown challenge={spotlight} builtAt={builtAt} className="sm:ml-auto" />
-                </div>
-              </div>
-            </div>
-
-            {alsoOpen.length > 0 && (
-              <ul className="mt-10 grid gap-4 sm:mt-16 md:grid-cols-2">
-                {alsoOpen.map((c) => (
-                  <li key={c.slug}>
-                    <Link href={challengeHref(c.slug)} className="group flex items-center gap-5 rounded-lg border-2 border-white/20 p-3 pr-5 transition-colors hover:border-sun">
-                      <span aria-hidden className="h-16 w-24 shrink-0 overflow-hidden rounded">
-                        <ChallengeCover challenge={c} />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="tag block text-white/60">Also open now</span>
-                        <span className="h-display mt-1 block text-xl">{c.title}</span>
-                      </span>
-                      <ArrowRight size={20} className="shrink-0 text-sun transition-transform group-hover:translate-x-1" />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </section>
-      )}
-
-      {/* 4. Real student ideas */}
-      <section id="what-if" aria-labelledby="what-if-title" className="bg-grid scroll-mt-20 overflow-hidden bg-paper py-14 sm:py-20">
-        <div className="container-page flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+      {/* 3 · Current challenges */}
+      <section aria-labelledby="challenges-title" className="relative border-t-[3px] border-ink bg-grid section-y bg-white">
+        <div className="container-page">
           <SectionHeading
-            id="what-if-title"
-            index="03"
-            eyebrow="Real ideas from students"
+            id="challenges-title"
+            eyebrow="Challenges"
             title={
               <>
-                Ideas that started with a <span className="hl text-brand-night">&ldquo;what if…&rdquo;</span>
+                Pick a challenge. <span className="hl">Make your answer.</span>
               </>
             }
+            intro="Draw it, build it, code it or film it. Every challenge has its own page with the steps and how to enter."
+            link={{ href: "/challenges/", label: "All challenges" }}
           />
-          <PopupLink kind="idea" href="/submit-idea/" className="btn-primary shrink-0 self-start px-6 py-3 text-base sm:self-auto">
-            <Bulb size={20} />
-            Have an idea? Submit yours
-          </PopupLink>
-        </div>
-        <div className="mt-6 sm:mt-8">
-          <WhatIfGallery />
+          <div className="mt-10 sm:mt-14">
+            <ChallengeTickets challenges={challenges} builtAt={builtAt} />
+          </div>
         </div>
       </section>
 
-      {/* 5. Offline: real workshop photos (or the Startup IRL band until photo permission) */}
-      {showCommunityPhotos ? (
-        <OfflineBand index="04" />
-      ) : (
-      <section aria-labelledby="irl" className="bg-grid-light relative bg-brand-night py-14 text-white sm:py-20">
-        <div className="container-page grid items-center gap-8 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
-          <ExperienceArt slug="startup-irl" className="mx-auto h-auto w-full max-w-[28rem]" />
-          <div>
-            <Tag light index="04">
-              Startup IRL
-            </Tag>
-            <h2 id="irl" className="h-display mt-4 text-[2.3rem] leading-[1.02] sm:text-[3.2rem]">
-              Building something? <span className="hl text-brand-night">Meet others</span> who are too.
-            </h2>
-            <ul className="mt-6 space-y-2.5">
-              {irl.moments.map((m) => (
-                <li key={m} className="flex gap-3 text-[17px] leading-snug font-bold">
-                  <Check size={20} className="mt-0.5 shrink-0 text-sun" />
-                  {m}
-                </li>
-              ))}
-            </ul>
-            {irl.note && <p className="mt-5 text-white/75">{irl.note}</p>}
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <Link href={irl.href} className="btn-primary px-7 py-3.5 text-base">
-                Meet the builders
+      {/* 4 · Ideas that started with what if… */}
+      <section aria-labelledby="ideas-title" className="relative border-t-[3px] border-ink bg-lilac section-y">
+        <div className="container-page">
+          <SectionHeading
+            id="ideas-title"
+            eyebrow="From Silly Idea workshops"
+            title={
+              <>
+                Ideas that started with <span className="text-brand">&ldquo;what if…&rdquo;</span>
+              </>
+            }
+            intro="Real ideas from students at our workshops, in their own words and drawings. No idea is too silly to explore."
+            link={{ href: "/ideas/", label: "More from the community" }}
+          />
+          <div className="mt-8 sm:mt-12">
+            <IdeaWall />
+          </div>
+        </div>
+      </section>
+
+      {/* 5 · What's Happening */}
+      <section aria-labelledby="happening-title" className="blueprint relative border-t-[3px] border-ink section-y">
+        <div className="container-page grid gap-10 lg:grid-cols-12 lg:items-start">
+          <div className="lg:col-span-4 lg:pt-6">
+            <SectionHeading id="happening-title" eyebrow="What's Happening" title="On the board" invert intro="Challenges, workshops, events and news from the community." />
+            <div className="mt-7">
+              <Link href="/whats-happening/" className="btn-light">
+                See everything
                 <ArrowRight size={18} />
               </Link>
             </div>
           </div>
-        </div>
-      </section>
-      )}
-
-      {/* 6. What's Happening */}
-      <section aria-labelledby="happening" className="bg-grid section-y border-t-2 border-brand bg-paper">
-        <div className="container-page grid gap-8 lg:grid-cols-[1.6fr_1fr] lg:gap-14">
-          <div>
-            <SectionHeading id="happening" index="05" eyebrow="Coming up" title="Activities and workshops" link={{ href: "/whats-happening/", label: "Everything happening" }} />
-            {latest.length ? (
-              <ul className="mt-8 border-t-2 border-brand">
-                {latest.map((h) => (
-                  <li key={h.slug} className="border-b border-brand-line">
-                    <Link href={happeningHref(h.slug)} className="group grid gap-5 py-5 sm:grid-cols-[8.5rem_1fr_auto] sm:items-center sm:py-6">
-                      <span aria-hidden className="hidden aspect-[4/3] overflow-hidden rounded-md sm:block">
-                        <HappeningCover category={h.category} image={h.image} />
-                      </span>
-                      <span>
-                        <span className="tag flex flex-wrap gap-x-3 text-brand-muted">
-                          <span className="text-brand">{CATEGORY_LABEL[h.category]}</span>
-                          {h.date && <time dateTime={h.date}>{formatDate(h.date, h.endDate)}</time>}
-                          {h.draft && <span className="text-danger">Draft · awaiting approval</span>}
-                        </span>
-                        <span className="h-display mt-1.5 block text-2xl text-brand group-hover:underline group-hover:decoration-sun group-hover:decoration-[3px] group-hover:underline-offset-4">
-                          {h.title}
-                        </span>
-                        <span className="mt-1.5 line-clamp-2 block text-[15.5px] leading-relaxed text-brand-ink/75">{h.summary}</span>
-                      </span>
-                      <ArrowRight size={22} className="hidden text-brand transition-transform group-hover:translate-x-1 sm:block" />
-                    </Link>
-                  </li>
+          <div className="relative lg:col-span-8">
+            <div className="relative rotate-[0.6deg] border-[3px] border-ink bg-sun p-4 text-ink shadow-[6px_6px_0_var(--color-ink)] sm:p-7 lg:shadow-[10px_10px_0_var(--color-ink)]">
+              <span aria-hidden className="absolute -top-3 left-10 h-6 w-24 -rotate-6 border-2 border-ink bg-white" />
+              <span aria-hidden className="absolute -top-3 right-10 h-6 w-24 rotate-6 border-2 border-ink bg-white" />
+              <p className="tag flex items-center justify-between border-b-[3px] border-ink pb-3">
+                <span>Community board</span>
+                <span aria-hidden>✶ ✶ ✶</span>
+              </p>
+              <ul>
+                <ChallengeRows challenges={challenges} builtAt={builtAt} />
+                {upcoming.map((h) => (
+                  <HappeningRow key={h.slug} item={h} />
                 ))}
               </ul>
-            ) : (
-              <p className="mt-8 border-y-2 border-brand py-6 text-lg leading-relaxed font-semibold text-brand-ink/85">
-                Events and news land here first. Follow us on Instagram so you don&apos;t miss a thing.
-              </p>
-            )}
+              <div className="mt-2 flex flex-col gap-4 border-t-[3px] border-dashed border-ink pt-5 sm:flex-row sm:items-center sm:justify-between">
+                <p className="max-w-md text-[16px] leading-snug font-bold">Next workshop dates land here and on Instagram first.</p>
+                <a href={instagram.url} target="_blank" rel="noopener noreferrer" className="btn-secondary shrink-0">
+                  <InstagramIcon size={19} />
+                  {instagram.handle}
+                  <span className="sr-only">(opens in a new tab)</span>
+                </a>
+              </div>
+            </div>
           </div>
-
-          <a
-            href={siteConfig.social.instagram.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group blueprint relative flex items-center gap-5 overflow-hidden rounded-xl p-5 sm:p-7 lg:mt-[6.5rem] lg:min-h-72 lg:flex-col lg:items-start lg:justify-between lg:p-8"
-          >
-            <span className="grid size-14 shrink-0 place-items-center rounded-lg bg-sun text-brand-night">
-              <InstagramIcon size={28} />
-            </span>
-            <span>
-              <span className="tag block text-sun">Follow the action</span>
-              <span className="h-display mt-1.5 block text-2xl lg:text-3xl">See it first on Instagram</span>
-              <span className="mt-2 inline-flex items-center gap-2 font-extrabold lg:mt-4 text-white underline decoration-sun decoration-[3px] underline-offset-[6px]">
-                {siteConfig.social.instagram.handle}
-                <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
-              </span>
-            </span>
-            <span className="sr-only">(opens in a new tab)</span>
-          </a>
         </div>
       </section>
 
-      {/* 7. Join */}
-      <section aria-labelledby="join" className="blueprint relative overflow-hidden">
-        <div className="container-page grid items-center gap-12 py-14 sm:py-20 lg:grid-cols-[1.4fr_1fr] lg:py-28">
-          <div>
-            <div className="flex items-end justify-between gap-3">
-              <div>
-                <Tag light index="06">
-                  Become a member
-                </Tag>
-                <h2 id="join" className="h-display mt-5 text-[2.4rem] leading-[0.98] sm:text-6xl">
-                  Your ideas deserve a <span className="hl text-brand-night">community.</span>
-                </h2>
-              </div>
-              <FreeToJoin className="w-24 shrink-0 sm:w-32 lg:hidden" />
-            </div>
-            <ul className="mt-7 grid gap-x-8 gap-y-3 sm:mt-9 sm:grid-cols-2">
-              {MEMBERSHIP.map((m) => (
-                <li key={m} className="flex gap-3 text-[16.5px] leading-snug font-bold">
-                  <Check size={20} className="mt-0.5 shrink-0 text-sun" />
-                  {m}
-                </li>
-              ))}
+      {/* 6 · Become a Member */}
+      <section aria-labelledby="join-title" className="relative overflow-hidden border-t-[3px] border-ink bg-sun">
+        <Edge kind="zig" color="text-brand" flip className="absolute inset-x-0 top-0" />
+        <div className="container-page grid items-center gap-8 pt-16 pb-14 sm:pt-20 sm:pb-20 lg:grid-cols-12">
+          <div className="order-2 lg:order-1 lg:col-span-8">
+            <h2 id="join-title" className="h-display text-[2.9rem] sm:text-[4.2rem] lg:text-[5rem]">
+              Join the community. <span className="inline-block -rotate-1 bg-ink px-2 text-sun">It&apos;s free.</span>
+            </h2>
+            <ul className="mt-7 flex flex-wrap gap-3 sm:gap-4">
+              <li>
+                <Sticker tone="white" tilt={-3} className="text-[16px]">
+                  Free
+                </Sticker>
+              </li>
+              <li>
+                <Sticker tone="mint" tilt={2} className="text-[16px]">
+                  About 2 minutes
+                </Sticker>
+              </li>
+              <li>
+                <Sticker tone="sky" tilt={-1.5} className="text-[16px]">
+                  A parent or guardian signs you up
+                </Sticker>
+              </li>
             </ul>
-            <div className="mt-8 flex flex-col gap-3 sm:mt-10 sm:flex-row sm:items-center">
-              <PopupLink kind="membership" href="/register/" className="btn-primary px-7 py-3.5 text-base">
+            <p className="mt-6 max-w-xl text-[18px] leading-relaxed font-semibold text-ink/85">
+              Members hear first about new challenges, workshops and meetups.
+            </p>
+            <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center">
+              <PopupLink kind="membership" href="/register/" className="btn-indigo px-8 py-4 text-[19px] [--btn-shadow:var(--color-ink)]">
                 Become a Member
-                <ArrowRight size={18} />
+                <ArrowRight size={20} />
               </PopupLink>
-              <ArrowLink href="/register/" invert className="sm:ml-4">
-                How it works
-              </ArrowLink>
+              <ArrowLink href="/privacy/" onSun>How we look after your details</ArrowLink>
             </div>
-            <p className="mt-5 text-sm text-white/70">A parent or guardian signs you up. Takes about 2 minutes.</p>
           </div>
-          <div className="hidden justify-center lg:flex">
-            <FreeToJoin className="w-64" />
+          <div className="order-1 flex justify-center lg:order-2 lg:col-span-4">
+            <div className="w-40 rotate-2 sm:w-52 lg:w-64">
+              <FreeToJoin className="h-auto w-full" label="" />
+            </div>
           </div>
         </div>
       </section>

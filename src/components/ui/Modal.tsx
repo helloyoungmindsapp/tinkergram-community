@@ -96,7 +96,7 @@ export function Modal({
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-stretch justify-center sm:items-center sm:p-6">
-      <div aria-hidden className="absolute inset-0 animate-fade bg-brand-night/70" />
+      <div aria-hidden className="absolute inset-0 animate-fade bg-ink/70" />
       <div
         ref={panelRef}
         role="dialog"
@@ -104,15 +104,15 @@ export function Modal({
         aria-labelledby={titleId}
         aria-describedby={description ? descId : undefined}
         tabIndex={-1}
-        className="relative flex h-dvh w-full animate-pop flex-col overflow-hidden bg-white outline-none sm:h-auto sm:max-h-[calc(100dvh-3rem)] sm:max-w-2xl sm:rounded-xl sm:border-2 sm:border-brand-night sm:shadow-[8px_8px_0_var(--color-brand-night)]"
+        className="relative flex h-dvh w-full animate-pop flex-col overflow-hidden bg-paper outline-none sm:h-auto sm:max-h-[calc(100dvh-3rem)] sm:max-w-2xl sm:border-[3px] sm:border-ink sm:shadow-[10px_10px_0_var(--color-sun)]"
       >
-        <div className="blueprint relative flex items-start justify-between gap-4 border-b-4 border-sun px-5 pt-6 pb-5 sm:px-9 sm:pt-8 sm:pb-6">
+        <div className="relative flex items-start justify-between gap-4 border-b-[3px] border-ink bg-sun px-5 pt-5 pb-5 sm:px-9 sm:pt-7 sm:pb-6">
           <div>
-            <h2 id={titleId} className="h-display text-[1.85rem] leading-tight text-white sm:text-[2.2rem]">
+            <h2 id={titleId} className="h-display text-[1.9rem] text-ink sm:text-[2.4rem]">
               {title}
             </h2>
             {description && (
-              <p id={descId} className="mt-2 max-w-md text-[15.5px] leading-relaxed text-white/80">
+              <p id={descId} className="mt-2 max-w-md text-[16px] leading-relaxed font-semibold text-ink/85">
                 {description}
               </p>
             )}
@@ -120,7 +120,7 @@ export function Modal({
           <button
             type="button"
             onClick={onClose}
-            className="-mr-1 grid h-11 w-11 shrink-0 place-items-center rounded-[10px] border-2 border-white/50 text-white transition-colors hover:border-white hover:bg-white/10 focus-visible:outline-3 focus-visible:outline-sun"
+            className="btn-secondary -mr-1 size-12 shrink-0 p-0"
             aria-label="Close"
           >
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden>

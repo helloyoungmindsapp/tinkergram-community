@@ -22,7 +22,7 @@ export function TextField({ label, name, error, hint, optional, id: idProp, clas
     <div className={className}>
       <label htmlFor={id} className="field-label">
         {label}
-        {optional && <span className="ml-1.5 text-sm font-semibold text-brand-muted">(optional)</span>}
+        {optional && <span className="ml-2 inline-block border-2 border-ink bg-white px-1.5 align-middle font-display text-[11px] font-extrabold tracking-wide text-ink uppercase">Optional</span>}
       </label>
       <input
         id={id}
@@ -48,19 +48,19 @@ export function TextField({ label, name, error, hint, optional, id: idProp, clas
 
 export function Alert({ tone, children, title }: { tone: "error" | "success" | "info"; children: ReactNode; title?: string }) {
   const styles = {
-    error: "border-danger/30 bg-danger-soft text-danger",
-    success: "border-success/30 bg-success-soft text-success",
-    info: "border-brand-line bg-brand-soft text-brand-ink",
+    error: "bg-danger-soft",
+    success: "bg-mint",
+    info: "bg-lilac",
   }[tone];
   return (
-    <div role={tone === "error" ? "alert" : "status"} className={`rounded-lg border-2 border-l-[6px] px-4 py-3 text-[15px] leading-relaxed ${styles}`}>
-      {title && <p className="font-extrabold">{title}</p>}
+    <div role={tone === "error" ? "alert" : "status"} className={`border-[3px] border-ink px-4 py-3 text-[16px] leading-relaxed text-ink shadow-[4px_4px_0_var(--color-ink)] ${styles}`}>
+      {title && <p className="font-display font-extrabold">{title}</p>}
       <div className={title ? "mt-1" : ""}>{children}</div>
     </div>
   );
 }
 
-export function SubmitButton({ pending, children, pendingText, className = "btn-primary w-full py-3.5 text-base" }: { pending: boolean; children: ReactNode; pendingText: string; className?: string }) {
+export function SubmitButton({ pending, children, pendingText, className = "btn-primary w-full py-3.5 text-[17px]" }: { pending: boolean; children: ReactNode; pendingText: string; className?: string }) {
   return (
     <button type="submit" className={className} disabled={pending} aria-busy={pending}>
       {pending && (
