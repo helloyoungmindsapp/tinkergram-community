@@ -408,6 +408,59 @@ body {
   }
 }
 
+/* Hero (HeroScene.tsx). The mascot walks the dashed path carrying its sign: stops at the marble run for a
+   hop, at the idea board for a lean, walks to the far end and back. Positions in cqw (the drawing is a size
+   container, 100cqw wide; the mascot is 14cqw), so it stays inside the drawing at every width. It always faces
+   forward, so the sign stays readable (never mirrored). The sign sway and wave come from .ftj-* above. */
+.scene-mascot {
+  transform: translateX(1cqw);
+  animation: scene-route 26s ease-in-out infinite;
+  will-change: transform;
+}
+.scene-mascot-step {
+  transform-origin: 50% 100%;
+  animation: scene-step 26s ease-in-out infinite;
+}
+@keyframes scene-route {
+  0%, 6% { transform: translateX(1cqw); }
+  20%, 30% { transform: translateX(28cqw); }
+  46%, 56% { transform: translateX(57cqw); }
+  68%, 74% { transform: translateX(85cqw); }
+  98%, 100% { transform: translateX(1cqw); }
+}
+/* a bob while walking, a hop at the marble run, a lean at the idea board */
+@keyframes scene-step {
+  0%, 6%, 20%, 23%, 27%, 30%, 46%, 56%, 68%, 74%, 98%, 100% { translate: 0 0; rotate: 0deg; }
+  9%, 13%, 17%, 34%, 38%, 42%, 60%, 64%, 78%, 82%, 86%, 90%, 94% { translate: 0 -0.5cqw; rotate: 0deg; }
+  11%, 15%, 36%, 40%, 62%, 66%, 80%, 84%, 88%, 92%, 96% { translate: 0 0; rotate: 0deg; }
+  24.5% { translate: 0 -3.2cqw; rotate: 0deg; }
+  28.5% { translate: 0 -2cqw; rotate: 0deg; }
+  49%, 53% { translate: 0 0; rotate: 5deg; }
+}
+/* the marble rolls down the zigzag ramps into the cup, then a new one starts */
+.scene-marble {
+  animation: scene-marble 7s ease-in infinite;
+}
+@keyframes scene-marble {
+  0%, 8% { transform: translate(0, 0); opacity: 1; }
+  28% { transform: translate(66px, 8px); }
+  32% { transform: translate(80px, 19px); }
+  52% { transform: translate(8px, 29px); }
+  56% { transform: translate(-6px, 42px); }
+  76% { transform: translate(66px, 51px); }
+  84% { transform: translate(110px, 54px); opacity: 1; }
+  88%, 96% { transform: translate(110px, 54px); opacity: 0; }
+  100% { transform: translate(0, 0); opacity: 0; }
+}
+/* the idea bulb lights up now and then */
+.scene-bulb {
+  animation: scene-bulb 3s steps(1) infinite;
+}
+@keyframes scene-bulb {
+  0%, 60% { fill: #fed700; }
+  70%, 100% { fill: #ffffff; }
+}
+
 /* Stickers wobble on hover (mouse only). */
 @media (hover: hover) {
   .wobble:hover {
@@ -459,6 +512,10 @@ body {
   .ftj-sign,
   .ftj-wave,
   .ftj-eyes,
+  .scene-mascot,
+  .scene-mascot-step,
+  .scene-marble,
+  .scene-bulb,
   .marquee-track,
   .tape-track {
     animation: none !important;

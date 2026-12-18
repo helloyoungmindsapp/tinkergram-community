@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { EventCards } from "@/components/content/EventCards";
 import { ExperiencePair } from "@/components/home/ExperiencePair";
-import { HeroImage } from "@/components/home/HeroImage";
+import { HeroScene } from "@/components/home/HeroScene";
 import { PopupLink } from "@/components/join/Popups";
 import { FreeToJoin } from "@/components/ui/FreeToJoin";
 import { Edge, Sticker, TapeStrip } from "@/components/ui/Kit";
@@ -43,7 +43,7 @@ export default function HomePage() {
           </div>
 
           <div className="min-w-0 lg:col-span-6">
-            <HeroImage />
+            <HeroScene />
           </div>
         </div>
       </section>

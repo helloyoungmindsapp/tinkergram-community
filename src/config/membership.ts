@@ -1,3 +1,5 @@
+import { BACKEND_UPDATED } from "@/config/flags";
+
 /**
  * Membership rules shared by the registration form (client) and the Apps Script backend (apps-script/Config.js must match).
  * Contains no secrets, so it is safe to import anywhere.
@@ -32,6 +34,29 @@ export const CALLING_CODES = [
   "+966", "+967", "+968", "+970", "+971", "+972", "+973", "+974", "+975", "+976", "+977", "+992", "+993",
   "+994", "+995", "+996", "+998"
 ] as const;
+
+/** The 11 countries the live V1 backend accepts (its COUNTRY_CODES), India first. +1 is the USA and Canada. */
+export const LIVE_BACKEND_COUNTRIES = [
+  { code: "+91", iso2: "in" },
+  { code: "+971", iso2: "ae" },
+  { code: "+966", iso2: "sa" },
+  { code: "+974", iso2: "qa" },
+  { code: "+965", iso2: "kw" },
+  { code: "+968", iso2: "om" },
+  { code: "+973", iso2: "bh" },
+  { code: "+65", iso2: "sg" },
+  { code: "+1", iso2: "us" },
+  { code: "+1", iso2: "ca" },
+  { code: "+44", iso2: "gb" },
+  { code: "+61", iso2: "au" },
+] as const;
+
+/** Calling codes the forms accept: every country once the backend update is live (BACKEND_UPDATED), else the 11. */
+export const PHONE_CODES: readonly [string, ...string[]] = BACKEND_UPDATED
+  ? CALLING_CODES
+  : (Array.from(new Set(LIVE_BACKEND_COUNTRIES.map((c) => c.code))) as [string, ...string[]]);
+/** intl-tel-input `onlyCountries`: null shows every country. */
+export const PHONE_COUNTRIES: string[] | null = BACKEND_UPDATED ? null : LIVE_BACKEND_COUNTRIES.map((c) => c.iso2);
 
 /** 28 states and 8 union territories of India. */
 export const INDIAN_STATES = [

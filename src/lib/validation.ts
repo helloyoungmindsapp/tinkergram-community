@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { FORM_CONTRACT } from "@/config/flags";
+import { BACKEND_UPDATED, FORM_CONTRACT } from "@/config/flags";
 import { IDEA_DESCRIPTION, IDEA_TITLE_MAX } from "@/config/ideas";
-import { CALLING_CODES, PARENT_EXPECTATIONS_MAX, STATE_OPTIONS, STUDENT_AGE } from "@/config/membership";
+import { PARENT_EXPECTATIONS_MAX, PHONE_CODES, STATE_OPTIONS, STUDENT_AGE } from "@/config/membership";
 
 /**
  * Validation schemas used in the browser for instant feedback. The backend (apps-script/Validation.js)
@@ -49,7 +49,7 @@ const freeText = (max: number, tooLong: string) =>
     .transform((s) => s.replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").trim())
     .pipe(z.string().max(max, tooLong));
 
-const countryCodeSchema = z.enum(CALLING_CODES, { error: "Please choose a country." });
+const countryCodeSchema = z.enum(PHONE_CODES, { error: "Please choose a country." });
 /** IntlPhoneInput's verdict for the selected country ("" when valid or not known yet). */
 const phoneCheckSchema = z.string().optional();
 
@@ -79,7 +79,8 @@ export const membershipSchema = z
     // Optional since Dec 2026, on its own rather than through FORM_CONTRACT (ideas keep their contract).
     // Needs the backend change "v1-2026-12-18-optional-email"; an older backend answers a blank email with a
     // field error under the email box, so the form never fails silently.
-    guardianEmail: optionalEmailSchema,
+    // Required until the backend update is live (BACKEND_UPDATED); the live V1 backend rejects a blank email.
+    guardianEmail: BACKEND_UPDATED ? optionalEmailSchema : emailSchema,
     countryCode: countryCodeSchema,
     phoneCheck: phoneCheckSchema,
     phone: z.string({ error: "Please enter a phone number." }).trim().min(1, "Please enter a phone number.").max(20),

@@ -96,7 +96,7 @@ export function WaysIn({ builtAt }: { builtAt: string }) {
           <span aria-hidden className="absolute top-3 left-3 hidden size-4 rounded-full sm:block border-[3px] border-ink bg-tomato" />
           <span aria-hidden className="absolute top-3 right-3 hidden size-4 rounded-full sm:block border-[3px] border-ink bg-tomato" />
           <p className="tag hidden text-center sm:block">Now on the wall</p>
-          <p aria-hidden className="h-display mt-3 hidden border-y-[3px] border-ink py-3 text-center text-[1.8rem] leading-[0.9] sm:block sm:text-[3.2rem]">
+          <p aria-hidden className="h-display mt-3 hidden border-y-[3px] border-ink py-3 text-center text-[1.8rem] leading-[0.9] sm:block sm:text-[3.2rem] lg:text-[2.5rem] xl:text-[3.2rem]">
             THIS WEEK&apos;S
             <br />
             CHALLENGE

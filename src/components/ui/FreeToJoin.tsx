@@ -1,74 +1,78 @@
 /**
- * The TinkerGram mascot: the little cardboard tinkerer robot with its FREE TO JOIN sign, redrawn for the
- * "idea zine" style: 4px black outlines, flat fills, a hard offset shadow, no gradients.
- * Same character as before (box body with a dial, screen face, bulb antenna, the sign on a pole, a waving
- * arm). Motion (globals.css, .ftj-*): the sign sways, the free arm waves, the eyes blink. Still for reduced motion.
+ * The TinkerGram mascot, exactly as on the live site (tinkergram.org, `site` 37cb140): a small tinkerer robot, built from the same thick-outlined shapes as the blueprint
+ * drawings, holding up a hand-lettered yellow sign and waving. Works on white, indigo and night.
+ * Motion (globals.css, .ftj-*): the sign sways on its pole, the free arm waves, the eyes blink now and then.
+ * All of it stops for prefers-reduced-motion.
+ * Transparent: no background shape, so it can walk over any drawing (HeroScene).
  */
-const INK = "#111111";
+const NIGHT = "#1D1E4A";
 const INDIGO = "#3F408C";
 const SUN = "#FED700";
 const WHITE = "#FFFFFF";
-const KRAFT = "#E8C39A";
 
 export function FreeToJoin({ className = "", label = "TinkerGram mascot holding a Free to join sign" }: { className?: string; label?: string }) {
   return (
-    <svg viewBox="0 0 220 240" className={className} {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })} xmlns="http://www.w3.org/2000/svg" strokeLinecap="round" strokeLinejoin="round">
-      {/* hard ground shadow */}
-      <rect x="66" y="224" width="96" height="9" fill={INK} />
+    <svg
+      viewBox="0 0 220 240"
+      className={className}
+      {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}
+      xmlns="http://www.w3.org/2000/svg"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {/* ground shadow */}
+      <ellipse cx="112" cy="229" rx="56" ry="6" fill={NIGHT} opacity="0.28" />
 
       {/* sign on its pole: sways from the hand */}
       <g className="ftj-sign">
-        <path d="M164 62 V196" stroke={INK} strokeWidth="7" />
+        <path d="M164 62 V196" stroke={NIGHT} strokeWidth="6" />
         <g transform="rotate(-6 166 36)">
-          <rect x="121" y="11" width="100" height="62" fill={INK} />
-          <rect x="114" y="4" width="100" height="62" fill={SUN} stroke={INK} strokeWidth="4" />
-          <rect x="122" y="-1" width="28" height="12" fill={WHITE} stroke={INK} strokeWidth="2.5" transform="rotate(-8 136 5)" />
-          <text x="164" y="39" textAnchor="middle" fill={INK} className="font-display" fontSize="30" fontWeight="900" style={{ fontStretch: "118%" }}>
+          <rect x="116" y="6" width="100" height="62" rx="6" fill={SUN} stroke={NIGHT} strokeWidth="4" />
+          <rect x="124" y="1" width="26" height="11" fill={WHITE} stroke={NIGHT} strokeWidth="2" opacity="0.95" transform="rotate(-8 137 6)" />
+          <text x="166" y="40" textAnchor="middle" fill={NIGHT} className="font-display" fontSize="31" fontWeight="700" letterSpacing="0.5">
             FREE
           </text>
-          <text x="164" y="57" textAnchor="middle" fill={INK} className="font-display" fontSize="13" fontWeight="800" letterSpacing="1.5" style={{ fontStretch: "110%" }}>
+          <text x="166" y="58" textAnchor="middle" fill={INDIGO} className="font-mono" fontSize="12" fontWeight="700" letterSpacing="2.5">
             TO JOIN
           </text>
+          <circle cx="164" cy="64" r="3" fill={NIGHT} />
         </g>
       </g>
 
       {/* legs and feet */}
-      <rect x="92" y="196" width="12" height="22" fill={INK} />
-      <rect x="119" y="196" width="12" height="22" fill={INK} />
-      <rect x="82" y="212" width="26" height="11" fill={INK} />
-      <rect x="114" y="212" width="26" height="11" fill={INK} />
+      <rect x="92" y="196" width="11" height="22" rx="3" fill={NIGHT} />
+      <rect x="119" y="196" width="11" height="22" rx="3" fill={NIGHT} />
+      <rect x="84" y="213" width="23" height="10" rx="5" fill={NIGHT} />
+      <rect x="115" y="213" width="23" height="10" rx="5" fill={NIGHT} />
 
       {/* body: a cardboard box with a dial */}
-      <rect x="77" y="139" width="78" height="68" fill={INK} />
-      <rect x="72" y="134" width="78" height="68" fill={KRAFT} stroke={INK} strokeWidth="4" />
-      <path d="M72 150 H150" stroke={INK} strokeWidth="3" />
-      <path d="M100 134 V150" stroke={INK} strokeWidth="3" />
-      <circle cx="111" cy="176" r="12" fill={SUN} stroke={INK} strokeWidth="4" />
-      <path d="M111 176 L118 169" stroke={INK} strokeWidth="3.5" />
-      <rect x="132" y="186" width="9" height="9" fill={INDIGO} stroke={INK} strokeWidth="2.5" />
+      <rect x="72" y="134" width="78" height="68" rx="12" fill={WHITE} stroke={NIGHT} strokeWidth="4" />
+      <path d="M84 146 H104" stroke={NIGHT} strokeWidth="3" opacity="0.35" />
+      <circle cx="111" cy="174" r="11" fill={SUN} stroke={NIGHT} strokeWidth="3.5" />
+      <path d="M111 174 L117 168" stroke={NIGHT} strokeWidth="3" />
+      <circle cx="137" cy="190" r="3" fill={INDIGO} />
 
       {/* arm holding the pole */}
-      <path d="M148 158 Q158 160 164 150" stroke={INK} strokeWidth="9" fill="none" />
-      <circle cx="164" cy="150" r="8" fill={WHITE} stroke={INK} strokeWidth="4" />
+      <path d="M148 156 Q158 158 164 150" stroke={NIGHT} strokeWidth="8" fill="none" />
+      <circle cx="164" cy="150" r="7.5" fill={WHITE} stroke={NIGHT} strokeWidth="3.5" />
 
       {/* waving arm */}
       <g className="ftj-wave">
-        <path d="M74 158 Q58 152 52 132" stroke={INK} strokeWidth="9" fill="none" />
-        <circle cx="51" cy="128" r="8" fill={WHITE} stroke={INK} strokeWidth="4" />
-        <path d="M35 117 l-7 -5 M33 132 h-9 M40 104 l-3 -8" stroke={INK} strokeWidth="4" />
+        <path d="M74 156 Q58 150 52 132" stroke={NIGHT} strokeWidth="8" fill="none" />
+        <circle cx="51" cy="128" r="7.5" fill={WHITE} stroke={NIGHT} strokeWidth="3.5" />
+        <path d="M36 118 l-6 -5 M34 132 h-8 M40 106 l-3 -7" stroke={SUN} strokeWidth="3.5" />
       </g>
 
       {/* head with a screen face */}
-      <path d="M111 88 V70" stroke={INK} strokeWidth="4.5" />
-      <circle cx="111" cy="64" r="7.5" fill={SUN} stroke={INK} strokeWidth="4" />
-      <rect x="82" y="91" width="68" height="52" fill={INK} />
-      <rect x="77" y="86" width="68" height="52" fill={WHITE} stroke={INK} strokeWidth="4" />
-      <rect x="86" y="95" width="50" height="34" fill={INDIGO} stroke={INK} strokeWidth="3" />
+      <path d="M111 88 V70" stroke={NIGHT} strokeWidth="4" />
+      <circle cx="111" cy="65" r="6.5" fill={SUN} stroke={NIGHT} strokeWidth="3.5" className="ftj-bulb" />
+      <rect x="77" y="86" width="68" height="52" rx="14" fill={WHITE} stroke={NIGHT} strokeWidth="4" />
+      <rect x="86" y="95" width="50" height="34" rx="9" fill={INDIGO} />
       <g className="ftj-eyes">
-        <rect x="98" y="103" width="8" height="12" fill={SUN} />
-        <rect x="117" y="103" width="8" height="12" fill={SUN} />
+        <rect x="98" y="103" width="8" height="12" rx="4" fill={SUN} />
+        <rect x="117" y="103" width="8" height="12" rx="4" fill={SUN} />
       </g>
-      <path d="M101 120 Q111 127 121 120" stroke={SUN} strokeWidth="4" fill="none" />
+      <path d="M101 120 Q111 127 121 120" stroke={SUN} strokeWidth="3.5" fill="none" />
     </svg>
   );
 }

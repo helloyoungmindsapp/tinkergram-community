@@ -28,6 +28,19 @@ The journey every page supports: **Discover → Explore → Participate → Crea
 | Forms | Membership and idea forms, as popups and as full pages, posting to the Apps Script backend (`src/lib/backend`) |
 | Build | Next.js 16 static export, GitHub Pages via `.github/workflows/deploy.yml` on the `site` branch, CSP in a `<meta>` tag |
 
+## Update 9 (19 December 2026): "ideas in action" hero, live mascot, release switch
+
+- **Hero** (`src/components/home/HeroScene.tsx`): a redesign of the first zine hero (301c943) with the same frame,
+  yellow header (`ideas-in-action.zine`), graph paper, numbered circles, arrows, characters and layout. New scenes:
+  1 a "what if…?" thought bubble of doodles, 2 testing a cardboard marble run, 3 a friend adding to the idea board
+  ("yes, and…"), 4 the student-run Idea Swap. Replaces the "Collaborative Ideas in Motion" picture (removed).
+- **Mascot** (`FreeToJoin.tsx`): the live site's artwork again (37cb140), transparent SVG with no background
+  shape. In the hero it walks the dashed path with its sign (hop at the marble run, lean at the idea board), never
+  mirrored, and stays inside the drawing (cqw). Still for reduced motion.
+- **`NEXT_PUBLIC_BACKEND_UPDATED`** (repository variable `BACKEND_UPDATED`, unset by default): until the backend
+  update is deployed, the membership form requires the guardian email and the phone field offers the 11 countries
+  the live backend accepts. Set it to `1` after `v1-2026-12-19-intl-phone` is live.
+
 ## Update 8 (19 December 2026): phone numbers from every country, 2027 Upgrade image
 
 - **Phone field** (`src/components/forms/IntlPhoneInput.tsx`, used by `PhoneField` in every form: membership,

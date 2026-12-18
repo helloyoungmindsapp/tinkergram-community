@@ -2,7 +2,8 @@
 
 import "intl-tel-input/styles";
 import { useEffect, useRef, useState } from "react";
-import type { Iti } from "intl-tel-input";
+import type { Iso2, Iti } from "intl-tel-input";
+import { PHONE_COUNTRIES } from "@/config/membership";
 
 /**
  * Phone number with a searchable country list (flag, name, calling code), every country, India first and
@@ -64,6 +65,8 @@ export function IntlPhoneInput({
         const iti = intlTelInput(input, {
           initialCountry: "in",
           countryOrder: ["in"],
+          // Every country once the backend update is live; until then the 11 the live backend accepts.
+          onlyCountries: PHONE_COUNTRIES as Iso2[] | null,
           separateDialCode: true,
           countrySearch: true,
           formatAsYouType: true,

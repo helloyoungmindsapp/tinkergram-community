@@ -45,6 +45,9 @@ jobs:
           # Members-only challenge entries (default on when unset). Set the variable to "0" only if the backend's
           # Ideas sheet is not migrated to the V1 columns yet; see src/config/flags.ts.
           NEXT_PUBLIC_MEMBER_ENTRIES: ${{ vars.MEMBER_ENTRIES }}
+          # Leave unset until the backend update v1-2026-12-19-intl-phone is live; then "1" makes the guardian
+          # email optional and offers every country in the phone field. See src/config/flags.ts.
+          NEXT_PUBLIC_BACKEND_UPDATED: ${{ vars.BACKEND_UPDATED }}
           CHALLENGE_CHRISTMAS_2050_URL: ${{ vars.CHALLENGE_CHRISTMAS_2050_URL }}
           CHALLENGE_2027_UPGRADE_URL: ${{ vars.CHALLENGE_2027_UPGRADE_URL }}
           CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}

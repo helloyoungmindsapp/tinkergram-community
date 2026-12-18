@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { BACKEND_UPDATED } from "@/config/flags";
 import { INDIAN_STATES, OUTSIDE_INDIA, PARENT_EXPECTATIONS_MAX, STUDENT_AGE } from "@/config/membership";
 import { backend, type MembershipInput } from "@/lib/backend";
 import { fieldErrors, membershipSchema } from "@/lib/validation";
@@ -138,7 +139,11 @@ export function MembershipForm({
         />
       </Group>
 
-      <Group step={2} title="Parent or guardian" description="A parent or guardian registers the student. Only the phone number is needed to reach you.">
+      <Group step={2} title="Parent or guardian" description={
+          BACKEND_UPDATED
+            ? "A parent or guardian registers the student. Only the phone number is needed to reach you."
+            : "A parent or guardian registers the student. We'll use the phone number or email to reach you."
+        }>
         <TextField label="Parent / guardian name" name="guardianName" autoComplete="name" required maxLength={120} error={errors.guardianName} />
         <PhoneField
           label="Phone number"
@@ -152,9 +157,10 @@ export function MembershipForm({
           type="email"
           autoComplete="email"
           inputMode="email"
-          optional
+          optional={BACKEND_UPDATED}
+          required={!BACKEND_UPDATED}
           maxLength={254}
-          hint="Leave it empty if you don't use email. We'll contact you by phone."
+          hint={BACKEND_UPDATED ? "Leave it empty if you don't use email. We'll contact you by phone." : "We only use it to contact you about TinkerGram, and never show it."}
           error={errors.guardianEmail}
         />
       </Group>
