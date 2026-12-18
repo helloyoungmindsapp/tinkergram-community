@@ -1,7 +1,7 @@
 "use client";
 
 import { useNow } from "@/components/content/LiveStatus";
-import { ChallengeTicket } from "@/components/home/ChallengeTickets";
+import { EventCard } from "@/components/content/EventCards";
 import { PopupLink } from "@/components/join/Popups";
 import { Bulb, Calendar, Trophy } from "@/components/ui/glyphs";
 import { EmptyState, SectionHeading } from "@/components/ui/Section";
@@ -10,10 +10,10 @@ import { challenges, statusAt, type Challenge } from "@/content/challenges";
 
 function Tickets({ list, now }: { list: Challenge[]; now: Date }) {
   return (
-    <ul className="grid gap-8 sm:gap-10">
+    <ul className="grid gap-8 lg:grid-cols-2 lg:gap-10">
       {list.map((c, i) => (
-        <li key={c.slug} className={i % 2 ? "lg:ml-12 lg:rotate-[0.5deg]" : "lg:mr-12 lg:-rotate-[0.5deg]"}>
-          <ChallengeTicket challenge={c} now={now} />
+        <li key={c.slug} className="min-w-0">
+          <EventCard c={c} now={now} tilt={i % 2 ? 0.6 : -0.6} />
         </li>
       ))}
     </ul>

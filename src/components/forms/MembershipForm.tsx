@@ -28,13 +28,21 @@ const FIELD_LABELS: Record<string, string> = {
   acceptPolicies: "Terms and Privacy Policy",
 };
 
-export function MembershipForm({ exploreAction }: { exploreAction: (label: ReactNode) => ReactNode }) {
+export function MembershipForm({
+  exploreAction,
+  onRegistered,
+}: {
+  exploreAction: (label: ReactNode) => ReactNode;
+  /** In front of a programme: the success screen's button carries on there with the new membership. */
+  onRegistered?: { label: string; run: (memberId: string, phoneE164: string) => void };
+}) {
   const formRef = useRef<HTMLFormElement>(null);
   const meta = useSubmissionMeta();
   const [pending, setPending] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [reference, setReference] = useState<string | null>(null);
+  const [phoneE164, setPhoneE164] = useState("");
   const [expectationsLength, setExpectationsLength] = useState(0);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
@@ -76,6 +84,7 @@ export function MembershipForm({ exploreAction }: { exploreAction: (label: React
     const res = await backend.submitMembership(input);
     setPending(false);
     if (res.ok) {
+      setPhoneE164(local.data.phoneE164);
       setReference(res.reference);
       return;
     }
@@ -85,12 +94,20 @@ export function MembershipForm({ exploreAction }: { exploreAction: (label: React
   }
 
   if (reference) {
+    const action = onRegistered ? (
+      <button type="button" className="btn-indigo px-6 py-3 text-[17px]" onClick={() => onRegistered.run(reference, phoneE164)}>
+        {onRegistered.label}
+      </button>
+    ) : (
+      exploreAction("Explore Challenges")
+    );
     return (
-      <SuccessPanel heading="Welcome to TinkerGram!" reference={reference} referenceLabel="Member ID" action={exploreAction("Explore Challenges")}>
+      <SuccessPanel heading="Welcome to TinkerGram!" reference={reference} referenceLabel="Member ID" action={action}>
         <p>Your membership registration has been received. We&apos;re excited to have you as part of our community.</p>
         <p className="mt-3 text-[15px] text-brand-muted">
           Next, a member of our team will contact you to confirm that you are the student&apos;s parent or guardian.
         </p>
+        <p className="mt-3 text-[15px] font-bold">Keep your Member ID: you&apos;ll use it to take part in challenges and programmes.</p>
       </SuccessPanel>
     );
   }

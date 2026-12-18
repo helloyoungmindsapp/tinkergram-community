@@ -42,8 +42,13 @@ jobs:
         env:
           NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
           NEXT_PUBLIC_APPS_SCRIPT_URL: ${{ vars.APPS_SCRIPT_URL }}
+          # Members-only challenge entries (default on when unset). Set the variable to "0" only if the backend's
+          # Ideas sheet is not migrated to the V1 columns yet; see src/config/flags.ts.
+          NEXT_PUBLIC_MEMBER_ENTRIES: ${{ vars.MEMBER_ENTRIES }}
           CHALLENGE_CHRISTMAS_2050_URL: ${{ vars.CHALLENGE_CHRISTMAS_2050_URL }}
           CHALLENGE_2027_UPGRADE_URL: ${{ vars.CHALLENGE_2027_UPGRADE_URL }}
+          # Optional: the official Google Form for The 2027 Upgrade (docs.google.com/forms or forms.gle only).
+          CHALLENGE_2027_UPGRADE_FORM_URL: ${{ vars.CHALLENGE_2027_UPGRADE_FORM_URL }}
           CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
 
       - name: Check the export

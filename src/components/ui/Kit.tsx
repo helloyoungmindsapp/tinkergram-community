@@ -63,7 +63,7 @@ export function Edge({ kind = "torn", color = "text-paper", flip = false, classN
 }
 
 /** The black strip with the motto drifting across. Decorative: the words are also said elsewhere. */
-export function TapeStrip({ words = ["No idea is a bad idea", "Imagine", "Experiment", "Innovate", "Start up"], tone = "ink", className = "" }: { words?: string[]; tone?: "ink" | "sun"; className?: string }) {
+export function TapeStrip({ words = ["No idea is a bad idea", "Think", "Experiment", "Create", "Build", "Connect"], tone = "ink", className = "" }: { words?: string[]; tone?: "ink" | "sun"; className?: string }) {
   const run = words.map((w) => `${w.toUpperCase()} ✶ `).join("");
   const cls = tone === "ink" ? "bg-ink text-sun" : "bg-sun text-ink";
   return (

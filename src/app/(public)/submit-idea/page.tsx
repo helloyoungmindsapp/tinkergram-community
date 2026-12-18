@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChallengeTickets } from "@/components/home/ChallengeTickets";
+import { EventCards } from "@/components/content/EventCards";
 import { ArrowRight } from "@/components/ui/glyphs";
 import { PageHero } from "@/components/ui/Section";
 import { challenges } from "@/content/challenges";
@@ -37,7 +37,7 @@ export default function SubmitIdeaMovedPage() {
       </PageHero>
       <section aria-label="Open challenges" className="bg-grid bg-paper">
         <div className="container-page section-y">
-          <ChallengeTickets challenges={challenges} builtAt={builtAt} />
+          <EventCards challenges={challenges} builtAt={builtAt} />
         </div>
       </section>
     </>

@@ -78,7 +78,32 @@ export type Challenge = {
   rules?: string[];
   /** External worksheet or resource page for this challenge, from an env variable. Never invent one. */
   resourcesUrl?: string | null;
+
+  /** The event artwork (WebP in /public/events), used on cards and the challenge page. */
+  artwork?: { src: string; srcSet: string; width: number; height: number; alt: string };
+  /** Programme line shown with the title, e.g. "TinkerGram | Startup IRL". */
+  programme?: string;
+  /** Dated tasks, shown as a numbered timeline on the challenge page. */
+  timeline?: { title: string; date: string; text: string[] }[];
+  /** A short reassurance box. */
+  reassurance?: { title: string; text: string };
+  /** Exactly as announced, for the details box. */
+  periodLabel?: string;
+  deadlineLabel?: string;
+  /**
+   * The challenge's official external form (Google Forms only), from an env variable. When it is set the
+   * submit button opens it; otherwise entries use the site's own form, which posts to the Apps Script backend.
+   */
+  externalFormUrl?: string | null;
 };
+
+/** Only a Google Forms address is accepted as a challenge's external form. */
+function googleFormUrl(value: string | undefined): string | null {
+  const url = configuredUrl(value);
+  if (!url) return null;
+  const host = new URL(url).hostname;
+  return host === "docs.google.com" || host === "forms.gle" ? url : null;
+}
 
 export const challenges: Challenge[] = [
   {
@@ -146,18 +171,76 @@ export const challenges: Challenge[] = [
       "We're not looking for perfect designs. We want to see YOUR imagination, YOUR ideas and YOUR creativity!",
     closing: "All the best, Young Creators! Let's discover Christmas in 2050!",
     resourcesUrl: configuredUrl(process.env.CHALLENGE_CHRISTMAS_2050_URL),
+    artwork: {
+      src: "/events/christmas-in-2050-1280.webp",
+      srcSet: "/events/christmas-in-2050-640.webp 640w, /events/christmas-in-2050-1280.webp 1280w",
+      width: 1280,
+      height: 767,
+      alt: "A Christmas tree drawn with yellow lines, a drone carrying a gift and a small yellow robot on green hills under the moon",
+    },
+    periodLabel: "December 18–24, 2026",
+    deadlineLabel: "December 24, 11:59 PM IST",
   },
   {
     slug: "the-2027-upgrade",
     title: "The 2027 Upgrade",
     theme: "Real-world fix",
-    intro:
-      "If you could ship one upgrade to your school, street or city in 2027, what would it be? Spot a problem, design the fix, and show how it works.",
-    status: "active",
-    steps: ["Spot", "Design", "Show"],
+    eyebrow: "TinkerGram | Startup IRL",
+    programme: "TinkerGram | Startup IRL",
+    question: "Don't just make a New Year's resolution. Make a solution!",
+    intro: "A challenge to identify a real problem, develop a solution and design an idea that could make 2027 better.",
+    welcome: [
+      "Think about the problems you faced or noticed in 2026. What if one of your ideas could solve a problem and make 2027 better?",
+      "Through this challenge, you'll develop your own solution in three simple steps.",
+    ],
+    status: "upcoming",
+    opens: "2026-12-18T00:00:00+05:30",
+    closes: "2026-12-24T23:00:00+05:30",
+    steps: ["Problem", "Solution", "Design"],
     cover: "upgrade-2027",
     accent: "sun",
+    timeline: [
+      {
+        title: "Identify the problem",
+        date: "December 20",
+        text: [
+          "Find a real problem you experienced or noticed in 2026.",
+          "It could be something at school, at home or in your neighbourhood.",
+          "Understand who faces it and why it needs a solution.",
+        ],
+      },
+      {
+        title: "Find a solution",
+        date: "December 21",
+        text: ["Think of different ways to solve the problem.", "Choose your best idea and explain how it works and how it could help people."],
+      },
+      {
+        title: "Design your idea",
+        date: "December 23",
+        text: [
+          "Bring your idea to life through a drawing, sketch, digital design or simple model.",
+          "Show what your solution looks like and how it works.",
+        ],
+      },
+    ],
+    reassurance: {
+      title: "You don't need to be an expert!",
+      text: "You don't need coding skills, startup experience or a working prototype. A simple idea that solves a real problem is enough!",
+    },
+    reward: { headline: "Win ₹500", text: "₹500 for the winner." },
+    periodLabel: "December 18–24, 2026",
+    deadlineLabel: "December 24, 11:00 PM IST",
+    submitSteps: ["Complete all three tasks.", "Submit your work together through the official form."],
+    closing: "One problem. One idea. One upgrade for 2027.",
     resourcesUrl: configuredUrl(process.env.CHALLENGE_2027_UPGRADE_URL),
+    externalFormUrl: googleFormUrl(process.env.CHALLENGE_2027_UPGRADE_FORM_URL),
+    artwork: {
+      src: "/events/the-2027-upgrade-970.webp",
+      srcSet: "/events/the-2027-upgrade-480.webp 480w, /events/the-2027-upgrade-970.webp 970w",
+      width: 970,
+      height: 647,
+      alt: "A cream card reading 2027 with a loading bar labelled Upgrade and a rocket taking off",
+    },
   },
 ];
 

@@ -72,7 +72,7 @@ export function MissionChallenge({ challenge: c, builtAt }: { challenge: Challen
             </div>
           </div>
           <CropMarks light className="mx-3 sm:mx-0">
-            <div className="aspect-[16/11] overflow-hidden rounded-md">
+            <div className="aspect-[5/3] overflow-hidden rounded-md">
               <ChallengeCover challenge={c} eager />
             </div>
           </CropMarks>

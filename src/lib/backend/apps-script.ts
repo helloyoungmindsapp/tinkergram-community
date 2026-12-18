@@ -1,5 +1,5 @@
 import { FORM_CONTRACT } from "@/config/flags";
-import type { SubmissionBackend, SubmitResult } from "./types";
+import type { IdeaInput, SubmissionBackend, SubmitResult, VerifyInput } from "./types";
 
 /**
  * Google Apps Script web app (apps-script/ in this repository), deployed from the YoungMinds Google
@@ -71,10 +71,50 @@ async function attachment(file: File): Promise<{ name: string; base64: string }>
 
 const UNREADABLE = "We couldn't read that file. Please choose it again.";
 
+/** The exact `verifyMember` request the deployed V1 backend accepts. */
+export function verifyRequest(input: VerifyInput): Record<string, unknown> {
+  return { type: "verifyMember", memberId: input.memberId.trim().toUpperCase(), contact: input.contact.trim(), website: input.website };
+}
+
+/**
+ * A member's challenge entry (V1 `submitIdea` with memberId): no name, age or email; the backend checks the
+ * Member ID and contact against the membership sheet and copies the student's details from there.
+ */
+export function memberIdeaRequest(input: IdeaInput, file: { name: string; base64: string } | null): Record<string, unknown> {
+  const m = input.member!;
+  return {
+    type: "idea",
+    memberId: m.memberId.trim().toUpperCase(),
+    memberContact: m.memberContact.trim(),
+    submissionType: "challenge",
+    challengeId: input.challengeSlug,
+    ideaTitle: input.ideaTitle,
+    ideaDescription: input.ideaDescription,
+    guardianConsent: input.guardianConsent,
+    website: input.website,
+    fillMs: input.fillMs,
+    submissionKey: input.submissionKey,
+    file,
+  };
+}
+
 export const appsScriptBackend: SubmissionBackend = {
   // Contract 1 and 2 send the same fields; with contract 2 guardianEmail may be "".
   submitMembership: (input) => post({ type: "membership", ...input }),
+  verifyMember: (input) => post(verifyRequest(input)),
   async submitIdea(input, files) {
+    if (input.member) {
+      // One file, as the forms collect today (the backend also accepts up to three as `files`).
+      let file: { name: string; base64: string } | null = null;
+      if (files[0]) {
+        try {
+          file = await attachment(files[0]);
+        } catch {
+          return { ok: false, code: "FILE_UNREADABLE", message: UNREADABLE, fields: { file: UNREADABLE } };
+        }
+      }
+      return post(memberIdeaRequest(input, file));
+    }
     if (FORM_CONTRACT === 1) {
       // Exactly the request the deployed Apps Script accepts today: one optional file.
       let file: { name: string; base64: string } | null = null;

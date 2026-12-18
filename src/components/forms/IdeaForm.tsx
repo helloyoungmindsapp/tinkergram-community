@@ -2,14 +2,16 @@
 
 import Link from "next/link";
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
-import { FORM_CONTRACT } from "@/config/flags";
+import { FORM_CONTRACT, MEMBER_ENTRIES } from "@/config/flags";
 import { IDEA_DESCRIPTION, IDEA_TITLE_MAX } from "@/config/ideas";
 import { STUDENT_AGE } from "@/config/membership";
 import { useNow } from "@/components/content/LiveStatus";
+import { MemberBar, MemberCheck } from "@/components/membership/MemberCheck";
 import { challengeHref, getChallenge, statusAt } from "@/content/challenges";
 import { backend, type IdeaInput } from "@/lib/backend";
 import { challengeLineLength, composeDescription } from "@/lib/entry";
-import { fieldErrors, ideaSchema } from "@/lib/validation";
+import { useMember } from "@/lib/member-session";
+import { fieldErrors, ideaSchema, memberIdeaSchema } from "@/lib/validation";
 import { FileField } from "./FileField";
 import { Alert, PhoneField, SubmitButton, TextField } from "./fields";
 import { Checkbox, focusFirstError, Honeypot, SuccessPanel, useSubmissionMeta } from "./form-parts";
@@ -19,6 +21,9 @@ import { Checkbox, focusFirstError, Honeypot, SuccessPanel, useSubmissionMeta } 
  * 2027 Upgrade). Used in the popup on the challenge page and on /challenges/<slug>/enter/ (no JavaScript).
  * The form is locked to `challengeSlug`: there is no general "submit an idea" any more. The request is the
  * same `type: "idea"` as before, with the challenge recorded as the first line of the description.
+ *
+ * Members only: the form first asks for the Member ID and the guardian's mobile number (or offers
+ * registration). With MEMBER_ENTRIES the entry is sent as a member entry, which the backend checks again.
  */
 export function IdeaForm({
   doneAction,
@@ -38,6 +43,9 @@ export function IdeaForm({
   const [formError, setFormError] = useState<string | null>(null);
   const [reference, setReference] = useState<string | null>(null);
   const [descriptionLength, setDescriptionLength] = useState(0);
+  const [member, { remember, forget }] = useMember();
+  const [memberNotice, setMemberNotice] = useState<string | null>(null);
+  const asMember = MEMBER_ENTRIES && !!member;
 
   const [initialIso] = useState(() => builtAt ?? new Date().toISOString());
   const now = useNow(initialIso);
@@ -68,10 +76,11 @@ export function IdeaForm({
       website: text("website"),
       fillMs: meta.fillMs(),
       submissionKey: meta.key(),
+      member: asMember && member ? member : undefined,
     };
     setFormError(null);
     // Instant feedback in the browser (before any upload); the backend re-validates everything.
-    const local = ideaSchema.safeParse(input);
+    const local = asMember ? memberIdeaSchema.safeParse(input) : ideaSchema.safeParse(input);
     const ownText = text("ideaDescription").trim();
     const fields: Record<string, string> = local.success ? {} : fieldErrors(local.error);
     if (ownText.length < IDEA_DESCRIPTION.min) fields.ideaDescription = "Please tell us a little more about your idea.";
@@ -88,6 +97,12 @@ export function IdeaForm({
     setPending(false);
     if (res.ok) {
       setReference(res.reference);
+      return;
+    }
+    if (res.code === "NOT_VERIFIED") {
+      // The membership no longer matches (e.g. a stale tab): confirm it again.
+      setMemberNotice(res.message);
+      forget();
       return;
     }
     setErrors(res.fields ?? {});
@@ -116,6 +131,19 @@ export function IdeaForm({
     );
   }
 
+  if (!member) {
+    return (
+      <MemberCheck
+        programme={challenge.title}
+        notice={memberNotice}
+        onConfirmed={(m) => {
+          setMemberNotice(null);
+          remember(m);
+        }}
+      />
+    );
+  }
+
   return (
     <form ref={formRef} method="post" onSubmit={onSubmit} noValidate className="relative grid gap-5" aria-busy={pending}>
       <Honeypot />
@@ -123,31 +151,36 @@ export function IdeaForm({
         <span className="tag border-2 border-ink bg-white px-2 py-0.5 text-[11px]">Entry for</span>
         {challenge.title}
       </p>
+      <MemberBar memberId={member.memberId} onSwitch={forget} />
       {formError && <Alert tone="error">{formError}</Alert>}
 
-      <div className="grid gap-5 sm:grid-cols-[1fr_9rem]">
-        <TextField label="Student name" name="studentName" autoComplete="off" required maxLength={120} error={errors.studentName} data-autofocus />
-        <TextField label="Age" name="age" type="number" inputMode="numeric" min={STUDENT_AGE.min} max={STUDENT_AGE.max} step={1} required error={errors.age} />
-      </div>
-      {FORM_CONTRACT === 2 ? (
-        <PhoneField
-          label="Mobile number"
-          error={errors.phone}
-          codeError={errors.countryCode}
-          hint="Under 18? Please use your parent or guardian's number. We only use it to contact you about your idea and never show it publicly."
-        />
-      ) : (
-        <TextField
-          label="Parent / guardian email"
-          name="guardianEmail"
-          type="email"
-          autoComplete="email"
-          inputMode="email"
-          required
-          maxLength={254}
-          hint="We only use this to contact your parent or guardian about your idea."
-          error={errors.guardianEmail}
-        />
+      {!asMember && (
+        <>
+          <div className="grid gap-5 sm:grid-cols-[1fr_9rem]">
+            <TextField label="Student name" name="studentName" autoComplete="off" required maxLength={120} error={errors.studentName} data-autofocus />
+            <TextField label="Age" name="age" type="number" inputMode="numeric" min={STUDENT_AGE.min} max={STUDENT_AGE.max} step={1} required error={errors.age} />
+          </div>
+          {FORM_CONTRACT === 2 ? (
+            <PhoneField
+              label="Mobile number"
+              error={errors.phone}
+              codeError={errors.countryCode}
+              hint="Under 18? Please use your parent or guardian's number. We only use it to contact you about your idea and never show it publicly."
+            />
+          ) : (
+            <TextField
+              label="Parent / guardian email"
+              name="guardianEmail"
+              type="email"
+              autoComplete="email"
+              inputMode="email"
+              required
+              maxLength={254}
+              hint="We only use this to contact your parent or guardian about your idea."
+              error={errors.guardianEmail}
+            />
+          )}
+        </>
       )}
 
       <TextField label="Idea title" name="ideaTitle" required maxLength={IDEA_TITLE_MAX} placeholder="e.g. A schoolbag that walks itself home" error={errors.ideaTitle} />

@@ -16,6 +16,7 @@ const W = "#FFFFFF";
 export function ExperienceArt({ slug, className = "" }: { slug: ExperienceSlug; className?: string }) {
   const common = { viewBox: "0 0 400 260", className, "aria-hidden": true, xmlns: "http://www.w3.org/2000/svg", strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
   switch (slug) {
+    case "build-room":
     case "tinkering-series":
       return (
         <svg {...common}>

@@ -2,13 +2,15 @@
 
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
-import { FORM_CONTRACT } from "@/config/flags";
+import { FORM_CONTRACT, MEMBER_ENTRIES } from "@/config/flags";
 import { IDEA_DESCRIPTION, IDEA_TITLE_MAX, MAX_UPLOAD_BYTES, formatBytes } from "@/config/ideas";
 import { STUDENT_AGE } from "@/config/membership";
+import { MemberBar, MemberCheck } from "@/components/membership/MemberCheck";
 import type { Challenge, Mission } from "@/content/challenges";
 import { backend, type IdeaInput } from "@/lib/backend";
 import { challengeLineLength, composeDescription } from "@/lib/entry";
-import { fieldErrors, ideaSchema } from "@/lib/validation";
+import { useMember } from "@/lib/member-session";
+import { fieldErrors, ideaSchema, memberIdeaSchema } from "@/lib/validation";
 import { FileField } from "./FileField";
 import { Alert, PhoneField, SubmitButton, TextField } from "./fields";
 import { Checkbox, focusFirstError, Honeypot, SuccessPanel, useSubmissionMeta } from "./form-parts";
@@ -21,6 +23,8 @@ import { Checkbox, focusFirstError, Honeypot, SuccessPanel, useSubmissionMeta } 
  * creations together in one file (a PDF or Word document, or one image showing all of them). With
  * contract 2 each mission gets its own upload. The explanations are stored in the idea description,
  * one titled block per mission, and the challenge is attached automatically.
+ *
+ * Members only, like every entry form: the membership check comes first (see IdeaForm).
  */
 export function MissionEntryForm({ challenge }: { challenge: Challenge }) {
   const missions = challenge.missions as Mission[];
@@ -32,6 +36,9 @@ export function MissionEntryForm({ challenge }: { challenge: Challenge }) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [reference, setReference] = useState<string | null>(null);
+  const [member, { remember, forget }] = useMember();
+  const [memberNotice, setMemberNotice] = useState<string | null>(null);
+  const asMember = MEMBER_ENTRIES && !!member;
 
   // Share the description limit between the missions, after the challenge line and headings.
   const headings = composeDescription({ challenge, missions: missions.map((m) => ({ title: m.title, text: "" })) }).length;
@@ -61,9 +68,10 @@ export function MissionEntryForm({ challenge }: { challenge: Challenge }) {
       website: text("website"),
       fillMs: meta.fillMs(),
       submissionKey: meta.key(),
+      member: asMember && member ? member : undefined,
     };
     setFormError(null);
-    const local = ideaSchema.safeParse(input);
+    const local = asMember ? memberIdeaSchema.safeParse(input) : ideaSchema.safeParse(input);
     const fields: Record<string, string> = local.success ? {} : fieldErrors(local.error);
     delete fields.ideaDescription; // reported per mission below
     answers.forEach((a, i) => {
@@ -86,6 +94,11 @@ export function MissionEntryForm({ challenge }: { challenge: Challenge }) {
     setPending(false);
     if (res.ok) {
       setReference(res.reference);
+      return;
+    }
+    if (res.code === "NOT_VERIFIED") {
+      setMemberNotice(res.message);
+      forget();
       return;
     }
     setErrors(res.fields ?? {});
@@ -119,35 +132,53 @@ export function MissionEntryForm({ challenge }: { challenge: Challenge }) {
     });
   };
 
+  if (!member) {
+    return (
+      <MemberCheck
+        programme={challenge.title}
+        notice={memberNotice}
+        onConfirmed={(m) => {
+          setMemberNotice(null);
+          remember(m);
+        }}
+      />
+    );
+  }
+
   return (
     <form ref={formRef} method="post" onSubmit={onSubmit} noValidate className="grid gap-8" aria-busy={pending}>
       <Honeypot />
+      <MemberBar memberId={member.memberId} onSwitch={forget} />
       {formError && <Alert tone="error">{formError}</Alert>}
 
       <fieldset className="grid gap-5">
-        <legend className="h-display mb-4 text-[1.5rem] text-ink">About you</legend>
-        <div className="grid gap-5 sm:grid-cols-[1fr_9rem]">
-          <TextField label="Student name" name="studentName" autoComplete="off" required maxLength={120} error={errors.studentName} />
-          <TextField label="Age" name="age" type="number" inputMode="numeric" min={STUDENT_AGE.min} max={STUDENT_AGE.max} step={1} required error={errors.age} />
-        </div>
-        {FORM_CONTRACT === 2 ? (
-          <PhoneField
-            error={errors.phone}
-            codeError={errors.countryCode}
-            hint="Under 18? Please use your parent or guardian's number. It's never shown publicly."
-          />
-        ) : (
-          <TextField
-            label="Parent / guardian email"
-            name="guardianEmail"
-            type="email"
-            autoComplete="email"
-            inputMode="email"
-            required
-            maxLength={254}
-            hint="We only use this to contact your parent or guardian about your entry."
-            error={errors.guardianEmail}
-          />
+        <legend className="h-display mb-4 text-[1.5rem] text-ink">{asMember ? "Your entry" : "About you"}</legend>
+        {!asMember && (
+          <>
+            <div className="grid gap-5 sm:grid-cols-[1fr_9rem]">
+              <TextField label="Student name" name="studentName" autoComplete="off" required maxLength={120} error={errors.studentName} />
+              <TextField label="Age" name="age" type="number" inputMode="numeric" min={STUDENT_AGE.min} max={STUDENT_AGE.max} step={1} required error={errors.age} />
+            </div>
+            {FORM_CONTRACT === 2 ? (
+              <PhoneField
+                error={errors.phone}
+                codeError={errors.countryCode}
+                hint="Under 18? Please use your parent or guardian's number. It's never shown publicly."
+              />
+            ) : (
+              <TextField
+                label="Parent / guardian email"
+                name="guardianEmail"
+                type="email"
+                autoComplete="email"
+                inputMode="email"
+                required
+                maxLength={254}
+                hint="We only use this to contact your parent or guardian about your entry."
+                error={errors.guardianEmail}
+              />
+            )}
+          </>
         )}
         <TextField
           label="Name your entry"

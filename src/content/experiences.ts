@@ -6,7 +6,7 @@
  * TinkerGram activity, and only students whose parent or guardian has agreed. A video needs a poster image.
  * Sessions: add a What's Happening item with `experience: "<slug>"` and it appears on that page.
  */
-export type ExperienceSlug = "tinkering-series" | "weekly-challenges" | "workshops" | "startup-irl";
+export type ExperienceSlug = "build-room" | "tinkering-series" | "weekly-challenges" | "workshops" | "startup-irl";
 
 export type ExperienceMedia =
   | { kind: "photo"; src: string; alt: string; caption?: string }
@@ -28,9 +28,29 @@ export type Experience = {
   /** Optional plain note shown under the moments. */
   note?: string;
   media: ExperienceMedia[];
+  /** One line for the "Four ways in" collage on What's Happening (the four programmes only). */
+  waysLine?: string;
+  /** The homepage pair (Build Room and Startup IRL only): description, three activity labels, button. */
+  pair?: { description: string; labels: [string, string, string]; cta: string };
 };
 
 export const experiences: Experience[] = [
+  {
+    slug: "build-room",
+    href: "/build-room/",
+    name: "Build Room",
+    short: "Build Room",
+    tagline: "Make. Experiment. Share.",
+    line: "A place to experiment, make things, share projects and learn alongside other curious students.",
+    moments: ["Make things", "Experiment and test", "Share your projects"],
+    note: "Christmas in 2050 is a Build Room challenge. The Tinkering Series is where hands-on sessions happen.",
+    media: [],
+    pair: {
+      description: "A place to experiment, make things, share projects and learn alongside other curious students.",
+      labels: ["Make", "Experiment", "Share"],
+      cta: "Explore Build Room",
+    },
+  },
   {
     slug: "tinkering-series",
     href: "/tinkering-series/",
@@ -40,6 +60,7 @@ export const experiences: Experience[] = [
     line: "Experiment, explore and build things.",
     moments: ["Get hands-on with real tech", "Experiment, break it, fix it", "Build something that works"],
     media: [],
+    waysLine: "Hands-on exploration, experimenting and making.",
   },
   {
     slug: "weekly-challenges",
@@ -50,6 +71,7 @@ export const experiences: Experience[] = [
     line: "Open creative challenges. Solve them your way.",
     moments: ["Pick a challenge", "Make your answer: draw, build, code", "Show what you made"],
     media: [],
+    waysLine: "Regular creative challenges that encourage students to identify problems and develop solutions.",
   },
   {
     slug: "workshops",
@@ -61,6 +83,7 @@ export const experiences: Experience[] = [
     moments: ["Bring your silliest idea", "Spot the opportunity hiding in it", "See how a startup could begin"],
     note: "In person and hands-on. You do the thinking, not the listening.",
     media: [],
+    waysLine: "Offline workshops where students explore unusual ideas and learn how those ideas could become real startup opportunities.",
   },
   {
     slug: "startup-irl",
@@ -72,6 +95,12 @@ export const experiences: Experience[] = [
     moments: ["Share your startup idea", "Swap feedback and fixes", "Show your progress, learn from others"],
     note: "Not a course. Not a competition. Just students building things, together.",
     media: [],
+    waysLine: "A space for students who want to explore entrepreneurship, develop ideas and build something of their own.",
+    pair: {
+      description: "For students with a startup idea, a project in progress or the curiosity to build something of their own.",
+      labels: ["Connect", "Get feedback", "Build together"],
+      cta: "Explore Startup IRL",
+    },
   },
 ];
 

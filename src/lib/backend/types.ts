@@ -25,7 +25,17 @@ export type MembershipInput = SubmissionMeta & {
   acceptPolicies: boolean;
 };
 
+/** A confirmed member: the Member ID and the contact (E.164 phone, or email) it was confirmed with. */
+export type MemberIdentity = { memberId: string; memberContact: string };
+
+export type VerifyInput = { memberId: string; contact: string; website: string };
+
 export type IdeaInput = SubmissionMeta & {
+  /**
+   * Set for a member entry: the backend confirms the membership again and takes the student's name, age
+   * and contact from the membership record, so those fields are not sent.
+   */
+  member?: MemberIdentity;
   studentName: string;
   age: string;
   /** Form contract 1 (today's backend): required. Not sent with contract 2. */
@@ -48,4 +58,6 @@ export interface SubmissionBackend {
    * challenge, files[i] is the creation for mission i + 1.
    */
   submitIdea(input: IdeaInput, files: File[]): Promise<SubmitResult>;
+  /** "Is this a member?" Only yes or no: an unknown ID and a wrong contact get the same answer. */
+  verifyMember(input: VerifyInput): Promise<SubmitResult>;
 }

@@ -8,7 +8,33 @@ import { Christmas2050Cover, Upgrade2027Cover } from "./ChallengeCovers";
 const CHALLENGE_ART = { "christmas-2050": Christmas2050Cover, "upgrade-2027": Upgrade2027Cover } as const;
 
 /** A real photo when one is set; otherwise the challenge's own illustration. Decorative: the title carries the meaning. */
-export function ChallengeCover({ challenge, eager = false }: { challenge: Pick<Challenge, "cover" | "image">; eager?: boolean }) {
+/** A challenge's artwork, never stretched: it fills its frame with object-fit cover. */
+export function EventArtwork({ artwork: a, eager = false, sizes }: { artwork: NonNullable<Challenge["artwork"]>; eager?: boolean; sizes: string }) {
+  const srcSet = a.srcSet
+    .split(",")
+    .map((part) => {
+      const [url, w] = part.trim().split(/\s+/);
+      return `${withBase(url)} ${w}`;
+    })
+    .join(", ");
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- static export: WebP files made for these sizes
+    <img
+      src={withBase(a.src)}
+      srcSet={srcSet}
+      sizes={sizes}
+      width={a.width}
+      height={a.height}
+      alt={a.alt}
+      loading={eager ? "eager" : "lazy"}
+      decoding="async"
+      className="block h-full w-full object-cover"
+    />
+  );
+}
+
+export function ChallengeCover({ challenge, eager = false, sizes = "(min-width: 1024px) 640px, 100vw" }: { challenge: Pick<Challenge, "cover" | "image" | "artwork">; eager?: boolean; sizes?: string }) {
+  if (challenge.artwork) return <EventArtwork artwork={challenge.artwork} eager={eager} sizes={sizes} />;
   if (challenge.image) return <Photo src={challenge.image} eager={eager} />;
   const Art = CHALLENGE_ART[challenge.cover];
   return <Art />;

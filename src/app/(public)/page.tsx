@@ -1,34 +1,24 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { ChallengeRows, HappeningRow } from "@/components/content/Bulletin";
-import { ChallengeTickets } from "@/components/home/ChallengeTickets";
+import { EventCards } from "@/components/content/EventCards";
+import { ExperiencePair } from "@/components/home/ExperiencePair";
 import { HeroScene } from "@/components/home/HeroScene";
-import { IdeaWall } from "@/components/home/IdeaWall";
-import { WaysIn } from "@/components/home/WaysIn";
 import { PopupLink } from "@/components/join/Popups";
 import { FreeToJoin } from "@/components/ui/FreeToJoin";
-import { InstagramIcon } from "@/components/ui/icons";
 import { Edge, Sticker, TapeStrip } from "@/components/ui/Kit";
 import { ArrowLink, SectionHeading } from "@/components/ui/Section";
 import { ArrowRight } from "@/components/ui/glyphs";
-import { siteConfig } from "@/config/site";
 import { challenges } from "@/content/challenges";
-import { sortedHappenings } from "@/content/happenings";
 
 const PATH = [
+  { word: "Notice", bg: "var(--color-tomato)" },
   { word: "Imagine", bg: "var(--color-sky)" },
-  { word: "Experiment", bg: "var(--color-tomato)" },
-  { word: "Innovate", bg: "var(--color-mint)" },
-  { word: "Start up", bg: "var(--color-sun)" },
+  { word: "Experiment", bg: "var(--color-mint)" },
+  { word: "Pitch", bg: "var(--color-sun)" },
 ];
 
 export default function HomePage() {
   const builtAt = new Date().toISOString();
-  const upcoming = sortedHappenings()
-    .filter((h) => h.status !== "past")
-    .reverse()
-    .slice(0, 3);
-  const { instagram } = siteConfig.social;
 
   return (
     <>
@@ -46,8 +36,8 @@ export default function HomePage() {
               Make something <span className="text-brand">happen.</span>
             </h1>
             <p className="mt-6 max-w-xl text-[18px] leading-relaxed font-semibold text-ink/85 sm:text-[20px]">
-              An open innovation and entrepreneurship community for school students. Tinker, take on challenges, turn silly ideas into
-              startups, and meet other young founders.
+              An open innovation and entrepreneurship community for school students. Think, experiment, take on challenges, turn ideas
+              into startups, and meet other young founders.
             </p>
             <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:flex-wrap">
               <PopupLink kind="membership" href="/register/" className="btn-primary px-7 py-3.5 text-[18px]">
@@ -82,107 +72,48 @@ export default function HomePage() {
 
       <TapeStrip />
 
-      {/* 2 · Four ways in */}
-      <section aria-labelledby="ways-title" className="bg-dots section-y bg-paper">
+      {/* 2 · What's Happening: the current events */}
+      <section aria-labelledby="happening-title" className="bg-grid section-y bg-white">
         <div className="container-page">
           <SectionHeading
-            id="ways-title"
-            eyebrow="Four ways in"
+            id="happening-title"
+            eyebrow="What's Happening"
             title={
               <>
-                Make things. <span className="text-brand">Start things.</span>
+                Happening now <span className="hl">at TinkerGram.</span>
               </>
             }
-            intro="Four ways to take part. Try one, or try them all."
+            intro="Two challenges, two ways to think. Pick one, or take on both."
+            link={{ href: "/whats-happening/", label: "See everything" }}
           />
           <div className="mt-10 sm:mt-14">
-            <WaysIn builtAt={builtAt} />
+            <EventCards challenges={challenges} builtAt={builtAt} />
           </div>
         </div>
       </section>
 
-      {/* 3 · Current challenges */}
-      <section aria-labelledby="challenges-title" className="relative border-t-[3px] border-ink bg-grid section-y bg-white">
+      {/* 3 · The two halves of the community */}
+      <section aria-labelledby="pair-title" className="bg-dots relative border-t-[3px] border-ink section-y bg-paper">
         <div className="container-page">
           <SectionHeading
-            id="challenges-title"
-            eyebrow="Challenges"
+            id="pair-title"
+            eyebrow="Find your room"
             title={
               <>
-                Pick a challenge. <span className="hl">Make your answer.</span>
+                Love making things? <span className="text-brand">Got a business idea?</span>
               </>
             }
-            intro="Draw it, build it, code it or film it. Every challenge has its own page with the steps and how to enter."
-            link={{ href: "/challenges/", label: "All challenges" }}
+            intro="There's a place for you either way. No idea yet? Try both."
           />
           <div className="mt-10 sm:mt-14">
-            <ChallengeTickets challenges={challenges} builtAt={builtAt} />
+            <ExperiencePair />
           </div>
         </div>
       </section>
 
-      {/* 4 · Ideas that started with what if… */}
-      <section aria-labelledby="ideas-title" className="relative border-t-[3px] border-ink bg-lilac section-y">
-        <div className="container-page">
-          <SectionHeading
-            id="ideas-title"
-            eyebrow="From Silly Idea workshops"
-            title={
-              <>
-                Ideas that started with <span className="text-brand">&ldquo;what if…&rdquo;</span>
-              </>
-            }
-            intro="Real ideas from students at our workshops, in their own words and drawings. No idea is too silly to explore."
-            link={{ href: "/ideas/", label: "More from the community" }}
-          />
-          <div className="mt-8 sm:mt-12">
-            <IdeaWall />
-          </div>
-        </div>
-      </section>
-
-      {/* 5 · What's Happening */}
-      <section aria-labelledby="happening-title" className="blueprint relative border-t-[3px] border-ink section-y">
-        <div className="container-page grid gap-10 lg:grid-cols-12 lg:items-start">
-          <div className="lg:col-span-4 lg:pt-6">
-            <SectionHeading id="happening-title" eyebrow="What's Happening" title="On the board" invert intro="Challenges, workshops, events and news from the community." />
-            <div className="mt-7">
-              <Link href="/whats-happening/" className="btn-light">
-                See everything
-                <ArrowRight size={18} />
-              </Link>
-            </div>
-          </div>
-          <div className="relative lg:col-span-8">
-            <div className="relative rotate-[0.6deg] border-[3px] border-ink bg-sun p-4 text-ink shadow-[6px_6px_0_var(--color-ink)] sm:p-7 lg:shadow-[10px_10px_0_var(--color-ink)]">
-              <span aria-hidden className="absolute -top-3 left-10 h-6 w-24 -rotate-6 border-2 border-ink bg-white" />
-              <span aria-hidden className="absolute -top-3 right-10 h-6 w-24 rotate-6 border-2 border-ink bg-white" />
-              <p className="tag flex items-center justify-between border-b-[3px] border-ink pb-3">
-                <span>Community board</span>
-                <span aria-hidden>✶ ✶ ✶</span>
-              </p>
-              <ul>
-                <ChallengeRows challenges={challenges} builtAt={builtAt} />
-                {upcoming.map((h) => (
-                  <HappeningRow key={h.slug} item={h} />
-                ))}
-              </ul>
-              <div className="mt-2 flex flex-col gap-4 border-t-[3px] border-dashed border-ink pt-5 sm:flex-row sm:items-center sm:justify-between">
-                <p className="max-w-md text-[16px] leading-snug font-bold">Next workshop dates land here and on Instagram first.</p>
-                <a href={instagram.url} target="_blank" rel="noopener noreferrer" className="btn-secondary shrink-0">
-                  <InstagramIcon size={19} />
-                  {instagram.handle}
-                  <span className="sr-only">(opens in a new tab)</span>
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 6 · Become a Member */}
+      {/* 4 · Become a Member */}
       <section aria-labelledby="join-title" className="relative overflow-hidden border-t-[3px] border-ink bg-sun">
-        <Edge kind="zig" color="text-brand" flip className="absolute inset-x-0 top-0" />
+        <Edge kind="zig" color="text-paper" flip className="absolute inset-x-0 top-0" />
         <div className="container-page grid items-center gap-8 pt-16 pb-14 sm:pt-20 sm:pb-20 lg:grid-cols-12">
           <div className="order-2 lg:order-1 lg:col-span-8">
             <h2 id="join-title" className="h-display text-[2.9rem] sm:text-[4.2rem] lg:text-[5rem]">

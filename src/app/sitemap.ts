@@ -11,7 +11,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [
     "/",
     "/challenges/",
-    "/ideas/",
     "/whats-happening/",
     "/register/",
     "/privacy/",

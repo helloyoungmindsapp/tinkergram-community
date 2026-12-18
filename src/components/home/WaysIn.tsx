@@ -4,7 +4,7 @@ import { ArrowRight } from "@/components/ui/glyphs";
 import { Sticker } from "@/components/ui/Kit";
 import { challenges } from "@/content/challenges";
 import { getExperience, type ExperienceSlug } from "@/content/experiences";
-import { OpenCount } from "./ChallengeTickets";
+import { OpenCount } from "@/components/content/EventCards";
 
 const INK = "#111111";
 
@@ -21,13 +21,13 @@ function Go({ slug, label, light = false }: { slug: ExperienceSlug; label: strin
   );
 }
 
-function Title({ slug, light = false, children }: { slug: ExperienceSlug; light?: boolean; children?: ReactNode }) {
+function Title({ slug, n, light = false, children }: { slug: ExperienceSlug; n: string; light?: boolean; children?: ReactNode }) {
   const e = getExperience(slug);
   return (
     <>
-      <h3 className={`h-display text-[2rem] sm:text-[2.4rem] ${light ? "text-white" : "text-ink"}`}>{e.name}</h3>
-      <p className={`mt-2 text-[18px] leading-snug font-bold ${light ? "text-white" : "text-ink"}`}>{e.tagline}</p>
-      <p className={`mt-2 text-[16px] leading-relaxed ${light ? "text-white/85" : "text-ink/80"}`}>{e.line}</p>
+      <p className={`tag ${light ? "text-mint" : "text-brand"}`}>{n}</p>
+      <h3 className={`h-display mt-1 text-[2rem] sm:text-[2.4rem] ${light ? "text-white" : "text-ink"}`}>{e.name}</h3>
+      <p className={`mt-2 text-[17px] leading-relaxed font-semibold ${light ? "text-white/90" : "text-ink/85"}`}>{e.waysLine ?? e.line}</p>
       {children}
     </>
   );
@@ -80,7 +80,7 @@ export function WaysIn({ builtAt }: { builtAt: string }) {
               <TinkeringArt />
             </div>
             <div>
-              <Title slug="tinkering-series" />
+              <Title slug="tinkering-series" n="01" />
               <Go slug="tinkering-series" label="Explore Tinkering" />
             </div>
           </div>
@@ -104,7 +104,7 @@ export function WaysIn({ builtAt }: { builtAt: string }) {
             </Sticker>
           </div>
           <div className="mt-6">
-            <Title slug="weekly-challenges" />
+            <Title slug="weekly-challenges" n="02" />
             <Go slug="weekly-challenges" label="See the challenges" />
           </div>
         </div>
@@ -129,7 +129,7 @@ export function WaysIn({ builtAt }: { builtAt: string }) {
             </svg>
           </div>
           <div className="mt-6">
-            <Title slug="workshops" />
+            <Title slug="workshops" n="03" />
             <Go slug="workshops" label="See the workshops" />
           </div>
         </div>
@@ -146,7 +146,7 @@ export function WaysIn({ builtAt }: { builtAt: string }) {
               <p className="mr-4 border-[3px] border-white bg-mint px-3.5 py-2.5 text-[16px] font-bold text-ink">Let&apos;s test it with 5 people this week.</p>
             </div>
             <div>
-              <Title slug="startup-irl" light />
+              <Title slug="startup-irl" n="04" light />
               <Go slug="startup-irl" label="Meet Startup IRL" light />
             </div>
           </div>

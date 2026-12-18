@@ -5,10 +5,11 @@ import { ChallengeCover } from "@/components/content/Covers";
 import { ShareBar } from "@/components/content/ShareBar";
 import { ChallengeStatusPill, WhenStatus } from "@/components/content/LiveStatus";
 import { MissionChallenge } from "@/components/content/MissionChallenge";
+import { TimelineChallenge } from "@/components/content/TimelineChallenge";
 import { PopupLink } from "@/components/join/Popups";
 import { ArrowLeft, Bulb, Check, Shield, Upload } from "@/components/ui/glyphs";
 import { Edge, Sticker, Tag } from "@/components/ui/Kit";
-import { ChallengeTickets } from "@/components/home/ChallengeTickets";
+import { EventCards } from "@/components/content/EventCards";
 import { challengeHref, challenges, entryHref, formatChallengeDate, getChallenge, statusAt } from "@/content/challenges";
 import { COMMUNITY_GUIDELINES, SUBMISSION_STEPS } from "@/content/guidelines";
 
@@ -22,7 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const c = getChallenge((await params).slug);
   if (!c) return {};
   return {
-    title: `${c.title} · Challenge`,
+    title: c.programme ? `${c.title} · ${c.programme}` : `${c.title} · Challenge`,
     description: c.intro,
     alternates: { canonical: challengeHref(c.slug) },
     openGraph: { title: `${c.title} — a TinkerGram challenge`, description: c.intro, url: challengeHref(c.slug), type: "article" },
@@ -34,6 +35,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ slug
   if (!c) notFound();
   const builtAt = new Date().toISOString();
   if (c.missions) return <MissionChallenge challenge={c} builtAt={builtAt} />;
+  if (c.timeline) return <TimelineChallenge challenge={c} builtAt={builtAt} />;
   const others = challenges.filter((o) => o.slug !== c.slug && statusAt(o, new Date(builtAt)) !== "completed").slice(0, 2);
   const facts = [
     c.opens && { label: "Opens", value: formatChallengeDate(c.opens) },
@@ -216,7 +218,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ slug
             <Tag index="→">Keep going</Tag>
             <h2 id="more" className="h-display mt-4 text-[2.5rem] sm:text-[3.2rem]">More challenges</h2>
             <div className="mt-10">
-              <ChallengeTickets challenges={others} builtAt={builtAt} />
+              <EventCards challenges={others} builtAt={builtAt} />
             </div>
           </div>
         </section>
