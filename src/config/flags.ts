@@ -18,11 +18,11 @@
  *   Switch to "2" only after the backend accepts it (see docs/BACKEND-CHANGES.md).
  *
  * NEXT_PUBLIC_BACKEND_UPDATED (repository variable BACKEND_UPDATED)
- *   Unset (default): the membership forms match the backend that is live today (V1 "v1-2026-12-17-ratelimit"):
- *   the parent or guardian email is required, and the phone field offers only the 11 countries that backend
- *   accepts (LIVE_BACKEND_COUNTRIES).
- *   "1": only after the backend update "v1-2026-12-19-intl-phone" (branch backend/membership-email: optional email,
- *   every country) is deployed: the email becomes optional and the phone field offers every country.
+ *   Unset (default): the parent or guardian email is required, as the backend live today (V1
+ *   "v1-2026-12-17-ratelimit") requires it.
+ *   "1": only after the backend update "v1-2026-12-19-intl-phone" (branch backend/membership-email) is deployed:
+ *   the email becomes optional. The phone field always offers every country; that same backend update is what
+ *   lets the backend store numbers outside its first 11 countries.
  *
  * NEXT_PUBLIC_REVIEW_PREVIEW
  *   "1" on local review builds only: shows draft news and

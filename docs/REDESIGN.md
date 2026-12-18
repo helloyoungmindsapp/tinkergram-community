@@ -38,8 +38,13 @@ The journey every page supports: **Discover → Explore → Participate → Crea
   shape. In the hero it walks the dashed path with its sign (hop at the marble run, lean at the idea board), never
   mirrored, and stays inside the drawing (cqw). Still for reduced motion.
 - **`NEXT_PUBLIC_BACKEND_UPDATED`** (repository variable `BACKEND_UPDATED`, unset by default): until the backend
-  update is deployed, the membership form requires the guardian email and the phone field offers the 11 countries
-  the live backend accepts. Set it to `1` after `v1-2026-12-19-intl-phone` is live.
+  update is deployed, the membership form requires the guardian email. Set it to `1` after
+  `v1-2026-12-19-intl-phone` is live.
+- **Phone field, every country** (later the same day): the 11-country limit is gone. The list is intl-tel-input's
+  full set (244 countries and territories, 206 calling codes), India first and preselected. The live V1 backend
+  stores numbers only from its first 11 countries until `v1-2026-12-19-intl-phone` is deployed.
+- **The 2027 Upgrade** shows the drawn cover again (`Upgrade2027Cover`: 2027, an upgrade arrow, "Upgrading… 73%",
+  a skyline), as chosen by the team; the rocket WebP is removed.
 
 ## Update 8 (19 December 2026): phone numbers from every country, 2027 Upgrade image
 

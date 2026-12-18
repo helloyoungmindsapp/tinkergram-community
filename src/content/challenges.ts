@@ -249,16 +249,6 @@ export const challenges: Challenge[] = [
     closing: "One problem. One idea. One upgrade for 2027.",
     resourcesUrl: configuredUrl(process.env.CHALLENGE_2027_UPGRADE_URL),
     externalFormUrl: googleFormUrl(OFFICIAL_FORMS["the-2027-upgrade"]),
-    artwork: {
-      src: "/events/the-2027-upgrade-970.webp",
-      srcSet: "/events/the-2027-upgrade-480.webp 480w, /events/the-2027-upgrade-970.webp 970w",
-      width: 970,
-      height: 647,
-      alt: "A cream card reading 2027 with a loading bar labelled Upgrade and a rocket taking off",
-      // The official challenge image: shown whole, never cropped, on its own purple.
-      fit: "contain",
-      matte: "#50278B",
-    },
   },
 ];
 
