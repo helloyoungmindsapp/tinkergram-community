@@ -152,9 +152,9 @@ describe("2. under-18: the parent or guardian registers, with consent", () => {
     expect(sim.records("membership")).toHaveLength(0);
   });
 
-  it("requires the guardian's name, email, phone and declaration", () => {
+  it("requires the guardian's name, phone and declaration (email is optional)", () => {
     const res = sim.post(guardianSignup({ guardianName: "", guardianEmail: "", phone: "", confirmGuardian: false }));
-    expect(Object.keys(res.fields as object).sort()).toEqual(["confirmGuardian", "guardianEmail", "guardianName", "phone"]);
+    expect(Object.keys(res.fields as object).sort()).toEqual(["confirmGuardian", "guardianName", "phone"]);
   });
 
   it("treats an unknown 'registeredBy' as an error, never as self-registration", () => {
@@ -251,10 +251,15 @@ describe("5. existing-member verification", () => {
     expect(JSON.stringify([wrongContact, unknownId])).not.toMatch(/Test Student|parent\.one|Kochi|9123/);
   });
 
-  it("limits attempts per Member ID, so IDs and contacts can't be guessed in bulk", () => {
-    for (let i = 0; i < 5; i++) expect(sim.post(verify("TG000001", `guess${i}@example.test`)).code).toBe("NOT_VERIFIED");
+  it("limits failed attempts per Member ID, so IDs and contacts can't be guessed in bulk", () => {
+    // Live rule (v1-2026-12-17-ratelimit): only FAILED matches count, 20 per Member ID an hour.
+    for (let i = 0; i < 20; i++) expect(sim.post(verify("TG000001", `guess${i}@example.test`)).code).toBe("NOT_VERIFIED");
     expect(sim.post(verify("TG000001", "parent.one@example.test"))).toMatchObject({ ok: false, code: "RATE_LIMITED" });
     expect(sim.post(verify("TG000002", "+971501234567")).ok).toBe(true);
+  });
+
+  it("never slows down a member who enters the right details", () => {
+    for (let i = 0; i < 8; i++) expect(sim.post(verify("TG000001", "parent.one@example.test")).ok).toBe(true);
   });
 
   it("limits attempts per contact across different IDs", () => {
@@ -555,5 +560,76 @@ describe("12. confirmation and error responses", () => {
     sim.faults.append = 1;
     sim.post(memberIdea("TG000001", "parent.one@example.test", { files: [file("a.png", PNG)] }));
     expect(sim.logs.join("\n")).not.toMatch(/parent\.one|Test Student|9123|Rolling/i);
+  });
+});
+
+describe("13. optional parent/guardian email (Dec 2026)", () => {
+  const noEmail = (over: Record<string, unknown> = {}) => guardianSignup({ guardianEmail: "", ...over });
+
+  it("registers a family without an email and stores an empty email cell", () => {
+    expect(sim.post(noEmail())).toEqual({ ok: true, reference: "TG000001" });
+    expect(lastMember()).toMatchObject({ "Membership Reference": "TG000001", "Parent/Guardian Email": "", Phone: "+919123456780", "Guardian Verification": "Pending" });
+  });
+
+  it("treats a missing or whitespace email the same as empty", () => {
+    const { guardianEmail: _omit, ...rest } = guardianSignup();
+    expect(sim.post({ ...rest, submissionKey: key() }).ok).toBe(true);
+    expect(sim.post(noEmail({ studentName: "Test Student Two", guardianEmail: "   " })).ok).toBe(true);
+    expect(sim.records("membership").map((r) => r["Parent/Guardian Email"])).toEqual(["", ""]);
+  });
+
+  it("still checks an email that is given", () => {
+    expect(sim.post(guardianSignup({ guardianEmail: "not-an-email" }))).toMatchObject({ ok: false, fields: { guardianEmail: "Please enter a valid email address." } });
+  });
+
+  it("still requires the guardian's phone", () => {
+    expect(sim.post(noEmail({ phone: "" }))).toMatchObject({ ok: false, code: "INVALID", fields: { phone: expect_any() } });
+  });
+
+  it("numbers references the same way with and without an email", () => {
+    expect(sim.post(guardianSignup()).reference).toBe("TG000001");
+    expect(sim.post(noEmail({ studentName: "Test Student Two", phone: "90000 33333" })).reference).toBe("TG000002");
+    expect(sim.post(guardianSignup({ studentName: "Test Student Three", guardianEmail: "three@example.test", phone: "90000 44444" })).reference).toBe("TG000003");
+  });
+
+  it("refuses the same student with the same phone as a duplicate, with or without an email", () => {
+    sim.post(noEmail());
+    expect(sim.post(noEmail())).toMatchObject({ ok: false, code: "DUPLICATE" });
+    expect(sim.post(guardianSignup({ guardianEmail: "late.address@example.test" }))).toMatchObject({ ok: false, code: "DUPLICATE" });
+  });
+
+  it("refuses a no-email registration of a student already registered with an email and the same phone", () => {
+    sim.post(guardianSignup());
+    expect(sim.post(noEmail())).toMatchObject({ ok: false, code: "DUPLICATE" });
+  });
+
+  it("allows siblings on the same phone, and the same name on another phone", () => {
+    sim.post(noEmail());
+    expect(sim.post(noEmail({ studentName: "Test Student Sibling" })).ok).toBe(true);
+    expect(sim.post(noEmail({ phone: "90000 55555" })).ok).toBe(true);
+  });
+
+  it("rate-limits no-email families by phone, not all together", () => {
+    for (let i = 0; i < 5; i++) expect(sim.post(noEmail({ studentName: `Test Student ${"ABCDE"[i]}` })).ok).toBe(true);
+    expect(sim.post(noEmail({ studentName: "Test Student F" }))).toMatchObject({ ok: false, code: "RATE_LIMITED" });
+    // Another family without an email is not affected.
+    expect(sim.post(noEmail({ studentName: "Test Student G", phone: "90000 66666" })).ok).toBe(true);
+  });
+
+  it("keeps the email-based limit for families who give an email", () => {
+    for (let i = 0; i < 5; i++) expect(sim.post(guardianSignup({ studentName: `Test Student ${"ABCDE"[i]}`, phone: `9000077${String(i).padStart(3, "0")}` })).ok).toBe(true);
+    expect(sim.post(guardianSignup({ studentName: "Test Student F", phone: "90000 88888" }))).toMatchObject({ ok: false, code: "RATE_LIMITED" });
+  });
+
+  it("lets a no-email member confirm their Member ID with the phone number", () => {
+    sim.post(noEmail());
+    expect(sim.post(verify("TG000001", "91234 56780"))).toMatchObject({ ok: true, verified: true, reference: "TG000001" });
+    expect(sim.post(verify("TG000001", ""))).toMatchObject({ ok: false, code: "INVALID" });
+  });
+
+  it("works on the live sheets' original columns too (15 cells, empty email)", () => {
+    sim.useLegacyHeaders();
+    expect(sim.post(noEmail()).ok).toBe(true);
+    expect(sim.rows("membership")[1]).toHaveLength(15);
   });
 });

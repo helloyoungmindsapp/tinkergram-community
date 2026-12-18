@@ -136,7 +136,8 @@ function registerMember(raw, now) {
   if (schema !== "current" && data.needsV1Columns) return fail_("NOT_READY", MESSAGES.notReady);
   var columns = schema === "current" ? MEMBERSHIP_COLUMNS : LEGACY_MEMBERSHIP_COLUMNS;
 
-  var who = data.guardianEmail || data.studentEmail || data.studentPhoneE164;
+  // Counted per family: by email when given, otherwise by the guardian's phone.
+  var who = data.guardianEmail || data.studentEmail || data.studentPhoneE164 || data.phoneE164;
   if (!takeRateLimit_("membership", who)) return fail_("RATE_LIMITED", MESSAGES.rateLimited);
 
   // Same student name and any shared contact (guardian or student email or phone) = already registered.

@@ -150,7 +150,8 @@ function validateMembership(raw) {
   var studentPhone = "";
   if (!self) {
     guardianName = personName_(raw.guardianName, "parent/guardian's name", f, "guardianName");
-    guardianEmail = email_(raw.guardianEmail, f, "guardianEmail");
+    // Optional since Dec 2026: the guardian's phone (required) identifies the family when no email is given.
+    guardianEmail = blank_(raw.guardianEmail) ? "" : email_(raw.guardianEmail, f, "guardianEmail");
     phone = phonePair_(raw.countryCode, raw.phone, f, "countryCode", "phone", true);
     if (raw.confirmGuardian !== true) f.confirmGuardian = "Please confirm that you are the student's parent or legal guardian.";
   } else {

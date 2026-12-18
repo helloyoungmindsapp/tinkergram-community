@@ -177,13 +177,13 @@ describe("2. ages 18–19 self-registration", () => {
 
 describe("3. missing guardian information", () => {
   const cases: Partial<MembershipInput>[] = [
+    // A blank guardian email is accepted by the backend since Dec 2026 (apps-script-v1.test.ts, section 13).
     { guardianName: "" },
-    { guardianEmail: "" },
     { guardianEmail: "not-an-email" },
     { phone: "" },
     { phone: "12345" },
     { confirmGuardian: false },
-    { guardianName: "", guardianEmail: "", phone: "", confirmGuardian: false },
+    { guardianName: "", phone: "", confirmGuardian: false },
   ];
   it.each(cases)("%j: the browser and the backend flag the same fields, and nothing is stored", async (over) => {
     const form = guardianForm(over);
