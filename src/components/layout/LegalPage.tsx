@@ -5,7 +5,7 @@ import { PageHero } from "@/components/ui/Section";
 export function LegalPage({ title, version, updated, children }: { title: string; version: string; updated: string; children: React.ReactNode }) {
   return (
     <>
-      <PageHero compact eyebrow="Legal" title={title} intro={<span className="tag text-white/70">Version {version} · Last updated {updated}</span>} />
+      <PageHero compact eyebrow="Legal" title={title} intro={<span className="tag text-ink/75">Version {version} · Last updated {updated}</span>} />
       <div className="bg-white">
         <article className="container-page max-w-3xl py-12 sm:py-16">
           <Alert tone="info" title="Draft for legal review">

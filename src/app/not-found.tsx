@@ -9,7 +9,7 @@ export default function NotFound() {
         <Logo size="lg" withName light />
         <p className="tag mt-8 text-sun">Error 404 · Part not found</p>
         <h1 className="h-display text-[2.6rem] leading-[1] sm:text-6xl">
-          This page doesn&apos;t exist <span className="hl text-brand-night">(yet!)</span>
+          This page doesn&apos;t exist <span className="hl">(yet!)</span>
         </h1>
         <p className="max-w-xl text-lg text-white/75">Maybe it&apos;s a silly idea waiting to happen. For now, let&apos;s head back to the workshop.</p>
         <Link href="/" className="btn-primary mt-3 px-6 py-3 text-base">

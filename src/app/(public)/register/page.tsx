@@ -26,7 +26,7 @@ export default function RegisterPage() {
       eyebrow="Free membership"
       title={
         <>
-          Become a <span className="hl text-brand-night">Member</span>
+          Become a <span className="inline-block -rotate-1 bg-ink px-2 text-sun">Member</span>
         </>
       }
       badge={<FreeToJoin className="w-40" />}
@@ -48,7 +48,7 @@ export default function RegisterPage() {
             <ol className="space-y-3">
               {STEPS.map((s, i) => (
                 <li key={s} className="flex gap-3 text-[15px] leading-relaxed text-brand-ink/85">
-                  <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full bg-sun font-display text-sm font-black text-brand-night">
+                  <span aria-hidden className="grid size-7 shrink-0 place-items-center border-2 border-ink bg-sun font-display text-sm font-black">
                     {i + 1}
                   </span>
                   {s}

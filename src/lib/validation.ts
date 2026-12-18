@@ -28,7 +28,7 @@ export const emailSchema = z
   .max(254, "That email address is too long.")
   .pipe(z.email("Please enter a valid email address."));
 
-/** Contract 2: the membership email may be left empty. */
+/** The membership email may be left empty (the guardian's phone, which is required, identifies the family). */
 export const optionalEmailSchema = z
   .string()
   .trim()
@@ -70,8 +70,10 @@ export const membershipSchema = z
     studentName: personName("student's name"),
     age: ageSchema,
     guardianName: personName("parent/guardian's name"),
-    // Today's backend requires it; contract 2 makes it optional (see config/flags.ts).
-    guardianEmail: FORM_CONTRACT === 2 ? optionalEmailSchema : emailSchema,
+    // Optional since Dec 2026, on its own rather than through FORM_CONTRACT (ideas keep their contract).
+    // Needs the backend change "v1-2026-12-18-optional-email"; an older backend answers a blank email with a
+    // field error under the email box, so the form never fails silently.
+    guardianEmail: optionalEmailSchema,
     countryCode: z.enum(countryCodes, { error: "Please choose a country code." }),
     phone: z.string({ error: "Please enter a phone number." }).trim().min(1, "Please enter a phone number.").max(20),
     city: z

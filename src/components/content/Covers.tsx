@@ -21,12 +21,12 @@ function Photo({ src, eager }: { src: string; eager: boolean }) {
 
 /** Per-category look for What's Happening covers, all from the brand palette. */
 const CATEGORY_ART: Record<HappeningCategory, { bg: string; fg: string; shape: string; Icon: ComponentType<GlyphProps> }> = {
-  announcement: { bg: "#3F408C", fg: "#FED700", shape: "#FED700", Icon: Megaphone },
-  event: { bg: "#FED700", fg: "#3F408C", shape: "#3F408C", Icon: Calendar },
-  workshop: { bg: "#EEF0FA", fg: "#3F408C", shape: "#FED700", Icon: Wrench },
-  community: { bg: "#3F408C", fg: "#FFFFFF", shape: "#FED700", Icon: Users },
-  achievement: { bg: "#FED700", fg: "#1D1E4A", shape: "#FFFFFF", Icon: Trophy },
-  exhibition: { bg: "#1D1E4A", fg: "#FED700", shape: "#3F408C", Icon: Frame },
+  announcement: { bg: "#FED700", fg: "#111111", shape: "#3F408C", Icon: Megaphone },
+  event: { bg: "#7CC4FF", fg: "#111111", shape: "#FED700", Icon: Calendar },
+  workshop: { bg: "#FF5A36", fg: "#111111", shape: "#FED700", Icon: Wrench },
+  community: { bg: "#6EE7B7", fg: "#111111", shape: "#3F408C", Icon: Users },
+  achievement: { bg: "#3F408C", fg: "#FFFFFF", shape: "#FED700", Icon: Trophy },
+  exhibition: { bg: "#DADBF5", fg: "#111111", shape: "#FF5A36", Icon: Frame },
 };
 
 /** Branded cover for items without a photo: bold shapes and the category's icon, never a stock image. */
@@ -42,12 +42,12 @@ export function HappeningCover({ category, image, eager = false }: { category: H
           </pattern>
         </defs>
         <rect width="400" height="240" fill={`url(#dots-${category})`} />
-        <circle cx="330" cy="40" r="96" fill={shape} opacity="0.9" />
-        <path d="M0 240 V170 Q 70 130 140 170 T 280 190 V240Z" fill="#FFFFFF" opacity="0.12" />
+        <circle cx="330" cy="40" r="96" fill={shape} stroke="#111111" strokeWidth="4" />
+        <path d="M0 240 V170 Q 70 130 140 170 T 280 190 V240Z" fill="#FFFFFF" stroke="#111111" strokeWidth="4" />
         <path d="M40 60 C 120 40, 150 150, 250 120" stroke={fg} strokeWidth="3" strokeDasharray="2 10" strokeLinecap="round" fill="none" opacity="0.7" />
       </svg>
       <div className="absolute inset-0 grid place-items-center">
-        <span className="grid size-20 place-items-center rounded-xl border-2 border-[#1D1E4A] bg-white shadow-[4px_4px_0_#1D1E4A] -rotate-6 sm:size-24" style={{ color: "#3F408C" }}>
+        <span className="grid size-20 -rotate-6 place-items-center border-[3px] border-ink bg-white shadow-[4px_4px_0_#111111] sm:size-24" style={{ color: "#111111" }}>
           <Icon size={44} strokeWidth={2} />
         </span>
       </div>

@@ -2,8 +2,8 @@
  * Build-time switches. Neither is set by the deploy workflow, so the live site always gets the defaults.
  *
  * NEXT_PUBLIC_FORM_CONTRACT
- *   "1" (default): the forms speak the Apps Script contract deployed today (guardianEmail required on both
- *   forms, one attachment per idea, no challenge or phone field).
+ *   "1" (default): the idea forms speak the Apps Script contract deployed today (guardianEmail required,
+ *   one attachment per idea, no challenge or phone field). The membership email is optional either way.
  *   "2": the forms prepared for the coordinated backend update: optional membership email, a mobile
  *   number instead of email on ideas, the challenge sent as challengeSlug, and one file per mission.
  *   Switch to "2" only after the backend accepts it (see docs/BACKEND-CHANGES.md).

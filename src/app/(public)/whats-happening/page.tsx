@@ -1,27 +1,32 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ChallengeRows } from "@/components/content/Bulletin";
 import { HappeningCard } from "@/components/content/HappeningCard";
+import { HappeningList } from "@/components/content/HappeningList";
 import { InstagramIcon } from "@/components/ui/icons";
 import { ArrowRight, Calendar, Frame } from "@/components/ui/glyphs";
+import { Sticker, TapeStrip } from "@/components/ui/Kit";
 import { EmptyState, PageHero, SectionHeading } from "@/components/ui/Section";
-import { Tag } from "@/components/ui/Kit";
 import { siteConfig } from "@/config/site";
+import { challenges } from "@/content/challenges";
 import { CATEGORY_LABEL, sortedHappenings, type HappeningCategory } from "@/content/happenings";
 
 export const metadata: Metadata = {
   title: "What's Happening",
-  description: "Events, workshops, announcements, student achievements and exhibitions from the TinkerGram Community.",
+  description: "Challenges, workshops, events, announcements, student achievements and exhibitions from the TinkerGram Community.",
   alternates: { canonical: "/whats-happening/" },
 };
 
-const CATEGORY_ORDER: HappeningCategory[] = ["event", "workshop", "community", "announcement", "achievement", "exhibition"];
+const CATEGORY_ORDER: HappeningCategory[] = ["workshop", "event", "community", "announcement", "achievement", "exhibition"];
 
 export default function WhatsHappeningPage() {
+  const builtAt = new Date().toISOString();
   const all = sortedHappenings();
   const current = all.filter((h) => h.status !== "past");
   const past = all.filter((h) => h.status === "past");
   const [featured, ...rest] = current;
-  const present = new Set(all.map((h) => h.category));
+  const present = CATEGORY_ORDER.filter((c) => all.some((h) => h.category === c));
+  const { instagram } = siteConfig.social;
 
   return (
     <>
@@ -29,92 +34,97 @@ export default function WhatsHappeningPage() {
         eyebrow="What's Happening"
         title={
           <>
-            News from the <span className="hl text-brand-night">workbench.</span>
+            What&apos;s <span className="inline-block -rotate-1 bg-ink px-2 text-sun">happening.</span>
           </>
         }
-        intro="Events, workshops and news. All in one place."
+        intro="Challenges, workshops, events and news from the community. All in one place."
+        edge="text-paper"
       >
-        <ul aria-label="What you'll find here" className="hidden flex-wrap gap-2 sm:flex">
-          {CATEGORY_ORDER.map((c) => (
-            <li key={c} className={`tag rounded-md border-2 px-2.5 py-1 font-bold ${present.has(c) ? "border-sun bg-sun text-brand-night" : "border-white/25 text-white/70"}`}>
-              {CATEGORY_LABEL[c]}
+        <ul aria-label="On this page" className="flex flex-wrap gap-2.5">
+          <li>
+            <Sticker tone="mint" tilt={-2} className="text-[14px] uppercase">
+              Challenges
+            </Sticker>
+          </li>
+          {present.map((c, i) => (
+            <li key={c}>
+              <Sticker tone="white" tilt={i % 2 ? 2 : -1.5} className="text-[14px] uppercase">
+                {CATEGORY_LABEL[c]}
+              </Sticker>
             </li>
           ))}
         </ul>
       </PageHero>
 
-      <section aria-labelledby="now" className="bg-grid bg-white"><div className="container-page section-y">
-        <SectionHeading id="now" index="01" eyebrow="Now and next" title="Latest news" />
-        <div className="mt-12 grid gap-8">
-          {featured ? (
-            <>
-              <HappeningCard item={featured} layout="wide" />
-              {rest.length > 0 && (
-                <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-                  {rest.map((h) => (
-                    <HappeningCard key={h.slug} item={h} />
-                  ))}
-                </div>
+      {/* Featured: the newest current item, as a poster */}
+      {featured && (
+        <section aria-labelledby="featured" className="bg-paper pt-12 sm:pt-16">
+          <div className="container-page">
+            <h2 id="featured" className="sr-only">
+              Featured
+            </h2>
+            <HappeningCard item={featured} layout="wide" />
+          </div>
+        </section>
+      )}
+
+      {/* The board: open challenges, then dated news */}
+      <section aria-labelledby="board" className="bg-paper section-y">
+        <div className="container-page grid gap-12 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <SectionHeading id="board" eyebrow="Now and next" title="On the board" />
+            <ul className="mt-8 border-[3px] border-ink bg-sun px-4 shadow-[5px_5px_0_var(--color-ink)] sm:px-6">
+              <ChallengeRows challenges={challenges} builtAt={builtAt} />
+            </ul>
+            <Link href="/challenges/" className="btn-secondary mt-6">
+              All challenges
+              <ArrowRight size={18} />
+            </Link>
+          </div>
+          <div className="lg:col-span-7">
+            <h2 className="tag text-brand lg:mt-2">Workshops, events and news</h2>
+            <div className="mt-4">
+              {rest.length ? (
+                <HappeningList items={rest} order={CATEGORY_ORDER} />
+              ) : featured ? null : (
+                <EmptyState
+                  icon={<Calendar size={28} />}
+                  title="Next dates are on their way"
+                  action={
+                    <a href={instagram.url} target="_blank" rel="noopener noreferrer" className="btn-primary">
+                      <InstagramIcon size={19} />
+                      Follow {instagram.handle}
+                      <span className="sr-only">(opens in a new tab)</span>
+                    </a>
+                  }
+                >
+                  Next workshop dates land here and on Instagram first.
+                </EmptyState>
               )}
-            </>
-          ) : (
-            <EmptyState icon={<Calendar size={26} />} title="Nothing announced just yet">
-              New events and workshops will appear here as soon as they are confirmed.
-            </EmptyState>
-          )}
-        </div>
-      </div></section>
-
-      {/* Challenges live on their own page; this strip only points there. */}
-      <section aria-label="Challenges" className="blueprint">
-        <Link href="/challenges/" className="group container-page flex flex-col gap-6 py-12 sm:flex-row sm:items-center sm:justify-between">
-          <span>
-            <Tag light index="→">Challenges</Tag>
-            <span className="h-display mt-3 block text-3xl sm:text-4xl">Looking for challenges? They have their own page.</span>
-          </span>
-          <span className="btn-primary shrink-0 px-6 py-3">
-            Explore Challenges
-            <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
-          </span>
-        </Link>
-      </section>
-
-      <section aria-labelledby="past" className="container-page section-y">
-        <SectionHeading id="past" index="02" eyebrow="Archive" title="Earlier" />
-        <div className="mt-12">
-          {past.length ? (
-            <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-              {past.map((h) => (
-                <HappeningCard key={h.slug} item={h} />
-              ))}
             </div>
-          ) : (
-            <EmptyState icon={<Frame size={26} />} title="The story is just beginning">
-              Past events, exhibitions and student achievements will be kept here.
-            </EmptyState>
-          )}
+          </div>
         </div>
       </section>
 
-      <section aria-label="Follow TinkerGram" className="container-page pb-20">
-        <a
-          href={siteConfig.social.instagram.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="group flex flex-col items-start gap-5 rounded-xl border-2 border-brand p-6 transition-[transform,box-shadow] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_var(--color-sun)] sm:flex-row sm:items-center sm:p-8"
-        >
-          <span className="grid size-14 shrink-0 place-items-center rounded-lg bg-brand text-sun">
-            <InstagramIcon size={28} />
-          </span>
-          <span className="flex-1">
-            <span className="h-display block text-2xl text-brand">Never miss an update</span>
-            <span className="mt-1 block text-brand-ink/75">
-              Follow <strong className="text-brand">{siteConfig.social.instagram.handle}</strong> on Instagram.
-            </span>
-          </span>
-          <ArrowRight size={22} className="text-brand transition-transform group-hover:translate-x-1" />
-          <span className="sr-only">(opens in a new tab)</span>
-        </a>
+      <TapeStrip />
+
+      <section aria-labelledby="past" className="bg-white">
+        <div className="container-page section-y">
+          <SectionHeading id="past" eyebrow="Archive" title="Earlier" />
+          <div className="mt-10">
+            {past.length ? (
+              <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+                {past.map((h) => (
+                  <HappeningCard key={h.slug} item={h} />
+                ))}
+              </div>
+            ) : (
+              <EmptyState icon={<Frame size={28} />} title="The story is just beginning">
+                Past events, exhibitions and student achievements will be kept here.
+              </EmptyState>
+            )}
+          </div>
+        </div>
       </section>
     </>
   );
