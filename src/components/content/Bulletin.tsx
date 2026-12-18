@@ -20,7 +20,7 @@ function DateBlock({ top, big, bottom }: { top: string; big: string; bottom?: st
   return (
     <div className="flex w-[4.75rem] shrink-0 flex-col items-center justify-center border-[3px] border-ink bg-white py-1.5 text-center shadow-[3px_3px_0_var(--color-ink)] sm:w-[5.5rem]">
       <span className="tag text-[11px]">{top}</span>
-      <span className="h-display text-[1.9rem] leading-none sm:text-[2.2rem]">{big}</span>
+      <span className={`h-display leading-none ${big.length > 2 ? "text-[1.3rem] sm:text-[1.6rem]" : "text-[1.9rem] sm:text-[2.2rem]"}`}>{big}</span>
       {bottom && <span className="tag text-[11px]">{bottom}</span>}
     </div>
   );
