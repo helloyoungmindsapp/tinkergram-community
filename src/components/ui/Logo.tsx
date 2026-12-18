@@ -54,7 +54,7 @@ export function Logo({
       </span>
       {withName && (
         <span className={`flex flex-col font-display [font-stretch:112%] ${light ? "text-white" : "text-brand"}`} aria-hidden>
-          <span className={`leading-none font-black tracking-[-0.01em] ${size === "md" ? "text-[1.05rem] min-[400px]:text-[1.2rem] lg:text-[1.35rem]" : "text-[1.45rem] sm:text-[1.7rem]"}`}>TinkerGram</span>
+          <span className={`leading-none font-black tracking-[-0.01em] ${size === "md" ? "text-[0.95rem] min-[360px]:text-[1.05rem] min-[400px]:text-[1.2rem] lg:text-[1.35rem]" : "text-[1.45rem] sm:text-[1.7rem]"}`}>TinkerGram</span>
           <span className={`mt-1 leading-none font-bold tracking-[0.08em] uppercase ${size === "md" ? "text-[0.62rem] lg:text-[0.7rem]" : "text-[0.72rem] sm:text-[0.8rem]"}`}>Community</span>
         </span>
       )}

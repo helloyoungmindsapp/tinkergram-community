@@ -55,8 +55,8 @@ export function MobileMenu({ links }: { links: readonly { href: string; label: s
   const close = () => setOpen(false);
 
   return (
-    <div className="flex items-center gap-2.5 lg:hidden">
-      <PopupLink kind="membership" href="/register/" className="btn-primary min-h-12 px-3.5 py-1.5 text-[15px] whitespace-nowrap">
+    <div className="flex shrink-0 items-center gap-1.5 min-[360px]:gap-2.5 lg:hidden">
+      <PopupLink kind="membership" href="/register/" className="btn-primary min-h-12 px-2.5 py-1.5 text-[15px] whitespace-nowrap min-[360px]:px-3.5">
         Join<span className="hidden min-[400px]:inline">&nbsp;free</span>
       </PopupLink>
       <button

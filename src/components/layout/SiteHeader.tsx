@@ -19,7 +19,7 @@ export function SiteHeader() {
       <a href="#main" className="btn-primary sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-4 focus:z-50">
         Skip to content
       </a>
-      <div className="container-page flex h-[60px] items-center justify-between gap-3 lg:h-[68px] lg:gap-6">
+      <div className="container-page flex h-[60px] items-center justify-between gap-2 min-[360px]:gap-3 lg:h-[68px] lg:gap-6">
         <Logo withName />
         <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
           {NAV_LINKS.map((l) => (

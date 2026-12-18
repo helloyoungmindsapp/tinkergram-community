@@ -66,10 +66,10 @@ export function WaysIn({ builtAt }: { builtAt: string }) {
   return (
     <ul className="grid gap-8 sm:gap-10 lg:grid-cols-12 lg:items-start lg:gap-x-10 lg:gap-y-14">
       {/* 1 · Tinkering Series: a window */}
-      <li className="-rotate-[0.5deg] sm:-rotate-1 lg:col-span-7 lg:rotate-[-1.2deg]">
+      <li className="min-w-0 -rotate-[0.5deg] sm:-rotate-1 lg:col-span-7 lg:rotate-[-1.2deg]">
         <div className="border-[3px] border-ink bg-white shadow-[4px_4px_0_var(--color-ink)] sm:shadow-[6px_6px_0_var(--color-ink)]">
           <div className="flex items-center justify-between border-b-[3px] border-ink bg-sky px-3 py-1.5">
-            <span className="tag text-[12px]">tinkering-series / build-01</span>
+            <span className="tag truncate text-[12px]">tinkering-series / build-01</span>
             <span aria-hidden className="flex gap-1">
               <i className="block size-3 border-2 border-ink bg-white" />
               <i className="block size-3 border-2 border-ink bg-white" />
@@ -88,12 +88,12 @@ export function WaysIn({ builtAt }: { builtAt: string }) {
       </li>
 
       {/* 2 · Weekly Challenges: a poster */}
-      <li className="rotate-[0.5deg] sm:rotate-1 lg:col-span-5 lg:mt-12 lg:rotate-[1.6deg]">
+      <li className="min-w-0 rotate-[0.5deg] sm:rotate-1 lg:col-span-5 lg:mt-12 lg:rotate-[1.6deg]">
         <div className="relative border-[3px] border-ink bg-sun p-6 shadow-[4px_4px_0_var(--color-ink)] sm:shadow-[6px_6px_0_var(--color-ink)] sm:p-8">
           <span aria-hidden className="absolute top-3 left-3 size-4 rounded-full border-[3px] border-ink bg-tomato" />
           <span aria-hidden className="absolute top-3 right-3 size-4 rounded-full border-[3px] border-ink bg-tomato" />
           <p className="tag text-center">Now on the wall</p>
-          <p aria-hidden className="h-display mt-3 border-y-[3px] border-ink py-3 text-center text-[2.1rem] leading-[0.9] min-[400px]:text-[2.6rem] sm:text-[3.2rem]">
+          <p aria-hidden className="h-display mt-3 border-y-[3px] border-ink py-3 text-center text-[1.8rem] leading-[0.9] min-[360px]:text-[2.1rem] min-[400px]:text-[2.6rem] sm:text-[3.2rem]">
             THIS WEEK&apos;S
             <br />
             CHALLENGE
@@ -111,7 +111,7 @@ export function WaysIn({ builtAt }: { builtAt: string }) {
       </li>
 
       {/* 3 · Silly Idea → Startup: sticky notes becoming a plan */}
-      <li className="-rotate-[0.5deg] sm:-rotate-1 lg:col-span-5 lg:rotate-[-1deg]">
+      <li className="min-w-0 -rotate-[0.5deg] sm:-rotate-1 lg:col-span-5 lg:rotate-[-1deg]">
         <div className="border-[3px] border-ink bg-white p-6 shadow-[4px_4px_0_var(--color-ink)] sm:shadow-[6px_6px_0_var(--color-ink)] sm:p-8">
           <div aria-hidden className="relative mx-auto grid h-52 max-w-[19rem] grid-cols-2 gap-3">
             <div className="flex rotate-[-6deg] items-center justify-center border-[3px] border-ink bg-tomato p-3 text-center font-display text-[17px] leading-tight font-black shadow-[3px_3px_0_var(--color-ink)]">
@@ -136,7 +136,7 @@ export function WaysIn({ builtAt }: { builtAt: string }) {
       </li>
 
       {/* 4 · Startup IRL: a black chat panel */}
-      <li className="rotate-[0.5deg] sm:rotate-1 lg:col-span-7 lg:mt-10 lg:rotate-[0.8deg]">
+      <li className="min-w-0 rotate-[0.5deg] sm:rotate-1 lg:col-span-7 lg:mt-10 lg:rotate-[0.8deg]">
         <div className="border-[3px] border-ink bg-ink p-6 shadow-[4px_4px_0_var(--color-mint)] sm:shadow-[6px_6px_0_var(--color-mint)] sm:p-8">
           <div className="grid gap-7 sm:grid-cols-[1fr_1.05fr] sm:items-center">
             <div aria-hidden className="space-y-3">
