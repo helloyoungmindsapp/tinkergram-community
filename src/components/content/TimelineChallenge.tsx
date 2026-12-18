@@ -3,7 +3,7 @@ import { ChallengeCover } from "@/components/content/Covers";
 import { ChallengeStatusPill, WhenStatus } from "@/components/content/LiveStatus";
 import { ShareBar } from "@/components/content/ShareBar";
 import { PopupLink } from "@/components/join/Popups";
-import { ExternalFormButton } from "@/components/membership/ExternalFormButton";
+import { RegisterButton } from "@/components/membership/RegisterButton";
 import { ArrowLeft, ArrowRight, Shield } from "@/components/ui/glyphs";
 import { Edge, Sticker, Tag } from "@/components/ui/Kit";
 import { challengeHref, entryHref, formatChallengeDate, type Challenge } from "@/content/challenges";
@@ -22,14 +22,15 @@ export function TimelineChallenge({ challenge: c, builtAt }: { challenge: Challe
   const prize = c.reward?.headline.replace(/^Win\s+/i, "");
   const opensOn = c.opens ? formatChallengeDate(c.opens, { day: "numeric", month: "long" }) : null;
 
-  const submit = (className: string) => (
+  /** REGISTER NOW (official form, after the membership check) or the site's own entry popup. */
+  const submit = (className: string, label: string) => (
     <>
       <WhenStatus challenge={c} builtAt={builtAt} is={["active"]}>
         {c.externalFormUrl ? (
-          <ExternalFormButton url={c.externalFormUrl} programme={c.title} className={className}>
-            Submit your work
+          <RegisterButton url={c.externalFormUrl} programme={c.title} className={className}>
+            {label}
             <ArrowRight size={19} />
-          </ExternalFormButton>
+          </RegisterButton>
         ) : (
           <PopupLink kind="idea" challenge={c.slug} href={entryHref(c)} className={className}>
             Submit your work
@@ -50,13 +51,13 @@ export function TimelineChallenge({ challenge: c, builtAt }: { challenge: Challe
     <article>
       {/* Hero */}
       <header className="relative overflow-hidden border-b-[3px] border-ink bg-brand text-white">
-        <div className="container-page relative grid items-center gap-9 pt-8 pb-16 sm:gap-12 sm:pt-12 sm:pb-20 lg:grid-cols-12">
+        <div className="container-page relative grid items-center gap-7 pt-6 pb-12 sm:gap-12 sm:pt-12 sm:pb-20 lg:grid-cols-12">
           <div className="min-w-0 lg:col-span-6">
             <Link href="/whats-happening/" className="-my-2 inline-flex min-h-11 items-center gap-2 font-display text-[15px] font-extrabold text-white underline decoration-sun decoration-[3px] underline-offset-4">
               <ArrowLeft size={16} />
               What&apos;s Happening
             </Link>
-            <div className="mt-6 flex flex-wrap items-center gap-3">
+            <div className="mt-4 flex flex-wrap items-center gap-3 sm:mt-6">
               <ChallengeStatusPill challenge={c} builtAt={builtAt} />
               {programme && (
                 <Sticker tone="sun" tilt={-2} className="text-[13px] uppercase">
@@ -64,15 +65,15 @@ export function TimelineChallenge({ challenge: c, builtAt }: { challenge: Challe
                 </Sticker>
               )}
             </div>
-            <h1 className="h-display mt-5 text-[3rem] text-white sm:text-[4.4rem] lg:text-[4.8rem]">{c.title}</h1>
-            {c.question && <p className="mt-4 max-w-xl font-display text-[1.45rem] leading-tight font-extrabold text-sun sm:text-[1.8rem]">{c.question}</p>}
+            <h1 className="h-display mt-4 text-[2.6rem] text-white min-[375px]:text-[2.9rem] sm:mt-5 sm:text-[4.4rem] lg:text-[4.8rem]">{c.title}</h1>
+            {c.question && <p className="mt-3 max-w-xl font-display text-[1.3rem] leading-tight font-extrabold text-sun sm:mt-4 sm:text-[1.8rem]">{c.question}</p>}
             {(c.welcome ?? [c.intro]).map((p) => (
-              <p key={p} className="mt-4 max-w-xl text-[18px] leading-relaxed font-semibold text-white/90">
+              <p key={p} className="mt-3 max-w-xl text-[16px] leading-relaxed font-semibold text-white/90 sm:mt-4 sm:text-[18px]">
                 {p}
               </p>
             ))}
-            <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center">
-              {submit("btn-primary px-7 py-3.5 text-[18px] uppercase [--btn-shadow:#fff]")}
+            <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+              {submit("btn-primary px-7 py-3.5 text-[18px] uppercase [--btn-shadow:#fff]", c.externalFormUrl ? "Register now" : "Submit your work")}
               <a href="#tasks" className="btn-light px-6 py-3.5 text-[17px]">
                 See the 3 tasks
               </a>
@@ -98,19 +99,19 @@ export function TimelineChallenge({ challenge: c, builtAt }: { challenge: Challe
 
       {/* Tasks on a timeline, then the details */}
       <div className="bg-grid bg-white">
-        <div className="container-page grid gap-12 py-14 sm:py-20 lg:grid-cols-[1fr_22rem] lg:gap-16">
+        <div className="container-page grid gap-9 py-10 sm:gap-12 sm:py-20 lg:grid-cols-[1fr_22rem] lg:gap-16">
           <section id="tasks" aria-labelledby="tasks-title" className="min-w-0 scroll-mt-24">
             <Tag index="01">Three tasks</Tag>
             <h2 id="tasks-title" className="h-display mt-4 text-[2.3rem] sm:text-[3rem]">
               Problem. Solution. <span className="hl">Design.</span>
             </h2>
-            <ol className="relative mt-10 grid gap-8 before:absolute before:top-2 before:bottom-2 before:left-[1.45rem] before:w-[4px] before:bg-ink sm:before:left-[1.95rem]">
+            <ol className="relative mt-7 grid gap-5 before:absolute before:top-2 before:bottom-2 before:left-[1.45rem] before:w-[4px] before:bg-ink sm:before:left-[1.95rem]">
               {tasks.map((t, i) => (
                 <li key={t.title} className="relative grid grid-cols-[3rem_1fr] gap-4 sm:grid-cols-[4rem_1fr] sm:gap-6">
                   <span aria-hidden className={`relative z-[1] grid size-12 place-items-center border-[3px] border-ink font-display text-[1.3rem] font-black shadow-[3px_3px_0_var(--color-ink)] sm:size-16 sm:text-[1.7rem] ${TASK_TONES[i % 3]}`}>
                     {i + 1}
                   </span>
-                  <div className={`min-w-0 border-[3px] border-ink bg-white p-5 shadow-[5px_5px_0_var(--color-ink)] sm:p-6 ${i % 2 ? "sm:rotate-[0.4deg]" : "sm:-rotate-[0.4deg]"}`}>
+                  <div className={`min-w-0 border-[3px] border-ink bg-white p-4 shadow-[5px_5px_0_var(--color-ink)] sm:p-6 ${i % 2 ? "sm:rotate-[0.4deg]" : "sm:-rotate-[0.4deg]"}`}>
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="tag text-brand">Task {i + 1}</p>
                       <p className="tag border-2 border-ink bg-sun px-2 py-0.5 text-[13px]">
@@ -118,10 +119,10 @@ export function TimelineChallenge({ challenge: c, builtAt }: { challenge: Challe
                         {t.date}
                       </p>
                     </div>
-                    <h3 className="h-display mt-2 text-[1.75rem] sm:text-[2.1rem]">{t.title}</h3>
-                    <ul className="mt-3 grid gap-2">
+                    <h3 className="h-display mt-2 text-[1.6rem] sm:text-[2.1rem]">{t.title}</h3>
+                    <ul className="mt-2 grid gap-1.5 sm:mt-3 sm:gap-2">
                       {t.text.map((line) => (
-                        <li key={line} className="flex gap-2.5 text-[17px] leading-relaxed">
+                        <li key={line} className="flex gap-2.5 text-[16px] leading-relaxed sm:text-[17px]">
                           <span aria-hidden className="mt-[0.6em] size-2 shrink-0 bg-ink" />
                           {line}
                         </li>
@@ -133,11 +134,11 @@ export function TimelineChallenge({ challenge: c, builtAt }: { challenge: Challe
             </ol>
 
             {c.reassurance && (
-              <aside aria-labelledby="reassure" className="mt-12 -rotate-[0.5deg] border-[3px] border-ink bg-mint p-6 shadow-[6px_6px_0_var(--color-ink)] sm:p-8">
+              <aside aria-labelledby="reassure" className="mt-8 -rotate-[0.5deg] border-[3px] border-ink bg-mint p-5 shadow-[6px_6px_0_var(--color-ink)] sm:mt-12 sm:p-8">
                 <h2 id="reassure" className="h-display text-[1.8rem] uppercase sm:text-[2.2rem]">
                   {c.reassurance.title}
                 </h2>
-                <p className="mt-3 max-w-2xl text-[18px] leading-relaxed font-semibold">{c.reassurance.text}</p>
+                <p className="mt-2 max-w-2xl text-[16px] leading-relaxed font-semibold sm:mt-3 sm:text-[18px]">{c.reassurance.text}</p>
               </aside>
             )}
           </section>
@@ -152,19 +153,19 @@ export function TimelineChallenge({ challenge: c, builtAt }: { challenge: Challe
               </div>
               <dl className="divide-y-[3px] divide-ink/10 px-5">
                 {c.periodLabel && (
-                  <div className="py-3.5">
+                  <div className="py-2.5 sm:py-3.5">
                     <dt className="tag text-brand">Challenge period</dt>
                     <dd className="mt-1 font-display text-[18px] font-extrabold">{c.periodLabel}</dd>
                   </div>
                 )}
                 {prize && (
-                  <div className="py-3.5">
+                  <div className="py-2.5 sm:py-3.5">
                     <dt className="tag text-brand">Prize</dt>
                     <dd className="mt-1 inline-block -rotate-2 border-[3px] border-ink bg-sun px-3 py-1 font-display text-[2rem] leading-none font-black">{prize}</dd>
                   </div>
                 )}
                 {c.deadlineLabel && (
-                  <div className="py-3.5">
+                  <div className="py-2.5 sm:py-3.5">
                     <dt className="tag text-brand">Submission deadline</dt>
                     <dd className="mt-1 font-display text-[18px] font-extrabold text-danger">{c.deadlineLabel}</dd>
                   </div>
@@ -177,7 +178,7 @@ export function TimelineChallenge({ challenge: c, builtAt }: { challenge: Challe
 
       {/* Final submission */}
       <section id="submit" aria-labelledby="submit-title" className="scroll-mt-20 border-t-[3px] border-ink bg-sun">
-        <div className="container-page grid gap-8 py-14 sm:py-20 lg:grid-cols-[1.2fr_1fr] lg:items-center lg:gap-16">
+        <div className="container-page grid gap-8 py-10 sm:py-20 lg:grid-cols-[1.2fr_1fr] lg:items-center lg:gap-16">
           <div>
             <Tag index="02">Final submission</Tag>
             <h2 id="submit-title" className="h-display mt-4 text-[2.4rem] sm:text-[3.2rem]">
@@ -193,8 +194,8 @@ export function TimelineChallenge({ challenge: c, builtAt }: { challenge: Challe
                 </li>
               ))}
             </ol>
-            <p className="mt-5 text-[16px] font-semibold text-ink/85">For TinkerGram members. Not a member yet? You can register for free when you submit.</p>
-            <div className="mt-8">{submit("btn-dark px-8 py-4 text-[19px] uppercase")}</div>
+            <p className="mt-5 text-[16px] font-semibold text-ink/85">For TinkerGram members. Not a member yet? Register for free on the way, then carry straight on to the form.</p>
+            <div className="mt-8">{submit("btn-dark px-8 py-4 text-[19px] uppercase", "Submit your work")}</div>
           </div>
           <div className="border-[3px] border-ink bg-white p-5 shadow-[6px_6px_0_var(--color-ink)] sm:p-6">
             <h3 className="tag flex items-center gap-2">

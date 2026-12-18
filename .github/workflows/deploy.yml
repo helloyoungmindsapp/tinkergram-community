@@ -47,8 +47,6 @@ jobs:
           NEXT_PUBLIC_MEMBER_ENTRIES: ${{ vars.MEMBER_ENTRIES }}
           CHALLENGE_CHRISTMAS_2050_URL: ${{ vars.CHALLENGE_CHRISTMAS_2050_URL }}
           CHALLENGE_2027_UPGRADE_URL: ${{ vars.CHALLENGE_2027_UPGRADE_URL }}
-          # Optional: the official Google Form for The 2027 Upgrade (docs.google.com/forms or forms.gle only).
-          CHALLENGE_2027_UPGRADE_FORM_URL: ${{ vars.CHALLENGE_2027_UPGRADE_FORM_URL }}
           CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
 
       - name: Check the export

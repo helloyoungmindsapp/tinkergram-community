@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { COUNTRY_CODES, INDIAN_STATES, OUTSIDE_INDIA, PARENT_EXPECTATIONS_MAX, STUDENT_AGE } from "@/config/membership";
 import { backend, type MembershipInput } from "@/lib/backend";
 import { fieldErrors, membershipSchema } from "@/lib/validation";
@@ -34,7 +34,8 @@ export function MembershipForm({
 }: {
   exploreAction: (label: ReactNode) => ReactNode;
   /** In front of a programme: the success screen's button carries on there with the new membership. */
-  onRegistered?: { label: string; run: (memberId: string, phoneE164: string) => void };
+  /** autoSeconds: carry on by itself after a short countdown (the student can stay and note the Member ID). */
+  onRegistered?: { label: string; run: (memberId: string, phoneE164: string) => void; autoSeconds?: number };
 }) {
   const formRef = useRef<HTMLFormElement>(null);
   const meta = useSubmissionMeta();
@@ -95,9 +96,7 @@ export function MembershipForm({
 
   if (reference) {
     const action = onRegistered ? (
-      <button type="button" className="btn-indigo px-6 py-3 text-[17px]" onClick={() => onRegistered.run(reference, phoneE164)}>
-        {onRegistered.label}
-      </button>
+      <AutoContinue label={onRegistered.label} seconds={onRegistered.autoSeconds} onGo={() => onRegistered.run(reference, phoneE164)} />
     ) : (
       exploreAction("Explore Challenges")
     );
@@ -260,5 +259,42 @@ export function MembershipForm({
         Become a Member
       </SubmitButton>
     </form>
+  );
+}
+
+/**
+ * The success screen's "Continue to …" button. With `seconds` it also carries on by itself after a visible
+ * countdown, which the student can stop to note the Member ID first.
+ */
+function AutoContinue({ label, seconds, onGo }: { label: string; seconds?: number; onGo: () => void }) {
+  const [left, setLeft] = useState<number | null>(seconds ?? null);
+  const go = useRef(onGo);
+  useEffect(() => {
+    go.current = onGo;
+  }, [onGo]);
+  useEffect(() => {
+    if (left === null) return;
+    if (left <= 0) {
+      go.current();
+      return;
+    }
+    const t = setTimeout(() => setLeft(left - 1), 1000);
+    return () => clearTimeout(t);
+  }, [left]);
+  return (
+    <div className="grid justify-items-center gap-3">
+      <button type="button" className="btn-indigo px-6 py-3 text-[17px]" onClick={onGo}>
+        {label}
+      </button>
+      {left !== null && (
+        <p className="text-[15px] font-semibold">
+          <span className="sr-only">You&apos;ll be taken there automatically in {seconds} seconds. </span>
+          <span aria-hidden>Taking you there in {left}s.</span>{" "}
+          <button type="button" className="inline-flex min-h-11 items-center font-extrabold underline decoration-[3px] underline-offset-4" onClick={() => setLeft(null)}>
+            Stay here
+          </button>
+        </p>
+      )}
+    </div>
   );
 }

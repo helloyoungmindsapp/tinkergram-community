@@ -26,7 +26,7 @@ export function SiteFooter() {
             </p>
           </div>
           <nav aria-label="Footer">
-            <ul className="grid grid-cols-1 gap-x-10 min-[400px]:grid-cols-2 sm:grid-cols-3">
+            <ul className="grid grid-cols-2 gap-x-6 sm:grid-cols-3 sm:gap-x-10">
               <li>
                 <Link className={LINK} href="/">
                   Home
@@ -52,7 +52,8 @@ export function SiteFooter() {
                   Terms and Conditions
                 </Link>
               </li>
-              <li>
+              {/* The address can't wrap: its own row on phones. */}
+              <li className="col-span-2 sm:col-span-1">
                 <a className={LINK} href={`${url}/`}>
                   {site}
                 </a>

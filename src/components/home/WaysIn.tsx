@@ -13,7 +13,7 @@ function Go({ slug, label, light = false }: { slug: ExperienceSlug; label: strin
   return (
     <Link
       href={e.href}
-      className={`group mt-5 inline-flex min-h-12 items-center gap-2 font-display text-[17px] font-extrabold underline decoration-[4px] underline-offset-[6px] [font-stretch:108%] ${light ? "text-white decoration-mint" : "text-ink decoration-ink"}`}
+      className={`group mt-2 inline-flex min-h-12 sm:mt-5 items-center gap-2 font-display text-[17px] font-extrabold underline decoration-[4px] underline-offset-[6px] [font-stretch:108%] ${light ? "text-white decoration-mint" : "text-ink decoration-ink"}`}
     >
       {label}
       <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
@@ -26,8 +26,8 @@ function Title({ slug, n, light = false, children }: { slug: ExperienceSlug; n: 
   return (
     <>
       <p className={`tag ${light ? "text-mint" : "text-brand"}`}>{n}</p>
-      <h3 className={`h-display mt-1 text-[2rem] sm:text-[2.4rem] ${light ? "text-white" : "text-ink"}`}>{e.name}</h3>
-      <p className={`mt-2 text-[17px] leading-relaxed font-semibold ${light ? "text-white/90" : "text-ink/85"}`}>{e.waysLine ?? e.line}</p>
+      <h3 className={`h-display mt-1 text-[1.75rem] sm:text-[2.4rem] ${light ? "text-white" : "text-ink"}`}>{e.name}</h3>
+      <p className={`mt-1.5 text-[16px] leading-relaxed font-semibold sm:mt-2 sm:text-[17px] ${light ? "text-white/90" : "text-ink/85"}`}>{e.waysLine ?? e.line}</p>
       {children}
     </>
   );
@@ -61,10 +61,13 @@ function TinkeringArt() {
   );
 }
 
-/** The four experiences as four different objects on a collage, not four matching cards. */
+/**
+ * The four experiences as four different objects on a collage, not four matching cards. On phones the
+ * drawings are left out, so each way in is a short card: number, name, one line and its link.
+ */
 export function WaysIn({ builtAt }: { builtAt: string }) {
   return (
-    <ul className="grid gap-8 sm:gap-10 lg:grid-cols-12 lg:items-start lg:gap-x-10 lg:gap-y-14">
+    <ul className="grid gap-5 sm:gap-10 lg:grid-cols-12 lg:items-start lg:gap-x-10 lg:gap-y-14">
       {/* 1 · Tinkering Series: a window */}
       <li className="min-w-0 -rotate-[0.5deg] sm:-rotate-1 lg:col-span-7 lg:rotate-[-1.2deg]">
         <div className="border-[3px] border-ink bg-white shadow-[4px_4px_0_var(--color-ink)] sm:shadow-[6px_6px_0_var(--color-ink)]">
@@ -76,7 +79,7 @@ export function WaysIn({ builtAt }: { builtAt: string }) {
             </span>
           </div>
           <div className="grid gap-6 p-5 sm:grid-cols-[1.1fr_1fr] sm:items-center sm:p-7">
-            <div className="bg-grid border-[3px] border-ink bg-sky/30 p-3">
+            <div className="bg-grid hidden border-[3px] border-ink bg-sky/30 p-3 sm:block">
               <TinkeringArt />
             </div>
             <div>
@@ -89,21 +92,21 @@ export function WaysIn({ builtAt }: { builtAt: string }) {
 
       {/* 2 · Weekly Challenges: a poster */}
       <li className="min-w-0 rotate-[0.5deg] sm:rotate-1 lg:col-span-5 lg:mt-12 lg:rotate-[1.6deg]">
-        <div className="relative border-[3px] border-ink bg-sun p-6 shadow-[4px_4px_0_var(--color-ink)] sm:shadow-[6px_6px_0_var(--color-ink)] sm:p-8">
-          <span aria-hidden className="absolute top-3 left-3 size-4 rounded-full border-[3px] border-ink bg-tomato" />
-          <span aria-hidden className="absolute top-3 right-3 size-4 rounded-full border-[3px] border-ink bg-tomato" />
-          <p className="tag text-center">Now on the wall</p>
-          <p aria-hidden className="h-display mt-3 border-y-[3px] border-ink py-3 text-center text-[1.8rem] leading-[0.9] min-[360px]:text-[2.1rem] min-[400px]:text-[2.6rem] sm:text-[3.2rem]">
+        <div className="relative border-[3px] border-ink bg-sun p-5 shadow-[4px_4px_0_var(--color-ink)] sm:shadow-[6px_6px_0_var(--color-ink)] sm:p-8">
+          <span aria-hidden className="absolute top-3 left-3 hidden size-4 rounded-full sm:block border-[3px] border-ink bg-tomato" />
+          <span aria-hidden className="absolute top-3 right-3 hidden size-4 rounded-full sm:block border-[3px] border-ink bg-tomato" />
+          <p className="tag hidden text-center sm:block">Now on the wall</p>
+          <p aria-hidden className="h-display mt-3 hidden border-y-[3px] border-ink py-3 text-center text-[1.8rem] leading-[0.9] sm:block sm:text-[3.2rem]">
             THIS WEEK&apos;S
             <br />
             CHALLENGE
           </p>
-          <div className="mt-5 flex justify-center">
-            <Sticker tone="mint" tilt={-4} className="text-[17px]">
+          <div className="float-right ml-3 flex justify-center sm:float-none sm:mt-5 sm:ml-0">
+            <Sticker tone="mint" tilt={-4} className="text-[15px] sm:text-[17px]">
               <OpenCount challenges={challenges} builtAt={builtAt} />
             </Sticker>
           </div>
-          <div className="mt-6">
+          <div className="sm:mt-6">
             <Title slug="weekly-challenges" n="02" />
             <Go slug="weekly-challenges" label="See the challenges" />
           </div>
@@ -112,8 +115,8 @@ export function WaysIn({ builtAt }: { builtAt: string }) {
 
       {/* 3 · Silly Idea → Startup: sticky notes becoming a plan */}
       <li className="min-w-0 -rotate-[0.5deg] sm:-rotate-1 lg:col-span-5 lg:rotate-[-1deg]">
-        <div className="border-[3px] border-ink bg-white p-6 shadow-[4px_4px_0_var(--color-ink)] sm:shadow-[6px_6px_0_var(--color-ink)] sm:p-8">
-          <div aria-hidden className="relative mx-auto grid h-52 max-w-[19rem] grid-cols-2 gap-3">
+        <div className="border-[3px] border-ink bg-white p-5 shadow-[4px_4px_0_var(--color-ink)] sm:shadow-[6px_6px_0_var(--color-ink)] sm:p-8">
+          <div aria-hidden className="relative mx-auto hidden h-52 max-w-[19rem] grid-cols-2 gap-3 sm:grid">
             <div className="flex rotate-[-6deg] items-center justify-center border-[3px] border-ink bg-tomato p-3 text-center font-display text-[17px] leading-tight font-black shadow-[3px_3px_0_var(--color-ink)]">
               lemonade that never spills?!
             </div>
@@ -128,7 +131,7 @@ export function WaysIn({ builtAt }: { builtAt: string }) {
               <path d="M58 8 L72 19 L56 26" stroke={INK} strokeWidth="5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </div>
-          <div className="mt-6">
+          <div className="sm:mt-6">
             <Title slug="workshops" n="03" />
             <Go slug="workshops" label="See the workshops" />
           </div>
@@ -137,9 +140,9 @@ export function WaysIn({ builtAt }: { builtAt: string }) {
 
       {/* 4 · Startup IRL: a black chat panel */}
       <li className="min-w-0 rotate-[0.5deg] sm:rotate-1 lg:col-span-7 lg:mt-10 lg:rotate-[0.8deg]">
-        <div className="border-[3px] border-ink bg-ink p-6 shadow-[4px_4px_0_var(--color-mint)] sm:shadow-[6px_6px_0_var(--color-mint)] sm:p-8">
+        <div className="border-[3px] border-ink bg-ink p-5 shadow-[4px_4px_0_var(--color-mint)] sm:shadow-[6px_6px_0_var(--color-mint)] sm:p-8">
           <div className="grid gap-7 sm:grid-cols-[1fr_1.05fr] sm:items-center">
-            <div aria-hidden className="space-y-3">
+            <div aria-hidden className="hidden space-y-3 sm:block">
               <p className="tag text-mint">#startup-irl · meetup</p>
               <p className="mr-8 border-[3px] border-white bg-mint px-3.5 py-2.5 text-[16px] font-bold text-ink">Here&apos;s what I&apos;m building…</p>
               <p className="ml-10 border-[3px] border-white bg-white px-3.5 py-2.5 text-[16px] font-bold text-ink">Who is it for?</p>

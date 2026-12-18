@@ -81,7 +81,7 @@ export default function WhatsHappeningPage() {
             }
             intro="Four ways to take part. Try one, or try them all."
           />
-          <div className="mt-10 sm:mt-14">
+          <div className="mt-7 sm:mt-14">
             <WaysIn builtAt={builtAt} />
           </div>
         </div>

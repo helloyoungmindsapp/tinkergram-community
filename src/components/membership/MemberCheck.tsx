@@ -14,19 +14,33 @@ import { verifyErrors } from "@/lib/validation";
  * and carry straight on. The answer is only yes or no: an unknown Member ID and a wrong number get the same
  * message, so nothing is revealed about whether a membership exists.
  */
-export function MemberCheck({ programme, onConfirmed, notice }: { programme: string; onConfirmed: (m: MemberIdentity) => void; notice?: string | null }) {
+export function MemberCheck({
+  programme,
+  onConfirmed,
+  notice,
+  autoContinueSeconds,
+}: {
+  programme: string;
+  onConfirmed: (m: MemberIdentity) => void;
+  notice?: string | null;
+  /** After registering, carry on to the programme by itself after this many seconds. */
+  autoContinueSeconds?: number;
+}) {
   const [mode, setMode] = useState<"choose" | "verify" | "register">(notice ? "verify" : "choose");
 
   if (mode === "register") {
     return (
-      <div className="grid gap-6">
-        <BackButton onClick={() => setMode("choose")} />
-        <div className="border-[3px] border-ink bg-sun-soft px-4 py-3 text-[16px] font-semibold">
-          Register once, for free. Then you&apos;ll come straight back to {programme}.
+      <div className="group grid gap-6">
+        {/* Hidden once registered, so the new Member ID and "Continue" are the first thing on a phone. */}
+        <div className="grid gap-6 group-has-[[data-success]]:hidden">
+          <BackButton onClick={() => setMode("choose")} />
+          <div className="border-[3px] border-ink bg-sun-soft px-4 py-3 text-[16px] font-semibold">
+            Register once, for free. Then you&apos;ll come straight back to {programme}.
+          </div>
         </div>
         <MembershipForm
           exploreAction={() => null}
-          onRegistered={{ label: `Continue to ${programme}`, run: (memberId, phoneE164) => onConfirmed({ memberId, memberContact: phoneE164 }) }}
+          onRegistered={{ label: `Continue to ${programme}`, autoSeconds: autoContinueSeconds, run: (memberId, phoneE164) => onConfirmed({ memberId, memberContact: phoneE164 }) }}
         />
       </div>
     );

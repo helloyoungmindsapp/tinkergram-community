@@ -28,17 +28,28 @@ The journey every page supports: **Discover → Explore → Participate → Crea
 | Forms | Membership and idea forms, as popups and as full pages, posting to the Apps Script backend (`src/lib/backend`) |
 | Build | Next.js 16 static export, GitHub Pages via `.github/workflows/deploy.yml` on the `site` branch, CSP in a `<meta>` tag |
 
+## Update 7 (18 December 2026): hero picture, REGISTER NOW, phone layout
+
+- Hero: the picture "Collaborative Ideas in Motion" (`public/hero/`, WebP at 640/960/1536 from the supplied PNG),
+  shown whole at 3:2 with a black border and an indigo offset shadow; text left, picture right on desktop, under the
+  buttons on phones. The drawn hero scene, its mascot and the path ribbon are gone.
+- REGISTER NOW on both event cards and both challenge pages: membership check, then the challenge's official Google
+  Form (docs/MEMBERSHIP-GATE.md). The site's own entry form is not offered for these two challenges.
+- Phones: tighter section padding (`section-y` starts at 40px), smaller hero and section headings, event cards that fit
+  one screen (facts on one line each), Four Ways In without drawings, mission drawings as thumbnails, no badge in the
+  join band, two-column footer links.
+
 ## Update 6 (18 December 2026): two audiences, members-only entries
 
 Current structure (supersedes the lists below where they differ):
 
 ```
-/                         Hero (notice → imagine → experiment → pitch) · What's Happening (two event cards)
+/                         Hero (text + collaboration picture) · What's Happening (two event cards, REGISTER NOW)
                           · Build Room and Startup IRL (equal pair) · join band
 /whats-happening/         Featured challenges · Four Ways In · workshops and activities · join band
 /challenges/[slug]/       Christmas in 2050 (missions page), The 2027 Upgrade (timeline page: tasks, details,
                           final submission, closing line)
-/challenges/the-2027-upgrade/enter/   Full-page entry (also the popup)
+/challenges/the-2027-upgrade/enter/   REGISTER NOW (old entry link kept)
 /build-room/, /tinkering-series/, /workshops/, /startup-irl/   Programme pages
 /register/, /privacy/, /terms/
 /ideas/, /submit-idea/    "Moved" pages only (noindex, not in the sitemap). The idea gallery is gone from the site;

@@ -91,8 +91,9 @@ export type Challenge = {
   periodLabel?: string;
   deadlineLabel?: string;
   /**
-   * The challenge's official external form (Google Forms only), from an env variable. When it is set the
-   * submit button opens it; otherwise entries use the site's own form, which posts to the Apps Script backend.
+   * The challenge's official Google Form. When it is set, REGISTER NOW checks membership and then opens it,
+   * and the site's own entry form is not offered for this challenge (one place for entries). Without it,
+   * entries use the site's own form, which posts to the Apps Script backend.
    */
   externalFormUrl?: string | null;
 };
@@ -104,6 +105,15 @@ function googleFormUrl(value: string | undefined): string | null {
   const host = new URL(url).hostname;
   return host === "docs.google.com" || host === "forms.gle" ? url : null;
 }
+
+/**
+ * The official Google Forms, as the team shared them. The form IDs are unchanged; the share-link extras
+ * (usp=sharing and ouid, which identifies the sharer's Google account) are left off. Never swap these two.
+ */
+const OFFICIAL_FORMS = {
+  "christmas-in-2050": "https://docs.google.com/forms/d/e/1FAIpQLSfzH7aJO1XLylgjG0R8y5aRRB7upEEAqjgEg5MpawjqnLkh9A/viewform",
+  "the-2027-upgrade": "https://docs.google.com/forms/d/e/1FAIpQLScXBUm5BPH1WIgKCdrDdFmwsVzVCyXcpbmq0FGmjnF_2kd0DQ/viewform",
+} as const;
 
 export const challenges: Challenge[] = [
   {
@@ -167,6 +177,7 @@ export const challenges: Challenge[] = [
       "Write a short explanation of each idea.",
       "Send it through the form before December 24.",
     ],
+    externalFormUrl: googleFormUrl(OFFICIAL_FORMS["christmas-in-2050"]),
     submitReminder:
       "We're not looking for perfect designs. We want to see YOUR imagination, YOUR ideas and YOUR creativity!",
     closing: "All the best, Young Creators! Let's discover Christmas in 2050!",
@@ -233,7 +244,7 @@ export const challenges: Challenge[] = [
     submitSteps: ["Complete all three tasks.", "Submit your work together through the official form."],
     closing: "One problem. One idea. One upgrade for 2027.",
     resourcesUrl: configuredUrl(process.env.CHALLENGE_2027_UPGRADE_URL),
-    externalFormUrl: googleFormUrl(process.env.CHALLENGE_2027_UPGRADE_FORM_URL),
+    externalFormUrl: googleFormUrl(OFFICIAL_FORMS["the-2027-upgrade"]),
     artwork: {
       src: "/events/the-2027-upgrade-970.webp",
       srcSet: "/events/the-2027-upgrade-480.webp 480w, /events/the-2027-upgrade-970.webp 970w",
@@ -311,7 +322,7 @@ export function challengesByStatus(status: ChallengeStatus, now: Date = new Date
 
 /** Challenges a general idea can be entered for: open now and without their own mission form. */
 export function ideaFormChallenges(now: Date = new Date()): Challenge[] {
-  return challenges.filter((c) => statusAt(c, now) === "active" && !c.missions);
+  return challenges.filter((c) => statusAt(c, now) === "active" && !c.missions && !c.externalFormUrl);
 }
 
 /** Homepage spotlight: the featured challenge if it isn't finished, else the first open one. */

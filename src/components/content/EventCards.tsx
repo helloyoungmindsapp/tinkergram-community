@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ChallengeCover } from "@/components/content/Covers";
 import { useNow } from "@/components/content/LiveStatus";
+import { RegisterButton } from "@/components/membership/RegisterButton";
 import { ArrowRight } from "@/components/ui/glyphs";
 import { challengeHref, formatChallengeDate, statusAt, statusLine, type Challenge, type ChallengeStatus } from "@/content/challenges";
 
@@ -17,12 +18,13 @@ export function EventCard({ c, now, headingLevel = 3, tilt = 0 }: { c: Challenge
   const s = statusAt(c, now);
   const H = `h${headingLevel}` as "h2" | "h3";
   const programme = c.programme ?? c.eyebrow;
+  const register = s === "active" ? c.externalFormUrl : null;
   const period = c.periodLabel ?? (c.opens && c.closes ? `${formatChallengeDate(c.opens, { day: "numeric", month: "short" })} – ${formatChallengeDate(c.closes, { day: "numeric", month: "short" })}` : null);
   const facts = [
-    period && { k: "Challenge period", v: period },
+    period && { k: "Challenge period", short: "Period", v: period },
     c.reward && { k: "Prize", v: c.reward.headline.replace(/^Win\s+/i, "") },
     c.deadlineLabel && { k: "Deadline", v: c.deadlineLabel },
-  ].filter(Boolean) as { k: string; v: string }[];
+  ].filter(Boolean) as { k: string; short?: string; v: string }[];
   return (
     <article
       className="group relative flex h-full flex-col border-[3px] border-ink bg-white shadow-[5px_5px_0_var(--color-ink)] lg:shadow-[8px_8px_0_var(--color-ink)]"
@@ -37,29 +39,55 @@ export function EventCard({ c, now, headingLevel = 3, tilt = 0 }: { c: Challenge
       <div className={`relative aspect-[16/10] overflow-hidden border-b-[3px] border-ink ${s === "completed" ? "grayscale-[50%]" : ""}`}>
         <ChallengeCover challenge={c} sizes="(min-width: 1024px) 600px, 100vw" />
       </div>
-      <div className="flex flex-1 flex-col p-5 sm:p-7">
+      <div className="flex flex-1 flex-col p-4 sm:p-7">
         {programme && <p className="tag text-brand">{programme}</p>}
-        <H className="h-display mt-2 text-[2rem] sm:text-[2.5rem]">
+        <H className="h-display mt-1.5 text-[1.75rem] min-[400px]:text-[2rem] sm:mt-2 sm:text-[2.5rem]">
           <Link href={challengeHref(c.slug)} className="after:absolute after:inset-0 after:content-['']">
             {c.title}
           </Link>
         </H>
-        {c.slug === "the-2027-upgrade" && c.question && <p className="mt-2 text-[18px] leading-snug font-extrabold">{c.question}</p>}
-        <p className="mt-2 text-[16px] leading-relaxed text-ink/85">{c.intro}</p>
+        {c.slug === "the-2027-upgrade" && c.question && <p className="mt-1.5 text-[17px] leading-snug font-extrabold sm:mt-2 sm:text-[18px]">{c.question}</p>}
+        <p className="mt-1.5 text-[15px] leading-relaxed text-ink/85 sm:mt-2 sm:text-[16px]">{c.intro}</p>
         {facts.length > 0 && (
-          <dl className="mt-5 grid grid-cols-1 border-[3px] border-ink min-[420px]:grid-cols-3">
+          <dl className="mt-4 grid grid-cols-1 border-[3px] border-ink min-[420px]:grid-cols-3 sm:mt-5">
             {facts.map((f) => (
-              <div key={f.k} className="border-b-[3px] border-ink px-3 py-2.5 last:border-b-0 min-[420px]:border-r-[3px] min-[420px]:border-b-0 min-[420px]:last:border-r-0">
-                <dt className="tag text-[11px] text-ink/70">{f.k}</dt>
-                <dd className={`mt-0.5 font-display text-[15px] leading-tight font-extrabold ${f.k === "Prize" ? "inline-block bg-sun px-1" : ""}`}>{f.v}</dd>
+              // One line per fact on narrow phones; three columns from 420px.
+              <div key={f.k} className="flex items-baseline justify-between gap-3 border-b-2 border-ink px-3 py-1.5 last:border-b-0 min-[420px]:block min-[420px]:border-r-[3px] min-[420px]:border-b-0 min-[420px]:py-2.5 min-[420px]:last:border-r-0">
+                <dt className="tag shrink-0 text-[11px] text-ink/70">
+                  {f.short ? (
+                    <>
+                      <span className="min-[420px]:hidden">{f.short}</span>
+                      <span className="hidden min-[420px]:inline">{f.k}</span>
+                    </>
+                  ) : (
+                    f.k
+                  )}
+                </dt>
+                <dd className={`text-right font-display text-[14px] leading-tight font-extrabold min-[420px]:mt-0.5 min-[420px]:text-left min-[420px]:text-[15px] ${f.k === "Prize" ? "inline-block bg-sun px-1" : ""}`}>{f.v}</dd>
               </div>
             ))}
           </dl>
         )}
-        <span aria-hidden className="btn-primary mt-6 self-start px-6 py-3 text-[16px] uppercase">
-          Explore challenge
-          <ArrowRight size={18} />
-        </span>
+        <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-4 sm:pt-6">
+          {register ? (
+            <>
+              {/* Above the card's stretched link, so it opens the registration instead of the page. */}
+              <RegisterButton url={register} programme={c.title} className="btn-primary relative z-10 px-6 py-3 text-[16px] uppercase">
+                Register now
+                <ArrowRight size={18} />
+              </RegisterButton>
+              <span aria-hidden className="inline-flex min-h-11 items-center gap-1.5 font-display text-[15px] font-extrabold uppercase underline decoration-[3px] underline-offset-4">
+                Explore challenge
+                <ArrowRight size={16} />
+              </span>
+            </>
+          ) : (
+            <span aria-hidden className="btn-primary px-6 py-3 text-[16px] uppercase">
+              Explore challenge
+              <ArrowRight size={18} />
+            </span>
+          )}
+        </div>
       </div>
     </article>
   );

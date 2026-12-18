@@ -29,11 +29,39 @@ production project before deploying. If the sheets are still on the original col
 `MEMBER_ENTRIES = 0`: the forms still ask for membership, but send the older anonymous entry. **That fallback is a
 browser-only check, not access control.**
 
-## External forms (Google Forms)
+## Challenges with an official Google Form (REGISTER NOW)
 
-If a challenge's official entry is a Google Form (`CHALLENGE_2027_UPGRADE_FORM_URL`), the "Submit your work" button
-confirms membership first and then links to the form. This is **browser-only**: anyone with the form's address can
-open it. Google Forms cannot call the backend. The safe option, without changing the backend: add a required
-"Member ID" question to the form, then check the responses against the membership sheet before judging (a short
-Apps Script on the responses sheet can mark rows whose Member ID does not exist). No Google Form is configured today;
-The 2027 Upgrade uses the site's own entry form, which goes to the Apps Script backend as before.
+Christmas in 2050 and The 2027 Upgrade take entries through their official Google Forms (`OFFICIAL_FORMS` in
+`src/content/challenges.ts`; the form IDs exactly as shared, without the share-link `usp`/`ouid` extras). For these
+two challenges the site's own entry form is not offered, so entries are not split between two places; its code stays,
+and comes back for a challenge if its form address is removed.
+
+**REGISTER NOW** (event cards, challenge pages, `/challenges/the-2027-upgrade/enter/`) opens `RegisterButton`:
+
+- **Existing member:** Member ID + the parent or guardian's mobile (`verifyMember`, same generic answer on failure).
+  On success: "Membership confirmed", then the form opens in the same tab after 2.5 s (with an "Open the form now" link).
+- **New student:** "Become a member" registers in the same window (existing form, backend, Member ID generation and
+  duplicate check). The success screen shows the new Member ID and carries on to the selected challenge's form by
+  itself after 10 s ("Stay here" stops the countdown; "Continue to …" goes at once).
+- **Already confirmed in this tab:** "Entering as member TG…" and "Continue to the form".
+
+The window reminds students to give the same parent or guardian number in the form, and that Google asks them to sign
+in first (both forms take uploads, so Google requires a sign-in before the form opens).
+
+### What this does not enforce
+
+This check runs in the browser only. Anyone with a form's address can open it directly, and the forms cannot call the
+backend. As of 18 December 2026 neither form asks for a Member ID and neither has a guardian consent question (they ask
+for name, class/age, city, the parent or guardian's contact number, the task answers and optional uploads).
+
+Ways to check entries against memberships, from simplest:
+
+1. **After the deadline, match by the guardian's number:** compare each response's "Parents or Guardians Contact
+   Number" with the membership sheet (digits only, with or without +91). Responses with no match are not members.
+2. **Add a required "TinkerGram Member ID" short-answer question** (pattern `TG` + 6 digits, using the form's own
+   response validation) and, optionally, a guardian consent checkbox. The site can then also prefill the Member ID
+   once the question's entry ID is known.
+3. **A small Apps Script bound to each responses sheet** that marks rows whose Member ID or number is not in the
+   membership sheet (read-only on the membership data). This is a new script, so it needs approval first.
+
+None of these was done: the forms were only read, not changed.

@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AsideCard, FormPage } from "@/components/join/FormPage";
+import { WhenStatus } from "@/components/content/LiveStatus";
 import { StandaloneEntryForm } from "@/components/join/StandaloneForms";
-import { Check, Shield } from "@/components/ui/glyphs";
+import { RegisterButton } from "@/components/membership/RegisterButton";
+import { ArrowRight, Check, Shield } from "@/components/ui/glyphs";
 import { challengeHref, entryFormChallenges, getChallenge } from "@/content/challenges";
 
 export const dynamicParams = false;
@@ -56,7 +58,23 @@ export default async function EnterChallengePage({ params }: { params: Promise<{
         </>
       }
     >
-      <StandaloneEntryForm challengeSlug={c.slug} builtAt={builtAt} />
+      {c.externalFormUrl ? (
+        // Entries for this challenge go through its official form: same membership check as the challenge page.
+        <div className="grid gap-5">
+          <WhenStatus challenge={c} builtAt={builtAt} is={["active"]}>
+            <p className="text-[17px] leading-relaxed">Entries go through the official {c.title} form. Confirm your membership first (or join free), then the form opens.</p>
+            <RegisterButton url={c.externalFormUrl} programme={c.title} className="btn-primary justify-self-start px-8 py-4 text-[19px] uppercase">
+              Register now
+              <ArrowRight size={19} />
+            </RegisterButton>
+          </WhenStatus>
+          <WhenStatus challenge={c} builtAt={builtAt} is={["upcoming", "completed"]}>
+            <p className="text-[17px] leading-relaxed">Registration isn&apos;t open right now. See the dates on the challenge page.</p>
+          </WhenStatus>
+        </div>
+      ) : (
+        <StandaloneEntryForm challengeSlug={c.slug} builtAt={builtAt} />
+      )}
     </FormPage>
   );
 }

@@ -25,7 +25,8 @@ function StartupArt() {
           </li>
         ))}
       </ol>
-      <p className="absolute top-0 right-0 rotate-3 border-[3px] border-ink bg-white px-3 py-1.5 font-display text-[14px] font-extrabold text-ink">Who is it for?</p>
+      {/* Beside the notes where there is room; under them on narrow phones, so nothing overlaps. */}
+      <p className="mt-3 ml-auto w-fit rotate-3 border-[3px] min-[480px]:absolute min-[480px]:top-0 min-[480px]:right-0 min-[480px]:mt-0 border-ink bg-white px-3 py-1.5 font-display text-[14px] font-extrabold text-ink">Who is it for?</p>
     </div>
   );
 }

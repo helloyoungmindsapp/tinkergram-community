@@ -145,7 +145,7 @@ body {
   @apply mx-auto w-full max-w-[77.5rem] px-5 sm:px-8 lg:px-10;
 }
 @utility section-y {
-  @apply py-14 sm:py-20 lg:py-24;
+  @apply py-10 sm:py-20 lg:py-24;
 }
 @utility no-scrollbar {
   scrollbar-width: none;
@@ -408,90 +408,6 @@ body {
   }
 }
 
-/* Hero mascot (HeroScene.tsx): strolls along the path at the foot of the drawing and back.
-   Positions in cqw: the drawing is a size container, so it always stays inside it. */
-.scene-mascot {
-  transform: translate(2cqw, 0);
-  animation: scene-walk 22s ease-in-out infinite;
-}
-.scene-mascot-bob {
-  transform-origin: 50% 100%;
-  animation: scene-bob 0.9s ease-in-out infinite;
-}
-@keyframes scene-walk {
-  0%,
-  8% {
-    transform: translate(2cqw, 0);
-  }
-  42%,
-  54% {
-    transform: translate(83cqw, 0);
-  }
-  56% {
-    transform: translate(83cqw, 0);
-  }
-  92% {
-    transform: translate(2cqw, 0);
-  }
-  100% {
-    transform: translate(2cqw, 0);
-  }
-}
-@keyframes scene-bob {
-  0%,
-  100% {
-    translate: 0 0;
-  }
-  50% {
-    translate: 0 -1.2cqw;
-  }
-}
-/* Idea bulb blink and prototype wheels spin in the hero drawing. */
-.scene-bulb {
-  animation: scene-bulb 3s steps(1) infinite;
-}
-@keyframes scene-bulb {
-  0%,
-  60% {
-    fill: var(--color-sun);
-  }
-  70% {
-    fill: #ffffff;
-  }
-  80%,
-  100% {
-    fill: var(--color-sun);
-  }
-}
-.scene-spin {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: scene-spin 4s linear infinite;
-}
-@keyframes scene-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* The path ribbon (Imagine → Experiment → Innovate → Start up): one step lights up at a time. */
-.path-step {
-  animation: path-step 8s steps(1) infinite;
-  animation-delay: calc(var(--i) * 2s);
-}
-@keyframes path-step {
-  0%,
-  25% {
-    background-color: var(--color-ink);
-    color: var(--color-sun);
-  }
-  25.01%,
-  100% {
-    background-color: var(--step-bg);
-    color: var(--color-ink);
-  }
-}
-
 /* Stickers wobble on hover (mouse only). */
 @media (hover: hover) {
   .wobble:hover {
@@ -543,11 +459,6 @@ body {
   .ftj-sign,
   .ftj-wave,
   .ftj-eyes,
-  .scene-mascot,
-  .scene-mascot-bob,
-  .scene-bulb,
-  .scene-spin,
-  .path-step,
   .marquee-track,
   .tape-track {
     animation: none !important;

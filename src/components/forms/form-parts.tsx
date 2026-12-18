@@ -100,7 +100,7 @@ export function SuccessPanel({
     ref.current?.focus();
   }, []);
   return (
-    <div className="py-2 text-center sm:py-4" role="status" aria-live="polite">
+    <div className="py-2 text-center sm:py-4" role="status" aria-live="polite" data-success>
       <div className="mx-auto grid size-16 rotate-[-5deg] place-items-center border-[3px] border-ink bg-mint shadow-[4px_4px_0_var(--color-ink)]" aria-hidden>
         <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#111111" strokeWidth="3.2" strokeLinecap="square">
           <path d="m5 12.5 4.5 4.5L19 7.5" />
