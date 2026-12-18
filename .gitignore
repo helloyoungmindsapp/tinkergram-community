@@ -19,3 +19,6 @@ npm-debug.log*
 
 # workshop photos with children: never commit until guardian permission is confirmed (src/content/community.ts)
 /public/community/
+
+# downloaded form responses and member lists for scripts/match-form-entries.mjs: never commit
+*.csv

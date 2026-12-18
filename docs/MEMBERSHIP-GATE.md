@@ -58,10 +58,12 @@ Ways to check entries against memberships, from simplest:
 
 1. **After the deadline, match by the guardian's number:** compare each response's "Parents or Guardians Contact
    Number" with the membership sheet (digits only, with or without +91). Responses with no match are not members.
+   **Chosen.** Done on this computer with `scripts/match-form-entries.mjs`; steps in
+   [MATCH-FORM-ENTRIES.md](MATCH-FORM-ENTRIES.md).
 2. **Add a required "TinkerGram Member ID" short-answer question** (pattern `TG` + 6 digits, using the form's own
    response validation) and, optionally, a guardian consent checkbox. The site can then also prefill the Member ID
    once the question's entry ID is known.
 3. **A small Apps Script bound to each responses sheet** that marks rows whose Member ID or number is not in the
    membership sheet (read-only on the membership data). This is a new script, so it needs approval first.
 
-None of these was done: the forms were only read, not changed.
+Options 2 and 3 were not done: the forms were only read, not changed.
