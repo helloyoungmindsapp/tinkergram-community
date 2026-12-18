@@ -71,7 +71,7 @@ export default function WhatsHappeningPage() {
       {/* The board: open challenges, then dated news */}
       <section aria-labelledby="board" className="bg-paper section-y">
         <div className="container-page grid gap-12 lg:grid-cols-12">
-          <div className="lg:col-span-5">
+          <div className="min-w-0 lg:col-span-5">
             <SectionHeading id="board" eyebrow="Now and next" title="On the board" />
             <ul className="mt-8 border-[3px] border-ink bg-sun px-4 shadow-[5px_5px_0_var(--color-ink)] sm:px-6">
               <ChallengeRows challenges={challenges} builtAt={builtAt} />
@@ -81,7 +81,7 @@ export default function WhatsHappeningPage() {
               <ArrowRight size={18} />
             </Link>
           </div>
-          <div className="lg:col-span-7">
+          <div className="min-w-0 lg:col-span-7">
             <h2 className="tag text-brand lg:mt-2">Workshops, events and news</h2>
             <div className="mt-4">
               {rest.length ? (
@@ -91,7 +91,7 @@ export default function WhatsHappeningPage() {
                   icon={<Calendar size={28} />}
                   title="Next dates are on their way"
                   action={
-                    <a href={instagram.url} target="_blank" rel="noopener noreferrer" className="btn-primary">
+                    <a href={instagram.url} target="_blank" rel="noopener noreferrer" className="btn-primary max-w-full [overflow-wrap:anywhere]">
                       <InstagramIcon size={19} />
                       Follow {instagram.handle}
                       <span className="sr-only">(opens in a new tab)</span>
