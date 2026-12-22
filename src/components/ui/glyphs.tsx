@@ -39,6 +39,7 @@ export const Upload = (p: GlyphProps) => <G {...p}><path d="M12 16V4M7 9l5-5 5 5
 export const Pencil = (p: GlyphProps) => <G {...p}><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z" /><path d="m13.5 6.5 4 4" /></G>;
 export const Rocket = (p: GlyphProps) => <G {...p}><path d="M5 15c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9-.8-.8-2.1-.8-2.9-.1Z" /><path d="M12 15 9 12a22 22 0 0 1 2-4A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22.4 22.4 0 0 1-4 2Z" /><path d="M9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5" /></G>;
 export const WhatsApp = (p: GlyphProps) => <G {...p}><path d="M3.5 20.5 5 16.3A8.5 8.5 0 1 1 8 19.2Z" /><path d="M9 8.6c0 3.4 2.8 6.4 6.3 6.4l1.2-1.6-2-1.2-1 .8a4.5 4.5 0 0 1-2.4-2.4l.8-1-1.2-2Z" strokeWidth={1.6} /></G>;
+export const Instagram = (p: GlyphProps) => <G {...p}><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4.2" /><path d="M17.2 6.8h.01" strokeWidth={2.8} /></G>;
 export const Sparkles = (p: GlyphProps) => <G {...p}><path d="M10 3c.6 3.6 2.4 5.4 6 6-3.6.6-5.4 2.4-6 6-.6-3.6-2.4-5.4-6-6 3.6-.6 5.4-2.4 6-6Z" /><path d="M18 14c.3 1.8 1.2 2.7 3 3-1.8.3-2.7 1.2-3 3-.3-1.8-1.2-2.7-3-3 1.8-.3 2.7-1.2 3-3Z" /></G>;
 export const Cube = (p: GlyphProps) => <G {...p}><path d="M12 2.8 20 7v10l-8 4.2L4 17V7Z" /><path d="m4 7 8 4.2L20 7M12 11.2V21" /></G>;
 export const Play = (p: GlyphProps) => <G {...p}><rect x="3" y="4.5" width="18" height="15" rx="3" /><path d="m10 9 5 3-5 3Z" /></G>;
