@@ -205,7 +205,7 @@ function registerMember(raw, now) {
  * same "not confirmed" for an unknown ID and for a wrong contact. Rate-limited per Member ID, per
  * contact and site-wide, so IDs (which are sequential) cannot be tried in bulk.
  */
-function verifyMember(raw) {
+function verifyMember(raw, now, onMatch) {
   if (typeof raw.website === "string" && raw.website.trim() !== "") return fail_("REJECTED", MESSAGES.spam);
   var f = {};
   var memberId = memberIdOf_(raw.memberId);
@@ -223,10 +223,48 @@ function verifyMember(raw) {
     logError_("verify.read_failed", {}, e);
     return fail_("STORAGE_UNAVAILABLE", MESSAGES.membershipDown);
   }
-  var matched = !!findMember_(rows, memberId, contact);
+  var row = findMember_(rows, memberId, contact);
+  var matched = !!row;
   noteVerify_(memberId, contact, matched);
   if (!matched) return fail_("NOT_VERIFIED", MESSAGES.notVerified);
+  if (onMatch) onMatch(row);
   return { ok: true, verified: true, reference: memberId };
+}
+
+/** Where the members-only WhatsApp Community invitation is kept. Never write the address in code or docs. */
+var COMMUNITY_INVITE_PROPERTY = "WHATSAPP_COMMUNITY_URL";
+var COMMUNITY_INVITE_PATTERN = /^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]{10,40}$/;
+
+/**
+ * The WhatsApp Community invitation, for a verified member only. The same check and the same limits as
+ * verifyMember, plus the consent recorded at registration and the consent given now to joining.
+ * Reads the membership sheet and never writes to it. The consent is noted once in Script Properties
+ * ("COMMUNITY_<id>" = time|policy version). Not set up yet → NOT_READY.
+ */
+function communityInvite(raw, now) {
+  if (raw.guardianConsent !== true) {
+    return fail_("INVALID", MESSAGES.communityConsent, { guardianConsent: MESSAGES.communityConsent });
+  }
+  var member = null;
+  var checked = verifyMember(raw, now, function (row) {
+    member = row;
+  });
+  if (!checked.ok) return checked;
+  if (!cell_(member, MEMBERSHIP_COLUMNS, "Consent Status").trim()) return fail_("NOT_READY", MESSAGES.communityNotReady);
+
+  var props = PropertiesService.getScriptProperties();
+  var invite = String(props.getProperty(COMMUNITY_INVITE_PROPERTY) || "").trim();
+  if (!COMMUNITY_INVITE_PATTERN.test(invite)) return fail_("NOT_READY", MESSAGES.communityNotReady);
+
+  var noteKey = "COMMUNITY_" + checked.reference;
+  try {
+    if (!props.getProperty(noteKey)) props.setProperty(noteKey, now.toISOString() + "|" + CONSENT_POLICY_VERSION);
+  } catch (e) {
+    // Consent must be on record before the invitation is given.
+    logError_("community.consent_not_saved", { reference: checked.reference }, e);
+    return fail_("STORAGE_UNAVAILABLE", MESSAGES.busy);
+  }
+  return { ok: true, reference: checked.reference, invite: invite };
 }
 
 /** A Drive file that could not be linked to a sheet row is deleted, or listed for the team. */

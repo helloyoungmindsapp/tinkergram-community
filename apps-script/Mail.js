@@ -18,6 +18,8 @@ var MAIL_STATUS = { pending: "Pending", sent: "Sent", failed: "Failed", review: 
 var MAIL_KIND = { welcome: "W", team: "T" };
 var MAIL_SENDER_NAME = "TinkerGram Community";
 var MAIL_LINKS = { home: "https://www.tinkergram.org/", happening: "https://www.tinkergram.org/whats-happening/" };
+/** Public contact shown in the welcome email. Not the sender: emails still go out from the deploying account. */
+var MAIL_CONTACT = { email: "admin@tinkergram.org", phone: "+91 94978 40431", tel: "+919497840431" };
 
 function mailKey_(kind, memberId) {
   return "MAIL_" + kind + "_" + memberId;
@@ -122,6 +124,7 @@ function welcomeMessage_(to, studentName, memberId) {
     '<p style="margin:0 0 16px;font-size:16px;line-height:1.6">TinkerGram is an open innovation and entrepreneurship community for school students: think, experiment, take on challenges, turn ideas into startups and meet other young founders. A member of our team may contact the parent or guardian to confirm the registration.</p>' +
     '<p style="margin:24px 0"><a href="' + MAIL_LINKS.happening + '" style="display:inline-block;background:#FED700;color:#111111;border:3px solid #111111;padding:12px 20px;font-weight:bold;text-decoration:none">See What\'s Happening</a></p>' +
     '<p style="margin:0 0 24px;font-size:14px;line-height:1.6"><a href="' + MAIL_LINKS.home + '" style="color:#3F408C">www.tinkergram.org</a></p>' +
+    '<p style="margin:0 0 24px;font-size:14px;line-height:1.6">Questions? <a href="mailto:' + MAIL_CONTACT.email + '" style="color:#3F408C">' + MAIL_CONTACT.email + '</a> or <a href="tel:' + MAIL_CONTACT.tel + '" style="color:#3F408C">' + MAIL_CONTACT.phone + "</a></p>" +
     "</td></tr>" +
     '<tr><td style="border-top:3px solid #111111;padding:14px 24px;font-size:12px;color:#111111">You received this because this email address was given when registering for TinkerGram Community. No idea is a bad idea.</td></tr>' +
     "</table></div>";
@@ -130,7 +133,7 @@ function welcomeMessage_(to, studentName, memberId) {
     "Your membership registration is confirmed.\n\nMember ID: " + memberId + "\n\n" +
     "Keep this Member ID. You'll use it with the parent or guardian's mobile number to take part in challenges and programmes.\n\n" +
     "TinkerGram is an open innovation and entrepreneurship community for school students.\n\n" +
-    "What's Happening: " + MAIL_LINKS.happening + "\nWebsite: " + MAIL_LINKS.home + "\n";
+    "What's Happening: " + MAIL_LINKS.happening + "\nWebsite: " + MAIL_LINKS.home + "\nQuestions: " + MAIL_CONTACT.email + " or " + MAIL_CONTACT.phone + "\n";
   return { to: to, subject: "Welcome to TinkerGram Community!", html: html, text: text };
 }
 

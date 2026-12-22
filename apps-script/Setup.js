@@ -231,7 +231,7 @@ function checkTinkerGramCode() {
     ["Migrate", has("previewMigrationV1") && has("migrateTinkerGramV1")],
     ["Setup", has("setupTinkerGram") && has("setupTinkerGramTest") && has("checkTinkerGram") && has("inspectTinkerGramStorage") && has("clearTestStorageReferences") && String(checkTinkerGram).indexOf("previewMigrationV1") !== -1],
     ["Store", has("readRows") && has("tabSchema") && has("columnLetter_") && !!PROP.storageLabel],
-    ["Submissions", has("registerMember") && has("submitIdea") && has("verifyMember") && has("collectUploads_")],
+    ["Submissions", has("registerMember") && has("submitIdea") && has("verifyMember") && has("communityInvite") && has("collectUploads_")],
     ["Validation", has("validateMembership") && has("validateIdea") && has("MEMBER_ID_PATTERN") && has("ideaConsent_")],
   ];
   var report = ["TinkerGram code check (reads nothing from Google)", "Code version: " + (has("BACKEND_CODE_VERSION") ? BACKEND_CODE_VERSION : "unknown — Config is the old version")];

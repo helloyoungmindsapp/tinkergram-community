@@ -109,6 +109,7 @@ function handle_(body, now) {
     if (body.type === "membership") return registerMember(body, now);
     if (body.type === "idea") return submitIdea(body, now);
     if (body.type === "verifyMember") return verifyMember(body, now);
+    if (body.type === "communityInvite") return communityInvite(body, now);
     return fail_("BAD_REQUEST", MESSAGES.badRequest);
   } finally {
     lock.releaseLock();
