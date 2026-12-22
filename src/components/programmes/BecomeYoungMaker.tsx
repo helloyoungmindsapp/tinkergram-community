@@ -29,7 +29,7 @@ export function BecomeYoungMaker() {
             ]}
           />
         }
-        className="btn-primary w-full justify-center px-2 py-3.5 text-[14px] whitespace-nowrap uppercase min-[360px]:px-5 min-[360px]:text-[16px] sm:w-auto sm:justify-self-start sm:px-7 sm:text-[18px]"
+        className="btn-primary w-full justify-center px-5 py-3.5 text-[16px] uppercase sm:w-auto sm:justify-self-start sm:px-7 sm:text-[18px]"
       >
         Become a Young Maker
         <ArrowRight size={19} />
