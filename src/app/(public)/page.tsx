@@ -61,7 +61,7 @@ export default function HomePage() {
                 Happening now <span className="hl">at TinkerGram.</span>
               </>
             }
-            intro="Two challenges, two ways to think. Pick one, or take on both."
+            intro="Pick a challenge and take it on your way."
             link={{ href: "/whats-happening/", label: "See everything" }}
           />
           <div className="mt-7 sm:mt-14">

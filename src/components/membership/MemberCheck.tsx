@@ -153,8 +153,8 @@ function VerifyMemberForm({ onConfirmed, onRegister, notice }: { onConfirmed: (m
       </SubmitButton>
       <p className="text-center text-[15px]">
         Lost your Member ID?{" "}
-        <a href={siteConfig.social.instagram.url} target="_blank" rel="noopener noreferrer" className="link">
-          Message us on Instagram
+        <a href={siteConfig.contact.whatsapp} target="_blank" rel="noopener noreferrer" className="link">
+          Message us on WhatsApp
           <span className="sr-only"> (opens in a new tab)</span>
         </a>
         . Not a member yet?{" "}

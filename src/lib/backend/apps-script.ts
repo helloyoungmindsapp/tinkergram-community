@@ -1,5 +1,5 @@
 import { FORM_CONTRACT } from "@/config/flags";
-import type { IdeaInput, SubmissionBackend, SubmitResult, VerifyInput } from "./types";
+import type { IdeaInput, InviteResult, SubmissionBackend, SubmitResult, VerifyInput } from "./types";
 
 /**
  * Google Apps Script web app (apps-script/ in this repository), deployed from the YoungMinds Google
@@ -31,6 +31,11 @@ function isResult(v: unknown): v is SubmitResult {
  * any origin, so the JSON result can be read.
  */
 async function post(body: Record<string, unknown>): Promise<SubmitResult> {
+  const data = await send(body);
+  return isResult(data) ? data : SERVER_ERROR;
+}
+
+async function send(body: Record<string, unknown>): Promise<unknown> {
   if (!APPS_SCRIPT_URL) return NOT_CONFIGURED;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
@@ -43,8 +48,7 @@ async function post(body: Record<string, unknown>): Promise<SubmitResult> {
       credentials: "omit",
       signal: controller.signal,
     });
-    const data: unknown = await res.json().catch(() => null);
-    return isResult(data) ? data : SERVER_ERROR;
+    return (await res.json().catch(() => null)) as unknown;
   } catch {
     return NETWORK_ERROR;
   } finally {
@@ -102,6 +106,15 @@ export const appsScriptBackend: SubmissionBackend = {
   // Contract 1 and 2 send the same fields; with contract 2 guardianEmail may be "".
   submitMembership: (input) => post({ type: "membership", ...input }),
   verifyMember: (input) => post(verifyRequest(input)),
+  async communityInvite(input): Promise<InviteResult> {
+    const data = await send({ type: "communityInvite", memberId: input.memberId.trim().toUpperCase(), contact: input.contact.trim(), guardianConsent: input.guardianConsent, website: "" });
+    if (!isResult(data)) return { ok: false, code: "SERVER_ERROR", message: "Something went wrong. Please try again." };
+    if (!data.ok) return data;
+    const invite = (data as { invite?: unknown }).invite;
+    // Only ever a WhatsApp invitation address, whatever the backend returns.
+    if (typeof invite === "string" && /^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]+$/.test(invite)) return { ok: true, invite };
+    return { ok: false, code: "NOT_READY", message: "The invitation isn't available yet." };
+  },
   async submitIdea(input, files) {
     if (input.member) {
       // One file, as the forms collect today (the backend also accepts up to three as `files`).

@@ -50,7 +50,6 @@ jobs:
           NEXT_PUBLIC_BACKEND_UPDATED: ${{ vars.BACKEND_UPDATED }}
           CHALLENGE_CHRISTMAS_2050_URL: ${{ vars.CHALLENGE_CHRISTMAS_2050_URL }}
           CHALLENGE_2027_UPGRADE_URL: ${{ vars.CHALLENGE_2027_UPGRADE_URL }}
-          CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
 
       - name: Check the export
         run: |

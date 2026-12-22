@@ -33,8 +33,8 @@ One-time repository settings:
 1. **Settings → Pages → Source: GitHub Actions.** The workflow deploys from the `site` branch, so also allow `site`
    under **Settings → Environments → github-pages → Deployment branches**.
 2. **Settings → Secrets and variables → Actions → Variables:** `APPS_SCRIPT_URL` (the web app `/exec` URL; required —
-   the build fails without it), and optionally `CHALLENGE_CHRISTMAS_2050_URL`, `CHALLENGE_2027_UPGRADE_URL`,
-   `CONTACT_EMAIL`. These are public values, so use *variables*, not secrets.
+   the build fails without it), and optionally `CHALLENGE_CHRISTMAS_2050_URL`, `CHALLENGE_2027_UPGRADE_URL`.
+   These are public values, so use *variables*, not secrets.
 3. Custom domain (optional): **Settings → Pages → Custom domain**, then the DNS records GitHub shows. The workflow
    switches the site from `/tinkergram-community/` to the domain root automatically on the next deployment.
 

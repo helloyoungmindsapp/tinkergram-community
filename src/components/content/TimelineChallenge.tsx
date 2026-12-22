@@ -177,29 +177,39 @@ export function TimelineChallenge({ challenge: c, builtAt }: { challenge: Challe
       </div>
 
       {/* Final submission */}
-      <section id="submit" aria-labelledby="submit-title" className="scroll-mt-20 border-t-[3px] border-ink bg-sun">
+      <section id="submit" aria-label="Final submission" className="scroll-mt-20 border-t-[3px] border-ink bg-sun">
         <div className="container-page grid gap-8 py-10 sm:py-20 lg:grid-cols-[1.2fr_1fr] lg:items-center lg:gap-16">
           <div>
-            <Tag index="02">Final submission</Tag>
-            <h2 id="submit-title" className="h-display mt-4 text-[2.4rem] sm:text-[3.2rem]">
-              {c.submitTitle ?? (
-                <>
-                  Send your tasks <span className="inline-block -rotate-1 bg-ink px-2 text-sun">together.</span>
-                </>
-              )}
-            </h2>
-            <ol className="mt-6 grid gap-3">
-              {(c.submitSteps ?? []).map((s, i) => (
-                <li key={s} className="flex items-center gap-4 text-[18px] font-bold">
-                  <span aria-hidden className="grid size-10 shrink-0 -rotate-3 place-items-center border-[3px] border-ink bg-white font-display text-[17px] font-black">
-                    {i + 1}
-                  </span>
-                  {s}
-                </li>
-              ))}
-            </ol>
-            <p className="mt-5 text-[16px] font-semibold text-ink/85">For TinkerGram members. Not a member yet? Register for free on the way, then carry straight on to the form.</p>
-            <div className="mt-8">{submit("btn-dark px-8 py-4 text-[19px] uppercase", c.externalFormUrl ? registerLabel : "Submit your work")}</div>
+            <WhenStatus challenge={c} builtAt={builtAt} is={["completed"]}>
+              <Tag index="02">Completed</Tag>
+              <p className="h-display mt-4 text-[2.4rem] sm:text-[3.2rem]">This challenge has closed</p>
+              <p className="mt-4 text-[18px] font-bold">Thank you to every young creator who took part.</p>
+              <Link href="/challenges/" className="btn-dark mt-7 px-7 py-3.5 text-[17px]">
+                See all challenges
+              </Link>
+            </WhenStatus>
+            <WhenStatus challenge={c} builtAt={builtAt} is={["active", "upcoming"]}>
+              <Tag index="02">Final submission</Tag>
+              <h2 id="submit-title" className="h-display mt-4 text-[2.4rem] sm:text-[3.2rem]">
+                {c.submitTitle ?? (
+                  <>
+                    Send your tasks <span className="inline-block -rotate-1 bg-ink px-2 text-sun">together.</span>
+                  </>
+                )}
+              </h2>
+              <ol className="mt-6 grid gap-3">
+                {(c.submitSteps ?? []).map((s, i) => (
+                  <li key={s} className="flex items-center gap-4 text-[18px] font-bold">
+                    <span aria-hidden className="grid size-10 shrink-0 -rotate-3 place-items-center border-[3px] border-ink bg-white font-display text-[17px] font-black">
+                      {i + 1}
+                    </span>
+                    {s}
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-5 text-[16px] font-semibold text-ink/85">For TinkerGram members. Not a member yet? Register for free on the way, then carry straight on to the form.</p>
+              <div className="mt-8">{submit("btn-dark px-8 py-4 text-[19px] uppercase", c.externalFormUrl ? registerLabel : "Submit your work")}</div>
+            </WhenStatus>
           </div>
           <div className="border-[3px] border-ink bg-white p-5 shadow-[6px_6px_0_var(--color-ink)] sm:p-6">
             <h3 className="tag flex items-center gap-2">

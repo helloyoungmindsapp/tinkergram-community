@@ -30,6 +30,10 @@ export type MemberIdentity = { memberId: string; memberContact: string };
 
 export type VerifyInput = { memberId: string; contact: string; website: string };
 
+/** Asks for the members-only WhatsApp Community invitation. The backend checks the member again. */
+export type InviteInput = { memberId: string; contact: string; guardianConsent: boolean };
+export type InviteResult = { ok: true; invite: string } | { ok: false; code: string; message: string };
+
 export type IdeaInput = SubmissionMeta & {
   /**
    * Set for a member entry: the backend confirms the membership again and takes the student's name, age
@@ -60,4 +64,6 @@ export interface SubmissionBackend {
   submitIdea(input: IdeaInput, files: File[]): Promise<SubmitResult>;
   /** "Is this a member?" Only yes or no: an unknown ID and a wrong contact get the same answer. */
   verifyMember(input: VerifyInput): Promise<SubmitResult>;
+  /** The WhatsApp Community invitation, for a verified member only (needs the backend update in docs/WHATSAPP-COMMUNITY.md). */
+  communityInvite(input: InviteInput): Promise<InviteResult>;
 }

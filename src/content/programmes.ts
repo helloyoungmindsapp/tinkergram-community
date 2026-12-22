@@ -1,0 +1,185 @@
+/**
+ * Completed (and future) Tinkering Series programmes. Shown ONLY on /tinkering-series/: never on the
+ * homepage or What's Happening. To add one, copy an object below and edit it (docs/ADD-A-PROGRAMME.md).
+ *
+ * Only real sessions. Leave out anything that isn't confirmed (date, host): it is simply not shown.
+ * This repository is public, so everything written here is public. Never write a student's name, or add a
+ * poster showing a student, until their parent or guardian has agreed to it.
+ */
+export type ProgrammeCategory = "young-makers" | "tinker-master";
+
+export type Programme = {
+  /** Unique, lowercase, with hyphens. */
+  slug: string;
+  title: string;
+  category: ProgrammeCategory;
+  /** Only for sessions that were originally numbered, e.g. "0001". Never add one afterwards. */
+  session?: string;
+  /** One or two short sentences. */
+  description: string;
+  status: "completed" | "upcoming";
+  /** YYYY-MM-DD. */
+  date?: string;
+  /** Host or mentor. Leave `name` out for a student without confirmed permission: only `role` is shown. */
+  host?: { name?: string; role?: string };
+  /** Shown under View details, in this order. */
+  details: { label: string; value: string }[];
+  /** The original poster in /public/programmes/, with its real pixel size. Without one, a text tile is shown. */
+  poster?: { src: string; width: number; height: number };
+  /** One short word for the text tile. */
+  tile: string;
+};
+
+export const PROGRAMME_CATEGORIES: Record<ProgrammeCategory, { name: string; line: string; who: string; description: string }> = {
+  "young-makers": {
+    name: "Young Makers",
+    line: "By students. For students.",
+    who: "Student-led sessions",
+    description: "TinkerGram community members share what they know, show their projects and help other students learn something new.",
+  },
+  "tinker-master": {
+    name: "Tinker Master",
+    line: "Learn from people who create.",
+    who: "Mentor and expert-led sessions",
+    description: "Mentors and experts introduce students to new tools, technologies, creative experiences and practical skills.",
+  },
+};
+
+export const programmes: Programme[] = [
+  // Young Makers. Hosts are students: names and posters wait for a parent or guardian's permission.
+  {
+    slug: "hello-little-circuit",
+    title: "Hello, Little Circuit!",
+    category: "young-makers",
+    session: "0001",
+    description:
+      "A student-led session exploring Arduino and Tinkercad, where participants learned to blink LEDs and display emojis on an OLED screen.",
+    status: "completed",
+    date: "2026-11-07",
+    host: { role: "Grade 10 Student & TinkerGram Community Member" },
+    details: [
+      { label: "Duration", value: "1 hour" },
+      { label: "Mode", value: "Online" },
+    ],
+    tile: "LED",
+  },
+  {
+    slug: "build-your-first-database-using-python",
+    title: "Build Your First Database Using Python",
+    category: "young-makers",
+    session: "0002",
+    description:
+      "A student-led workshop introducing participants to databases using Python. Students explored how information can be stored, searched and retrieved by creating their own mini database project.",
+    status: "completed",
+    date: "2026-11-21",
+    host: { role: "TinkerGram Community Member" },
+    details: [
+      { label: "Duration", value: "1 hour" },
+      { label: "Tools", value: "Python and PyCharm IDE" },
+      { label: "Mode", value: "Online" },
+      { label: "Participation", value: "Free" },
+    ],
+    tile: "DATA",
+  },
+
+  // Tinker Master.
+  {
+    slug: "start-an-instagram-business",
+    title: "Start an Instagram Business",
+    category: "tinker-master",
+    description:
+      "An interactive session introducing young learners to Instagram-based entrepreneurship. Participants explored identifying a niche, creating engaging content, growing an audience and simple ways to start selling.",
+    status: "completed",
+    date: "2026-07-07",
+    host: { name: "Rushdha Riyas K P", role: "Innovation & AI Expert" },
+    details: [
+      { label: "Age group", value: "8–15 years" },
+      { label: "Mode", value: "Online" },
+    ],
+    tile: "SELL",
+  },
+  {
+    slug: "build-with-me-personal-website-with-ai",
+    title: "Build With Me: Your Personal Website with AI",
+    category: "tinker-master",
+    description:
+      "A hands-on session introducing students to AI-powered website creation, where they explored how to build and publish their own personal website without coding.",
+    status: "completed",
+    date: "2026-07-17",
+    host: { name: "Anshad V" },
+    details: [
+      { label: "Age group", value: "11–18 years" },
+      { label: "Mode", value: "Online" },
+      { label: "Level", value: "Beginner-friendly" },
+    ],
+    tile: "WEB",
+  },
+  {
+    slug: "build-with-me-solo-podcast",
+    title: "Build With Me: Start Your Own Solo Podcast",
+    category: "tinker-master",
+    description:
+      "A hands-on session where students explored how to choose a podcast topic, conduct AI-powered research, prepare a script and record their own podcast episode.",
+    status: "completed",
+    date: "2026-07-25",
+    host: { name: "Anshad V" },
+    details: [
+      { label: "Age group", value: "11–18 years" },
+      { label: "Mode", value: "Online" },
+      { label: "Level", value: "Beginner-friendly" },
+    ],
+    tile: "TALK",
+  },
+  {
+    slug: "build-with-me-marketing-campaign-with-ai",
+    title: "Build With Me: Create a Marketing Campaign with AI",
+    category: "tinker-master",
+    description:
+      "A practical session introducing students to AI-powered marketing, covering social media poster creation, brand kit development and product photography using AI tools.",
+    status: "completed",
+    date: "2026-08-03",
+    host: { name: "Anshad V" },
+    details: [
+      { label: "Age group", value: "13–18 years" },
+      { label: "Mode", value: "Online" },
+      { label: "Participation", value: "Free" },
+    ],
+    tile: "BRAND",
+  },
+  {
+    slug: "tinkercad-3d-designing-workshop",
+    title: "Tinkercad 3D Designing Workshop",
+    category: "tinker-master",
+    description:
+      "A three-day beginner-friendly workshop where students explored the fundamentals of 3D designing and learned to create digital 3D models and creative projects using Tinkercad.",
+    status: "completed",
+    details: [
+      { label: "Eligibility", value: "Grades 3–12" },
+      { label: "Duration", value: "3 days" },
+      { label: "Level", value: "Beginner-friendly" },
+      { label: "Mode", value: "Online" },
+    ],
+    tile: "3D",
+  },
+  {
+    slug: "gestureplay-build-your-own-game",
+    title: "GesturePlay – Build Your Own Game!",
+    category: "tinker-master",
+    session: "0001",
+    description:
+      "A hands-on workshop where students explored game development using PictoBlox and learned to control their own games through AI-powered hand gestures.",
+    status: "completed",
+    date: "2026-11-14",
+    host: { name: "Abhanya K", role: "Innovation Mentor" },
+    details: [
+      { label: "Eligibility", value: "Grades 4–10" },
+      { label: "Duration", value: "1 hour" },
+      { label: "Mode", value: "Online" },
+    ],
+    tile: "PLAY",
+  },
+];
+
+export function programmesIn(category: ProgrammeCategory): Programme[] {
+  return programmes.filter((p) => p.category === category);
+}

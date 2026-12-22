@@ -6,7 +6,7 @@ import { siteConfig } from "@/config/site";
 export const metadata: Metadata = { title: "Privacy Policy" };
 
 export default function PrivacyPage() {
-  const contact = siteConfig.contact.email ?? "[privacy contact email]";
+  const { email, phone } = siteConfig.contact;
   return (
     <LegalPage title="Privacy Policy" version="2026-12-v2" updated="8 December 2026">
       <p>
@@ -59,6 +59,10 @@ export default function PrivacyPage() {
         forms are received by a Google Apps Script service in the same Google account. Google and Cloudflare act as our
         service providers [data processing terms to be confirmed], and data may be stored on their servers outside India.
       </p>
+      <p>
+        Joining our WhatsApp Community is optional. If you join, other group members may be able to see your phone number,
+        and WhatsApp handles your data under its own terms. We record that a parent or guardian agreed.
+      </p>
 
       <h2>6. How long we keep it</h2>
       <p>
@@ -76,7 +80,7 @@ export default function PrivacyPage() {
         <li>raise a grievance with us and, if unresolved, with the Data Protection Board of India.</li>
       </ul>
       <p>
-        Write to <strong>{contact}</strong> and quote your membership or submission reference if you have it. Grievance
+        Write to <a href={`mailto:${email}`} className="link">{email}</a> or call <a href={phone.href} className="link">{phone.label}</a>, and quote your membership or submission reference if you have it. Grievance
         Officer: [name, email, postal address]. We respond within [the period set by law].
       </p>
 

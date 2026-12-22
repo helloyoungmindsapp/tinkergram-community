@@ -1,0 +1,78 @@
+import { withBase } from "@/lib/base-path";
+import { formatDate } from "@/content/happenings";
+import { PROGRAMME_CATEGORIES, type Programme } from "@/content/programmes";
+
+export const PROGRAMME_TONE = {
+  "young-makers": { fill: "bg-sun text-ink", text: "text-ink" },
+  "tinker-master": { fill: "bg-brand text-white", text: "text-white" },
+} as const;
+
+/**
+ * One programme from the Tinkering Series archive. Phones: a compact row (small poster beside the title),
+ * with the description and facts under View details. From 640px: a poster card. No registration links:
+ * a poster may show an old "Register Now", but it is only a picture here.
+ */
+export function ProgrammeCard({ p }: { p: Programme }) {
+  const cat = PROGRAMME_CATEGORIES[p.category];
+  const tone = PROGRAMME_TONE[p.category];
+  const done = p.status === "completed";
+  return (
+    <article className="flex h-full flex-col border-[3px] border-ink bg-white shadow-[4px_4px_0_var(--color-ink)] sm:shadow-[6px_6px_0_var(--color-ink)]" data-programme={p.slug}>
+      <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] sm:grid-cols-1">
+        <div className="border-r-[3px] border-ink sm:border-r-0 sm:border-b-[3px]">
+          {p.poster ? (
+            // Shown whole at its own proportions, never cropped.
+            <div className="grid h-full place-items-center bg-paper sm:aspect-[4/5]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={withBase(p.poster.src)} width={p.poster.width} height={p.poster.height} alt={`Original poster for ${p.title}`} loading="lazy" decoding="async" className="h-auto max-h-full w-full object-contain sm:h-full" />
+            </div>
+          ) : (
+            <div aria-hidden className={`bg-grid flex h-full min-h-32 flex-col justify-between p-2 sm:aspect-[16/9] sm:min-h-0 sm:p-4 ${tone.fill}`}>
+              <span className="tag text-[10px] leading-tight sm:text-[13px]">{cat.name}</span>
+              <span className="h-display text-[1.2rem] leading-none sm:text-[3.6rem]">{p.tile}</span>
+            </div>
+          )}
+        </div>
+        <div className="min-w-0 p-3 sm:p-5 sm:pb-0">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <span className={`tag border-2 border-ink px-1.5 py-0.5 text-[11px] sm:text-[12px] ${tone.fill}`}>
+              {cat.name}
+              {p.session && ` #${p.session}`}
+            </span>
+            {done && <span className="tag border-2 border-ink bg-ink px-1.5 py-0.5 text-[11px] text-white sm:text-[12px]">Completed</span>}
+          </div>
+          <h3 className="h-display mt-2 text-[1.2rem] leading-[1.08] sm:mt-3 sm:text-[1.55rem]">{p.title}</h3>
+          <p className="mt-1.5 text-[14px] leading-snug font-bold text-ink/85 sm:mt-2 sm:text-[15px]">
+            {[p.host && (p.host.name ?? `Hosted by a ${p.host.role}`), p.date && formatDate(p.date)].filter(Boolean).map((t, i) => (
+              <span key={String(t)} className="block">
+                {i === 0 && p.host?.name && p.host.role ? `${t}, ${p.host.role}` : t}
+              </span>
+            ))}
+          </p>
+          <p className="mt-3 hidden text-[15px] leading-relaxed text-ink/85 sm:block">{p.description}</p>
+        </div>
+      </div>
+      <details className="group mt-auto border-t-[3px] border-ink sm:mx-5 sm:pt-4 sm:pb-3 sm:border-t-0">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-3 font-display text-[15px] font-extrabold underline decoration-sun decoration-[3px] underline-offset-4 sm:px-0 [&::-webkit-details-marker]:hidden">
+          <span>
+            View details<span className="sr-only"> of {p.title}</span>
+          </span>
+          <span aria-hidden className="grid size-7 place-items-center border-2 border-ink bg-sun text-[18px] leading-none font-black transition-transform group-open:rotate-45">
+            +
+          </span>
+        </summary>
+        <div className="px-3 pb-3 sm:px-0">
+          <p className="text-[15px] leading-relaxed text-ink/85 sm:hidden">{p.description}</p>
+          <dl className="mt-3 grid gap-1 text-[15px] sm:mt-1">
+            {p.details.map((d) => (
+              <div key={d.label} className="flex justify-between gap-4 border-b-2 border-ink/10 py-1 last:border-0">
+                <dt className="font-bold">{d.label}</dt>
+                <dd className="text-right">{d.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </details>
+    </article>
+  );
+}

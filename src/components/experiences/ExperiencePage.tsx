@@ -1,8 +1,10 @@
 import Link from "next/link";
+import { JoinCommunity } from "@/components/community/JoinCommunity";
 import { HappeningCard } from "@/components/content/HappeningCard";
 import { ShareBar } from "@/components/content/ShareBar";
 import { PopupLink } from "@/components/join/Popups";
 import { InstagramIcon } from "@/components/ui/icons";
+import { ContactLine } from "@/components/ui/ContactLine";
 import { Edge, Sticker, Tag } from "@/components/ui/Kit";
 import { ArrowLeft, ArrowRight } from "@/components/ui/glyphs";
 import { siteConfig } from "@/config/site";
@@ -19,6 +21,8 @@ import { ExperienceMedia } from "./ExperienceMedia";
 export function ExperiencePage({ slug }: { slug: ExperienceSlug }) {
   const e = getExperience(slug);
   const s = SURFACE[slug];
+  /** The two communities: both use the same members-only WhatsApp Community. */
+  const community = slug === "build-room" || slug === "startup-irl";
   const dark = s.ink === "text-white";
   const sessions = sortedHappenings().filter((h) => h.experience === slug && h.status !== "past");
   const others = experiences.filter((x) => x.slug !== slug);
@@ -41,14 +45,19 @@ export function ExperiencePage({ slug }: { slug: ExperienceSlug }) {
             <p className={`mt-4 max-w-xl text-xl leading-snug font-bold sm:text-2xl ${s.ink}`}>{e.tagline}</p>
             <p className={`mt-2 max-w-xl text-[18px] leading-relaxed ${s.sub}`}>{e.line}</p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <PopupLink kind="membership" href="/register/" className={`${slug === "weekly-challenges" ? "btn-dark" : "btn-primary"} px-7 py-3.5 text-[18px]`}>
-                Join TinkerGram free
-                <ArrowRight size={18} />
-              </PopupLink>
+              {community ? (
+                <JoinCommunity className="btn-primary px-7 py-3.5 text-[18px]" />
+              ) : (
+                <PopupLink kind="membership" href="/register/" className={`${slug === "weekly-challenges" ? "btn-dark" : "btn-primary"} px-7 py-3.5 text-[18px]`}>
+                  Join TinkerGram free
+                  <ArrowRight size={18} />
+                </PopupLink>
+              )}
               <a href="#whats-on" className={`${dark ? "btn-light" : "btn-secondary"} px-6 py-3.5 text-[17px]`}>
                 What&apos;s on
               </a>
             </div>
+            {community && <p className={`mt-4 max-w-md text-[15px] font-semibold ${s.sub}`}>Members meet in our WhatsApp Community. Not a member yet? You can register on the way.</p>}
           </div>
           <div className="order-first lg:order-none">
             <ExperienceArt slug={slug} className="mx-auto h-auto w-full max-w-[30rem]" />
@@ -128,14 +137,19 @@ export function ExperiencePage({ slug }: { slug: ExperienceSlug }) {
                 Become a Member
                 <ArrowRight size={18} />
               </PopupLink>
-              <Link href="/challenges/" className="btn-secondary px-6 py-3.5 text-base">
-                See the challenges
-              </Link>
+              {community ? (
+                <JoinCommunity className="btn-secondary px-6 py-3.5 text-base" />
+              ) : (
+                <Link href="/challenges/" className="btn-secondary px-6 py-3.5 text-base">
+                  See the challenges
+                </Link>
+              )}
             </div>
           </div>
 
           <div className="mt-10">
             <ShareBar title={e.name} path={e.href} />
+            <ContactLine className="mt-6" />
           </div>
 
           <h2 className="tag mt-12 text-brand-muted">More ways in</h2>

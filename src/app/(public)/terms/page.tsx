@@ -42,7 +42,8 @@ export default function TermsPage() {
       <h2>4. Ending a membership</h2>
       <p>
         We may suspend or close a membership that breaks these terms or puts other members at risk. A guardian may end the
-        membership at any time by writing to us; see the <Link href="/privacy" className="link">Privacy Policy</Link> for what
+        membership at any time by writing to{" "}
+        <a href={`mailto:${siteConfig.contact.email}`} className="link">{siteConfig.contact.email}</a>; see the <Link href="/privacy" className="link">Privacy Policy</Link> for what
         happens to the data.
       </p>
 
@@ -56,6 +57,12 @@ export default function TermsPage() {
       <p>
         We may update these terms and will give notice of material changes. These terms are governed by the laws of India,
         with courts at [city] having jurisdiction.
+      </p>
+
+      <h2>7. Contact</h2>
+      <p>
+        Email <a href={`mailto:${siteConfig.contact.email}`} className="link">{siteConfig.contact.email}</a> or call{" "}
+        <a href={siteConfig.contact.phone.href} className="link">{siteConfig.contact.phone.label}</a>.
       </p>
     </LegalPage>
   );

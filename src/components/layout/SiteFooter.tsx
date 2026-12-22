@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PopupLink } from "@/components/join/Popups";
+import { ContactLine } from "@/components/ui/ContactLine";
 import { Logo } from "@/components/ui/Logo";
 import { siteConfig } from "@/config/site";
 import { FooterBand } from "./FooterBand";
@@ -24,6 +25,7 @@ export function SiteFooter() {
             <p className="mt-4 max-w-sm text-[16px] leading-relaxed text-white/80">
               An open innovation and entrepreneurship community for school students.
             </p>
+            <ContactLine light lead="Contact us" className="mt-4 max-w-md" />
           </div>
           <nav aria-label="Footer">
             <ul className="grid grid-cols-2 gap-x-6 sm:grid-cols-3 sm:gap-x-10">

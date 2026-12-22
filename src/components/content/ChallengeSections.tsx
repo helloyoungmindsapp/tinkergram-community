@@ -74,13 +74,13 @@ export function ChallengeSections({ builtAt }: { builtAt: string }) {
 
       <section aria-labelledby="completed" className="bg-paper">
         <div className="container-page section-y">
-          <SectionHeading id="completed" eyebrow="Archive" title="Finished challenges" />
+          <SectionHeading id="completed" eyebrow="Archive" title="Past Challenges" intro="Explore the challenges our community has taken on before." />
           <div className="mt-10 sm:mt-12">
             {completed.length ? (
               <Tickets list={completed} now={now} />
             ) : (
-              <EmptyState icon={<Trophy size={28} />} title="The archive starts here">
-                Finished challenges, and the ideas they inspired, will be collected here.
+              <EmptyState icon={<Trophy size={28} />} title="Nothing here yet">
+                Our first challenges are still running. Each one moves here when its deadline passes.
               </EmptyState>
             )}
           </div>

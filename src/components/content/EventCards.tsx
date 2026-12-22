@@ -33,7 +33,7 @@ export function EventCard({ c, now, headingLevel = 3, tilt = 0 }: { c: Challenge
       <div className="flex items-center justify-between gap-3 border-b-[3px] border-ink bg-sun px-3 py-1.5">
         <span className="tag truncate text-[12px]">{c.slug}.challenge</span>
         <span className={`tag shrink-0 border-2 border-ink px-2 py-0.5 text-[12px] ${STATUS_TONE[s]}`} aria-live="polite">
-          {s === "completed" ? "Closed" : statusLine(c, now)}
+          {s === "completed" ? "Completed" : statusLine(c, now)}
         </span>
       </div>
       <div className={`relative aspect-[16/10] overflow-hidden border-b-[3px] border-ink ${s === "completed" ? "grayscale-[50%]" : ""}`}>
@@ -83,7 +83,7 @@ export function EventCard({ c, now, headingLevel = 3, tilt = 0 }: { c: Challenge
             </>
           ) : (
             <span aria-hidden className="btn-primary px-6 py-3 text-[16px] uppercase">
-              Explore challenge
+              {s === "completed" ? "View challenge" : "Explore challenge"}
               <ArrowRight size={18} />
             </span>
           )}
@@ -93,11 +93,24 @@ export function EventCard({ c, now, headingLevel = 3, tilt = 0 }: { c: Challenge
   );
 }
 
-/** The events side by side (stacked on phones): open ones first, then coming soon, then closed. */
+/** The current events side by side (stacked on phones): open first, then coming soon. Completed ones live under Past Challenges on /challenges/. */
 export function EventCards({ challenges, builtAt, headingLevel = 3 }: { challenges: Challenge[]; builtAt: string; headingLevel?: 2 | 3 }) {
   const now = useNow(builtAt);
   const order: Record<ChallengeStatus, number> = { active: 0, upcoming: 1, completed: 2 };
-  const list = [...challenges].sort((a, b) => order[statusAt(a, now)] - order[statusAt(b, now)]);
+  const list = challenges.filter((c) => statusAt(c, now) !== "completed").sort((a, b) => order[statusAt(a, now)] - order[statusAt(b, now)]);
+  if (!list.length)
+    return (
+      <div className="border-[3px] border-dashed border-ink bg-white p-6 sm:p-8">
+        <p className="h-display text-[1.7rem]">The next challenge is on its way</p>
+        <p className="mt-2 text-[17px]">
+          Until then, see our{" "}
+          <Link href="/challenges/#completed" className="link">
+            past challenges
+          </Link>
+          .
+        </p>
+      </div>
+    );
   return (
     <ul className="grid gap-8 lg:grid-cols-2 lg:gap-10">
       {list.map((c, i) => (

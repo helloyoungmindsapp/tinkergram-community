@@ -41,8 +41,11 @@ export const siteConfig = {
     artwork: { x: 310, y: 403, width: 190, height: 206 },
   },
 
+  /** The official public contact details, used everywhere on the site. (Not the members-only WhatsApp Community.) */
   contact: {
-    email: process.env.CONTACT_EMAIL?.trim() || null,
+    email: "admin@tinkergram.org",
+    phone: { label: "+91 94978 40431", href: "tel:+919497840431" },
+    whatsapp: "https://wa.me/919497840431",
   },
 
   /** Official social profiles (handle supplied by the TinkerGram team). */

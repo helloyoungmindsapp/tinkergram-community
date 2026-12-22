@@ -46,8 +46,11 @@ export function MissionChallenge({ challenge: c, builtAt }: { challenge: Challen
             <ArrowRight size={18} />
           </RegisterButton>
         </WhenStatus>
-        <WhenStatus challenge={c} builtAt={builtAt} is={["upcoming", "completed"]}>
+        <WhenStatus challenge={c} builtAt={builtAt} is={["upcoming"]}>
           {other}
+        </WhenStatus>
+        <WhenStatus challenge={c} builtAt={builtAt} is={["completed"]}>
+          <p className="tag inline-flex border-[3px] border-ink bg-closed px-4 py-3 text-[15px] text-ink">Challenge completed</p>
         </WhenStatus>
       </>
     ) : (

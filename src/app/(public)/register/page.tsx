@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AsideCard, FormPage } from "@/components/join/FormPage";
 import { StandaloneMembershipForm } from "@/components/join/StandaloneForms";
+import { ContactLine } from "@/components/ui/ContactLine";
 import { Check } from "@/components/ui/glyphs";
 import { FreeToJoin } from "@/components/ui/FreeToJoin";
 
@@ -73,6 +74,7 @@ export default function RegisterPage() {
             <p className="mt-4 text-sm">
               <Link href="/privacy/" className="link">Read the Privacy Policy</Link>
             </p>
+            <ContactLine className="mt-3" />
           </AsideCard>
         </>
       }

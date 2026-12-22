@@ -14,7 +14,21 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: { default: `${siteConfig.name} — ${siteConfig.tagline}`, template: `%s · ${siteConfig.name}` },
   description: siteConfig.description,
-  openGraph: { title: siteConfig.name, description: siteConfig.description, url: siteConfig.url, siteName: siteConfig.name, type: "website" },
+  openGraph: { title: siteConfig.name, description: siteConfig.description, url: siteConfig.url, siteName: siteConfig.name, type: "website", emails: [siteConfig.contact.email], phoneNumbers: [siteConfig.contact.phone.label] },
+};
+
+/** Organisation details for search engines, with the official contact. */
+const ORGANISATION = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: siteConfig.name,
+  url: siteConfig.url,
+  logo: `${siteConfig.url}/brand/tinkergram-logo.svg`,
+  description: siteConfig.description,
+  email: siteConfig.contact.email,
+  telephone: "+919497840431",
+  sameAs: [siteConfig.social.instagram.url],
+  contactPoint: { "@type": "ContactPoint", contactType: "customer support", email: siteConfig.contact.email, telephone: "+919497840431", availableLanguage: "English" },
 };
 
 /**
@@ -43,6 +57,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en-IN" className={`${nunito.variable} ${display.variable} h-full`}>
       <head>
         {process.env.NODE_ENV === "production" && <meta httpEquiv="Content-Security-Policy" content={CSP} />}
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ORGANISATION) }} />
         <meta name="referrer" content="strict-origin-when-cross-origin" />
       </head>
       <body className="flex min-h-full flex-col">{children}</body>

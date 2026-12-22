@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ContactLine } from "@/components/ui/ContactLine";
 import { Logo } from "@/components/ui/Logo";
 import { Ruler } from "@/components/ui/Kit";
 
@@ -15,6 +16,7 @@ export default function NotFound() {
         <Link href="/" className="btn-primary mt-3 px-6 py-3 text-base">
           Back to TinkerGram
         </Link>
+        <ContactLine light />
       </div>
       <Ruler light />
     </main>
