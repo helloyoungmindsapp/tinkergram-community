@@ -57,7 +57,7 @@ export function MemberCheck({
 
   return (
     <div className="grid gap-5">
-      <p className="text-[17px] leading-relaxed font-semibold">
+      <p className="text-[17px] leading-relaxed font-semibold first-letter:uppercase">
         {programme} is for TinkerGram members. Membership is free. Are you a member already?
       </p>
       <div className="grid gap-4 sm:grid-cols-2">

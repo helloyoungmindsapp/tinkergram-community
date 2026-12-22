@@ -195,3 +195,6 @@ export const programmes: Programme[] = [
 export function programmesIn(category: ProgrammeCategory): Programme[] {
   return programmes.filter((p) => p.category === category);
 }
+
+/** Official "Host a Session" application form for Young Makers. Opened after the member check. */
+export const YOUNG_MAKER_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSdUAduz-2OJOkzqS2qP1X7tmaDsq4jjb5I2SVConOMW4fhNvw/viewform?usp=sharing";

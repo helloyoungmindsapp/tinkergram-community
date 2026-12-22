@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { PROGRAMME_CATEGORIES, programmesIn, type ProgrammeCategory } from "@/content/programmes";
+import { BecomeYoungMaker } from "./BecomeYoungMaker";
 import { ProgrammeCard } from "./ProgrammeCard";
 
 const ORDER: ProgrammeCategory[] = ["young-makers", "tinker-master"];
@@ -42,6 +43,7 @@ export function ProgrammeArchive() {
               </li>
             ))}
           </ul>
+          {c === "young-makers" && <BecomeYoungMaker />}
         </section>
       ))}
     </>

@@ -38,3 +38,9 @@ The poster is shown whole, never cropped, and is not a link.
 
 This repository is public. Add a student host's `name`, or a poster that names or shows a student, only after a parent or
 guardian has agreed. Until then leave them out: the card shows the text tile and the role.
+
+## The "Become a Young Maker" application form
+
+The section under the Young Makers sessions opens a Google Form after the member check. To use a different
+form, change `YOUNG_MAKER_FORM_URL` at the end of `src/content/programmes.ts`. The wording is in
+`src/components/programmes/BecomeYoungMaker.tsx`.
