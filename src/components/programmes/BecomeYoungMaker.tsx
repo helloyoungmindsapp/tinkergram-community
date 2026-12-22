@@ -8,7 +8,7 @@ import { YOUNG_MAKER_FORM_URL } from "@/content/programmes";
  */
 export function BecomeYoungMaker() {
   return (
-    <div className="mt-7 grid items-center gap-5 border-[3px] border-ink bg-brand p-5 text-white shadow-[6px_6px_0_var(--color-ink)] sm:mt-10 sm:p-7 lg:grid-cols-[1fr_auto] lg:gap-10">
+    <div id="become-a-young-maker" className="mt-7 grid items-center gap-5 border-[3px] border-ink bg-brand p-5 text-white shadow-[6px_6px_0_var(--color-ink)] sm:mt-10 sm:p-7 lg:grid-cols-[1fr_auto] lg:gap-10">
       <div>
         <h3 className="h-display text-[1.65rem] leading-tight sm:text-[2.2rem]">Your turn to be a Young Maker.</h3>
         <p className="mt-2 max-w-2xl text-[16px] leading-relaxed font-semibold sm:text-[17px]">
