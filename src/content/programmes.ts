@@ -111,7 +111,7 @@ export const programmes: Programme[] = [
       "A hands-on session introducing students to AI-powered website creation, where they explored how to build and publish their own personal website without coding.",
     status: "completed",
     date: "2026-07-17",
-    host: { name: "Anshad V" },
+    host: { name: "Muhammed Anshad V" },
     details: [
       { label: "Age group", value: "11–18 years" },
       { label: "Mode", value: "Online" },
@@ -128,7 +128,7 @@ export const programmes: Programme[] = [
       "A hands-on session where students explored how to choose a podcast topic, conduct AI-powered research, prepare a script and record their own podcast episode.",
     status: "completed",
     date: "2026-07-25",
-    host: { name: "Anshad V" },
+    host: { name: "Muhammed Anshad V" },
     details: [
       { label: "Age group", value: "11–18 years" },
       { label: "Mode", value: "Online" },
@@ -145,7 +145,7 @@ export const programmes: Programme[] = [
       "A practical session introducing students to AI-powered marketing, covering social media poster creation, brand kit development and product photography using AI tools.",
     status: "completed",
     date: "2026-08-03",
-    host: { name: "Anshad V" },
+    host: { name: "Muhammed Anshad V" },
     details: [
       { label: "Age group", value: "13–18 years" },
       { label: "Mode", value: "Online" },
@@ -181,7 +181,7 @@ export const programmes: Programme[] = [
     date: "2026-11-14",
     host: { name: "Abhanya K", role: "Innovation Mentor" },
     details: [
-      { label: "Eligibility", value: "Grades 4–10" },
+      { label: "Eligibility", value: "Grades 4–9" },
       { label: "Duration", value: "1 hour" },
       { label: "Mode", value: "Online" },
     ],
