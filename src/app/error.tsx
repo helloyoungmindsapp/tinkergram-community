@@ -19,9 +19,15 @@ function mayAutoReload() {
   }
 }
 
+/** Same address, freshly downloaded. With a #section, go to that section instead of the old scroll position. */
+function reloadPage() {
+  if (window.location.hash) window.history.scrollRestoration = "manual";
+  window.location.reload();
+}
+
 export default function ErrorPage({ error }: { error: Error; reset: () => void }) {
   useEffect(() => {
-    if (isLoadFailure(error) && navigator.onLine && mayAutoReload()) window.location.reload();
+    if (isLoadFailure(error) && navigator.onLine && mayAutoReload()) reloadPage();
   }, [error]);
 
   return (
@@ -29,7 +35,7 @@ export default function ErrorPage({ error }: { error: Error; reset: () => void }
       <h1 className="h-display text-4xl text-brand">Something went wrong</h1>
       <p className="text-lg text-brand-muted">Sorry about that. Please try again in a moment.</p>
       {/* A full reload, not reset(): the browser remembers a failed download, so reset() would fail again. */}
-      <button type="button" onClick={() => window.location.reload()} className="btn-primary">Try again</button>
+      <button type="button" onClick={reloadPage} className="btn-primary">Try again</button>
       <ContactLine lead="Still stuck?" />
     </main>
   );
