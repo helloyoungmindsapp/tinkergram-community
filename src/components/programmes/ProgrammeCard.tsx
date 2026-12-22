@@ -40,42 +40,46 @@ function TileArt({ art }: { art: NonNullable<Programme["art"]> }) {
 }
 
 /**
- * One programme from the Tinkering Series archive. Phones: a compact row (small poster beside the title),
- * with the description and facts under View details. From 640px: a poster card. No registration links:
+ * One programme from the Tinkering Series archive. Phones: a slim category bar, then a small poster
+ * (framed at its own proportions, so no empty bands) beside the title, with the description, facts and a
+ * full-size poster under View details. From 640px: a poster card. No registration links:
  * a poster may show an old "Register Now", but it is only a picture here.
  */
 export function ProgrammeCard({ p }: { p: Programme }) {
   const cat = PROGRAMME_CATEGORIES[p.category];
   const tone = PROGRAMME_TONE[p.category];
+  const label = `${cat.name}${p.session ? ` #${p.session}` : ""}`;
   const done = p.status === "completed";
   return (
     <article className="flex h-full flex-col border-[3px] border-ink bg-white shadow-[4px_4px_0_var(--color-ink)] sm:shadow-[6px_6px_0_var(--color-ink)]" data-programme={p.slug}>
-      <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] sm:grid-cols-1">
-        <div className="border-r-[3px] border-ink sm:border-r-0 sm:border-b-[3px]">
+      <div className={`tag flex items-center justify-between gap-2 border-b-[3px] border-ink px-3 py-1.5 text-[11px] leading-none sm:hidden ${tone.fill}`}>
+        <span>{label}</span>
+        {done && <span className="bg-ink px-1.5 py-1 text-[10px] text-white">Completed</span>}
+      </div>
+      <div className="grid grid-cols-[minmax(0,36fr)_minmax(0,64fr)] items-start gap-3 p-3 sm:grid-cols-1 sm:gap-0 sm:p-0">
+        <div className="border-2 border-ink sm:border-0 sm:border-b-[3px]">
           {p.poster ? (
             // Shown whole at its own proportions, never cropped.
-            <div className="grid h-full place-items-center bg-paper sm:relative sm:aspect-[4/5]">
+            <div className="bg-paper sm:relative sm:aspect-[4/5]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img {...source(p.poster)} sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 104px" alt={`Original poster for ${p.title}`} loading="lazy" decoding="async" className="h-auto w-full object-contain sm:absolute sm:inset-0 sm:h-full" />
+              <img {...source(p.poster)} sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 34vw" alt={`Original poster for ${p.title}`} loading="lazy" decoding="async" className="block h-auto w-full object-contain sm:absolute sm:inset-0 sm:h-full" />
             </div>
           ) : (
-            <div aria-hidden className={`bg-grid flex h-full min-h-32 flex-col justify-between p-2 sm:aspect-[4/5] sm:min-h-0 sm:p-4 ${tone.fill}`}>
+            <div aria-hidden className={`bg-grid flex aspect-[4/5] flex-col justify-between p-2 sm:p-4 ${tone.fill}`}>
               <span className="tag text-[10px] leading-tight sm:text-[13px]">{cat.name}</span>
               {p.art && <TileArt art={p.art} />}
               <span className="h-display text-[1.2rem] leading-none sm:text-[4.4rem]">{p.tile}</span>
             </div>
           )}
         </div>
-        <div className="min-w-0 p-3 sm:p-5 sm:pb-0">
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            <span className={`tag border-2 border-ink px-1.5 py-0.5 text-[11px] sm:text-[12px] ${tone.fill}`}>
-              {cat.name}
-              {p.session && ` #${p.session}`}
-            </span>
-            {done && <span className="tag border-2 border-ink bg-ink px-1.5 py-0.5 text-[11px] text-white sm:text-[12px]">Completed</span>}
+        {/* Phones: room at the bottom for "View details", which sits beside the poster. */}
+        <div className="min-w-0 pb-10 sm:p-5 sm:pb-0">
+          <div className="hidden flex-wrap items-center gap-2 sm:flex">
+            <span className={`tag border-2 border-ink px-1.5 py-0.5 text-[12px] ${tone.fill}`}>{label}</span>
+            {done && <span className="tag border-2 border-ink bg-ink px-1.5 py-0.5 text-[12px] text-white">Completed</span>}
           </div>
-          <h3 className="h-display mt-2 text-[1.2rem] leading-[1.08] sm:mt-3 sm:text-[1.55rem]">{p.title}</h3>
-          <p className="mt-1.5 text-[14px] leading-snug font-bold text-ink/85 sm:mt-2 sm:text-[15px]">
+          <h3 className="h-display text-[1.1rem] leading-[1.1] sm:mt-3 sm:text-[1.55rem] sm:leading-[1.08]">{p.title}</h3>
+          <p className="mt-1.5 text-[13px] leading-snug font-bold text-ink/85 sm:mt-2 sm:text-[15px]">
             {[p.host && (p.host.name ?? `Hosted by a ${p.host.role}`), p.date && formatDate(p.date)].filter(Boolean).map((t, i) => (
               <span key={String(t)} className="block">
                 {i === 0 && p.host?.name && p.host.role ? `${t}, ${p.host.role}` : t}
@@ -85,16 +89,16 @@ export function ProgrammeCard({ p }: { p: Programme }) {
           <p className="mt-3 hidden text-[15px] leading-relaxed text-ink/85 sm:block">{p.description}</p>
         </div>
       </div>
-      <details className="group mt-auto border-t-[3px] border-ink sm:mx-5 sm:pt-4 sm:pb-3 sm:border-t-0">
-        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-3 font-display text-[15px] font-extrabold underline decoration-sun decoration-[3px] underline-offset-4 sm:px-0 [&::-webkit-details-marker]:hidden">
-          <span>
+      <details className="group -mt-[3.25rem] sm:mx-5 sm:mt-auto sm:pt-4 sm:pb-3">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 max-sm:mr-3 max-sm:ml-[calc((100%-2.25rem)*0.36+1.5rem)] font-display text-[14px] sm:text-[15px] font-extrabold [&::-webkit-details-marker]:hidden">
+          <span className="underline decoration-sun decoration-[3px] underline-offset-4">
             View details<span className="sr-only"> of {p.title}</span>
           </span>
           <span aria-hidden className="grid size-7 place-items-center border-2 border-ink bg-sun text-[18px] leading-none font-black transition-transform group-open:rotate-45">
             +
           </span>
         </summary>
-        <div className="px-3 pb-3 sm:px-0">
+        <div className="mt-2 border-t-[3px] border-ink p-3 sm:mt-0 sm:border-t-0 sm:p-0 sm:pb-3">
           {p.poster && (
             // Phones: the whole poster at a readable size. Not downloaded until the details are opened.
             // eslint-disable-next-line @next/next/no-img-element
