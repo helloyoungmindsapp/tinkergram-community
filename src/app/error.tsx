@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { ContactLine } from "@/components/ui/ContactLine";
 
 const KEY = "tg-auto-reload";
+const RETURN_KEY = "tg-return-to";
 
 /** The page's code could not be downloaded: a tab left open during a site update, or a dropped connection. */
 const isLoadFailure = (e: Error) => e.name === "ChunkLoadError" || /failed to load chunk|loading chunk|dynamically imported module/i.test(e.message);
@@ -19,10 +20,50 @@ function mayAutoReload() {
   }
 }
 
-/** Same address, freshly downloaded. With a #section, go to that section instead of the old scroll position. */
+/**
+ * Same address, freshly downloaded. Browsers put a reloaded page back at its old scroll position (here, the top of
+ * the error screen), so remember the #section and go to it once the new page is there.
+ */
 function reloadPage() {
-  if (window.location.hash) window.history.scrollRestoration = "manual";
+  const { hash, pathname } = window.location;
+  if (hash) {
+    window.history.scrollRestoration = "manual";
+    try {
+      window.sessionStorage.setItem(RETURN_KEY, pathname + hash);
+    } catch {
+      // no storage: the page still reloads, with the browser choosing the position
+    }
+  }
   window.location.reload();
+}
+
+/** Runs once per page load (this file is part of every page). Does nothing unless reloadPage() just ran. */
+function returnToSection() {
+  try {
+    const target = window.sessionStorage.getItem(RETURN_KEY);
+    if (!target) return;
+    window.sessionStorage.removeItem(RETURN_KEY);
+    const { hash, pathname } = window.location;
+    if (target !== pathname + hash) return;
+    const id = decodeURIComponent(hash.slice(1));
+    // Fonts and images can still move the page, so line up again when they are in, unless the visitor has taken over.
+    let visitorMoved = false;
+    const stop = () => (visitorMoved = true);
+    for (const type of ["wheel", "touchstart", "pointerdown", "keydown"]) window.addEventListener(type, stop, { once: true, passive: true });
+    const go = () => {
+      if (!visitorMoved) document.getElementById(id)?.scrollIntoView({ behavior: "instant" });
+    };
+    go();
+    document.fonts?.ready.then(go);
+    if (document.readyState !== "complete") window.addEventListener("load", () => document.fonts?.ready.then(go), { once: true });
+  } catch {
+    // no storage, or an address that cannot be decoded: leave the page where it is
+  }
+}
+
+if (typeof window !== "undefined") {
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", returnToSection, { once: true });
+  else returnToSection();
 }
 
 export default function ErrorPage({ error }: { error: Error; reset: () => void }) {
