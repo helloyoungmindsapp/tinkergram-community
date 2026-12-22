@@ -299,7 +299,9 @@ export const challenges: Challenge[] = [
       alt: "Mandan Idea Challenge artwork: a smiling light bulb on torn yellow paper, with a prize of 1,000 rupees",
     },
     winner: {
+      name: "Insaf Muhammad T.\u00a0A",
       message: ["Congratulations!"],
+      poster: { src: "/events/mandan-idea-challenge-winner.webp", width: 1100, height: 1375, alt: "Winner announcement poster for the Mandan Idea Challenge" },
       idea: {
         title: "The Happy Mistake Exam",
         problem: "Children are afraid of making mistakes.",
@@ -336,7 +338,9 @@ export const challenges: Challenge[] = [
       matte: "#fdf1de",
     },
     winner: {
-      message: ["Congratulations on your creative 3D Pookkalam design!", "Your creativity made this Onam even more beautiful."],
+      name: "Inal Mariyam",
+      message: ["Congratulations!", "Your creative 3D Pookkalam design made this Onam even more beautiful."],
+      poster: { src: "/events/3d-onam-pookkalam-winner.webp", width: 1100, height: 1100, alt: "Winner announcement poster for the 3D Onam Pookkalam Challenge, with the winning design" },
       creation: {
         title: "Winning 3D Pookkalam",
         src: "/events/3d-onam-pookkalam-winning-design.webp",

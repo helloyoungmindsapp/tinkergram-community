@@ -48,7 +48,7 @@ export const PROGRAMME_CATEGORIES: Record<ProgrammeCategory, { name: string; lin
 };
 
 export const programmes: Programme[] = [
-  // Young Makers. Hosts are students: names and posters wait for a parent or guardian's permission.
+  // Young Makers. Hosts are students: a name or poster is added only with a parent or guardian's permission.
   {
     slug: "hello-little-circuit",
     title: "Hello, Little Circuit!",
@@ -58,11 +58,12 @@ export const programmes: Programme[] = [
       "A student-led session exploring Arduino and Tinkercad, where participants learned to blink LEDs and display emojis on an OLED screen.",
     status: "completed",
     date: "2026-11-07",
-    host: { role: "Grade 10 Student & TinkerGram Community Member" },
+    host: { name: "Harikrishnan", role: "Grade 10 Student & TinkerGram Community Member" },
     details: [
       { label: "Duration", value: "1 hour" },
       { label: "Mode", value: "Online" },
     ],
+    poster: { src: "/programmes/hello-little-circuit.webp", small: "/programmes/hello-little-circuit-480.webp", width: 960, height: 1184 },
     tile: "LED",
     art: "led",
   },
@@ -75,13 +76,14 @@ export const programmes: Programme[] = [
       "A student-led workshop introducing participants to databases using Python. Students explored how information can be stored, searched and retrieved by creating their own mini database project.",
     status: "completed",
     date: "2026-11-21",
-    host: { role: "TinkerGram Community Member" },
+    host: { name: "Nehan", role: "TinkerGram Community Member" },
     details: [
       { label: "Duration", value: "1 hour" },
       { label: "Tools", value: "Python and PyCharm IDE" },
       { label: "Mode", value: "Online" },
       { label: "Participation", value: "Free" },
     ],
+    poster: { src: "/programmes/first-database-using-python.webp", small: "/programmes/first-database-using-python-480.webp", width: 960, height: 1200 },
     tile: "DATA",
     art: "database",
   },

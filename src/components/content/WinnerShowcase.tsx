@@ -45,7 +45,7 @@ export function WinnerShowcase({ winner: w }: { winner: NonNullable<Challenge["w
   );
   return (
     <section aria-labelledby="winner" className="scroll-mt-20 border-y-[3px] border-ink bg-brand text-white" data-winner>
-      <div className="container-page grid items-center gap-7 py-10 sm:gap-10 sm:py-16 lg:grid-cols-2 lg:gap-14">
+      <div className={`container-page grid items-center gap-7 py-10 sm:gap-10 sm:py-16 lg:gap-12 ${pictures.length > 1 ? "lg:grid-cols-[1fr_1.7fr]" : "lg:grid-cols-2"}`}>
         <div className="min-w-0">
           <h2 id="winner" className="font-display text-[1.25rem] font-black uppercase [font-stretch:115%] sm:text-[1.7rem]">
             {w.heading ?? "And the winner is..."}
@@ -58,6 +58,8 @@ export function WinnerShowcase({ winner: w }: { winner: NonNullable<Challenge["w
               {m}
             </p>
           ))}
+          {/* With a poster, the idea sits beside it, under the name. */}
+          {idea && pictures.length > 0 && <div className="mt-7">{idea}</div>}
         </div>
         {pictures.length > 0 && (
           <div className={`grid min-w-0 items-center gap-6 ${pictures.length > 1 ? "sm:grid-cols-2" : ""}`}>
@@ -66,7 +68,7 @@ export function WinnerShowcase({ winner: w }: { winner: NonNullable<Challenge["w
             ))}
           </div>
         )}
-        {idea && <div className={`min-w-0 ${pictures.length ? "lg:col-span-2" : ""}`}>{idea}</div>}
+        {idea && pictures.length === 0 && <div className="min-w-0">{idea}</div>}
       </div>
     </section>
   );
