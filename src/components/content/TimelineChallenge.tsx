@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChallengeCover } from "@/components/content/Covers";
 import { ChallengeStatusPill, WhenStatus } from "@/components/content/LiveStatus";
+import { WinnerShowcase } from "@/components/content/WinnerShowcase";
 import { ShareBar } from "@/components/content/ShareBar";
 import { PopupLink } from "@/components/join/Popups";
 import { RegisterButton } from "@/components/membership/RegisterButton";
@@ -97,6 +98,12 @@ export function TimelineChallenge({ challenge: c, builtAt }: { challenge: Challe
         </div>
         <Edge kind="torn" color="text-white" className="absolute inset-x-0 bottom-0" />
       </header>
+
+      {c.winner && (
+        <WhenStatus challenge={c} builtAt={builtAt} is={["completed"]}>
+          <WinnerShowcase winner={c.winner} />
+        </WhenStatus>
+      )}
 
       {/* Tasks on a timeline, then the details */}
       <div className="bg-grid bg-white">

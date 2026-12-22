@@ -41,3 +41,8 @@ One-time repository settings:
 ## Licence
 
 © TinkerGram Community / YoungMinds.app. All rights reserved. The TinkerGram name and logo may not be reused.
+
+## Updating content on GitHub
+
+- Challenges and winners: `src/content/challenges.ts` ([guide](docs/ADD-A-CHALLENGE.md))
+- Tinkering Series programmes: `src/content/programmes.ts` ([guide](docs/ADD-A-PROGRAMME.md))

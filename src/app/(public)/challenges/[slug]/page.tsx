@@ -6,11 +6,12 @@ import { ShareBar } from "@/components/content/ShareBar";
 import { ChallengeStatusPill, WhenStatus } from "@/components/content/LiveStatus";
 import { MissionChallenge } from "@/components/content/MissionChallenge";
 import { TimelineChallenge } from "@/components/content/TimelineChallenge";
+import { PastChallenge } from "@/components/content/PastChallenge";
 import { PopupLink } from "@/components/join/Popups";
 import { ArrowLeft, Bulb, Check, Shield, Upload } from "@/components/ui/glyphs";
 import { Edge, Sticker, Tag } from "@/components/ui/Kit";
 import { EventCards } from "@/components/content/EventCards";
-import { challengeHref, challenges, entryHref, formatChallengeDate, getChallenge, statusAt } from "@/content/challenges";
+import { challengeHref, challenges, entryHref, formatChallengeDate, getChallenge, isArchived, statusAt } from "@/content/challenges";
 import { COMMUNITY_GUIDELINES, SUBMISSION_STEPS } from "@/content/guidelines";
 
 export const dynamicParams = false;
@@ -26,7 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: c.programme ? `${c.title} · ${c.programme}` : `${c.title} · Challenge`,
     description: c.intro,
     alternates: { canonical: challengeHref(c.slug) },
-    openGraph: { title: `${c.title} — a TinkerGram challenge`, description: c.intro, url: challengeHref(c.slug), type: "article" },
+    openGraph: { title: `${c.title} — a TinkerGram challenge`, description: c.intro, url: challengeHref(c.slug), type: "article", ...(c.artwork && { images: [{ url: c.artwork.src, width: c.artwork.width, height: c.artwork.height, alt: c.artwork.alt }] }) },
   };
 }
 
@@ -34,6 +35,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ slug
   const c = getChallenge((await params).slug);
   if (!c) notFound();
   const builtAt = new Date().toISOString();
+  if (isArchived(c)) return <PastChallenge challenge={c} builtAt={builtAt} />;
   if (c.missions) return <MissionChallenge challenge={c} builtAt={builtAt} />;
   if (c.timeline) return <TimelineChallenge challenge={c} builtAt={builtAt} />;
   const others = challenges.filter((o) => o.slug !== c.slug && statusAt(o, new Date(builtAt)) !== "completed").slice(0, 2);
@@ -42,7 +44,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ slug
     c.closes && { label: "Closes", value: formatChallengeDate(c.closes) },
     c.ageGroup && { label: "Suggested age", value: c.ageGroup },
     c.difficulty && { label: "Difficulty", value: c.difficulty },
-    { label: "Steps", value: c.steps.join(" → ") },
+    c.steps && { label: "Steps", value: c.steps.join(" → ") },
   ].filter(Boolean) as { label: string; value: string }[];
 
   const submit = (className: string) => (
@@ -122,7 +124,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ slug
               <Tag index={idx()}>Your mission</Tag>
               <h2 id="mission" className={H2}>Three steps, your way</h2>
               <ol className="mt-8 grid gap-5 sm:grid-cols-3">
-                {c.steps.map((s, i) => (
+                {(c.steps ?? []).map((s, i) => (
                   <li key={s} className={`border-[3px] border-ink p-5 shadow-[4px_4px_0_var(--color-ink)] ${["bg-sky", "bg-tomato", "bg-mint"][i % 3]} ${i % 2 ? "sm:rotate-1" : "sm:-rotate-1"}`}>
                     <span className="tag">Step {i + 1}</span>
                     <p className="h-display mt-3 text-[2rem]">{s}</p>

@@ -19,7 +19,7 @@ export function useNow(initialIso: string): Date {
   return now;
 }
 
-/** Status pill that follows the challenge's dates: "Starts 18 Dec", "3 days left", "Closed 24 Dec". */
+/** Status pill that follows the challenge's dates: "Starts 18 Dec", "3 days left", "Completed". */
 export function ChallengeStatusPill({ challenge, builtAt, className }: { challenge: Challenge; builtAt: string; className?: string }) {
   const now = useNow(builtAt);
   return (

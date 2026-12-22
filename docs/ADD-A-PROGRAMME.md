@@ -27,8 +27,10 @@ All programmes are in one file: **`src/content/programmes.ts`**. They appear onl
 Put the image in `public/programmes/` (WebP, about 1000 px wide, under 200 KB), then add its real size in pixels:
 
 ```ts
-poster: { src: "/programmes/start-an-instagram-business.webp", width: 1080, height: 1350 },
+poster: { src: "/programmes/start-an-instagram-business.webp", width: 960, height: 1200 },
 ```
+
+An optional `small: "/programmes/<name>-480.webp"` (480 px wide) loads faster on phones.
 
 The poster is shown whole, never cropped, and is not a link.
 

@@ -9,6 +9,7 @@ import { challengeHref, formatChallengeDate, type Challenge, type Mission } from
 import { ChallengeCover } from "./Covers";
 import { ChallengeStatusPill, WhenStatus } from "./LiveStatus";
 import { MissionArt } from "./MissionArt";
+import { WinnerShowcase } from "@/components/content/WinnerShowcase";
 import { ShareBar } from "./ShareBar";
 import { Countdown } from "./Countdown";
 
@@ -118,6 +119,12 @@ export function MissionChallenge({ challenge: c, builtAt }: { challenge: Challen
         </div>
         <Ruler light className="absolute inset-x-0 bottom-0" />
       </header>
+
+      {c.winner && (
+        <WhenStatus challenge={c} builtAt={builtAt} is={["completed"]}>
+          <WinnerShowcase winner={c.winner} />
+        </WhenStatus>
+      )}
 
       {/* 2. Welcome */}
       <section aria-labelledby="welcome" className="bg-grid section-y bg-white">

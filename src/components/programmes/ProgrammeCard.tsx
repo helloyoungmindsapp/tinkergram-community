@@ -7,6 +7,38 @@ export const PROGRAMME_TONE = {
   "tinker-master": { fill: "bg-brand text-white", text: "text-white" },
 } as const;
 
+function source(p: NonNullable<Programme["poster"]>) {
+  return { src: withBase(p.src), srcSet: p.small ? `${withBase(p.small)} 480w, ${withBase(p.src)} ${p.width}w` : undefined, width: p.width, height: p.height };
+}
+
+/** Line drawings for the text tile: an LED on a breadboard, and a database with a search. */
+function TileArt({ art }: { art: NonNullable<Programme["art"]> }) {
+  return (
+    <svg viewBox="0 0 240 200" className="mx-auto my-1 w-full max-w-[17rem]" fill="none" stroke="#111111" strokeWidth="6" strokeLinejoin="round" strokeLinecap="round">
+      {art === "led" ? (
+        <>
+          <path d="M20 128h200v56H20z" fill="#fff" />
+          <path d="M40 146h.1M64 146h.1M88 146h.1M112 146h.1M136 146h.1M160 146h.1M184 146h.1M40 166h.1M64 166h.1M88 166h.1M112 166h.1M136 166h.1M160 166h.1M184 166h.1" strokeWidth="8" />
+          <path d="M80 104v42M104 104v42" />
+          <path d="M64 100V66a28 28 0 0 1 56 0v34z" fill="#FF5A36" />
+          <path d="M92 22V8M48 40 36 30M136 40l12-10" />
+          <path d="M160 60h56v44h-56z" fill="#3F408C" />
+          <path d="M178 76h.1M198 76h.1M176 90q12 8 24 0" stroke="#FED700" />
+          <path d="M188 104v42" />
+        </>
+      ) : (
+        <>
+          <path d="M40 46v112c0 14 28 24 62 24s62-10 62-24V46" fill="#fff" />
+          <path d="M40 84c0 14 28 24 62 24s62-10 62-24M40 122c0 14 28 24 62 24s62-10 62-24" />
+          <ellipse cx="102" cy="46" rx="62" ry="24" fill="#6EE7B7" />
+          <circle cx="172" cy="118" r="30" fill="#7CC4FF" />
+          <path d="m194 140 26 28" strokeWidth="12" />
+        </>
+      )}
+    </svg>
+  );
+}
+
 /**
  * One programme from the Tinkering Series archive. Phones: a compact row (small poster beside the title),
  * with the description and facts under View details. From 640px: a poster card. No registration links:
@@ -22,14 +54,15 @@ export function ProgrammeCard({ p }: { p: Programme }) {
         <div className="border-r-[3px] border-ink sm:border-r-0 sm:border-b-[3px]">
           {p.poster ? (
             // Shown whole at its own proportions, never cropped.
-            <div className="grid h-full place-items-center bg-paper sm:aspect-[4/5]">
+            <div className="grid h-full place-items-center bg-paper sm:relative sm:aspect-[4/5]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={withBase(p.poster.src)} width={p.poster.width} height={p.poster.height} alt={`Original poster for ${p.title}`} loading="lazy" decoding="async" className="h-auto max-h-full w-full object-contain sm:h-full" />
+              <img {...source(p.poster)} sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 104px" alt={`Original poster for ${p.title}`} loading="lazy" decoding="async" className="h-auto w-full object-contain sm:absolute sm:inset-0 sm:h-full" />
             </div>
           ) : (
-            <div aria-hidden className={`bg-grid flex h-full min-h-32 flex-col justify-between p-2 sm:aspect-[16/9] sm:min-h-0 sm:p-4 ${tone.fill}`}>
+            <div aria-hidden className={`bg-grid flex h-full min-h-32 flex-col justify-between p-2 sm:aspect-[4/5] sm:min-h-0 sm:p-4 ${tone.fill}`}>
               <span className="tag text-[10px] leading-tight sm:text-[13px]">{cat.name}</span>
-              <span className="h-display text-[1.2rem] leading-none sm:text-[3.6rem]">{p.tile}</span>
+              {p.art && <TileArt art={p.art} />}
+              <span className="h-display text-[1.2rem] leading-none sm:text-[4.4rem]">{p.tile}</span>
             </div>
           )}
         </div>
@@ -62,6 +95,11 @@ export function ProgrammeCard({ p }: { p: Programme }) {
           </span>
         </summary>
         <div className="px-3 pb-3 sm:px-0">
+          {p.poster && (
+            // Phones: the whole poster at a readable size. Not downloaded until the details are opened.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img {...source(p.poster)} sizes="90vw" alt="" loading="lazy" decoding="async" className="mb-3 h-auto w-full border-[3px] border-ink sm:hidden" />
+          )}
           <p className="text-[15px] leading-relaxed text-ink/85 sm:hidden">{p.description}</p>
           <dl className="mt-3 grid gap-1 text-[15px] sm:mt-1">
             {p.details.map((d) => (

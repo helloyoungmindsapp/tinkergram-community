@@ -25,9 +25,11 @@ export type Programme = {
   /** Shown under View details, in this order. */
   details: { label: string; value: string }[];
   /** The original poster in /public/programmes/, with its real pixel size. Without one, a text tile is shown. */
-  poster?: { src: string; width: number; height: number };
+  poster?: { src: string; width: number; height: number; /** Optional copy 480 px wide, for phones. */ small?: string };
   /** One short word for the text tile. */
   tile: string;
+  /** Optional drawing on the text tile. */
+  art?: "led" | "database";
 };
 
 export const PROGRAMME_CATEGORIES: Record<ProgrammeCategory, { name: string; line: string; who: string; description: string }> = {
@@ -62,6 +64,7 @@ export const programmes: Programme[] = [
       { label: "Mode", value: "Online" },
     ],
     tile: "LED",
+    art: "led",
   },
   {
     slug: "build-your-first-database-using-python",
@@ -80,6 +83,7 @@ export const programmes: Programme[] = [
       { label: "Participation", value: "Free" },
     ],
     tile: "DATA",
+    art: "database",
   },
 
   // Tinker Master.
@@ -96,6 +100,7 @@ export const programmes: Programme[] = [
       { label: "Age group", value: "8–15 years" },
       { label: "Mode", value: "Online" },
     ],
+    poster: { src: "/programmes/start-an-instagram-business.webp", small: "/programmes/start-an-instagram-business-480.webp", width: 960, height: 1200 },
     tile: "SELL",
   },
   {
@@ -112,6 +117,7 @@ export const programmes: Programme[] = [
       { label: "Mode", value: "Online" },
       { label: "Level", value: "Beginner-friendly" },
     ],
+    poster: { src: "/programmes/personal-website-with-ai.webp", small: "/programmes/personal-website-with-ai-480.webp", width: 960, height: 1440 },
     tile: "WEB",
   },
   {
@@ -128,6 +134,7 @@ export const programmes: Programme[] = [
       { label: "Mode", value: "Online" },
       { label: "Level", value: "Beginner-friendly" },
     ],
+    poster: { src: "/programmes/solo-podcast.webp", small: "/programmes/solo-podcast-480.webp", width: 960, height: 1200 },
     tile: "TALK",
   },
   {
@@ -144,6 +151,7 @@ export const programmes: Programme[] = [
       { label: "Mode", value: "Online" },
       { label: "Participation", value: "Free" },
     ],
+    poster: { src: "/programmes/marketing-campaign-with-ai.webp", small: "/programmes/marketing-campaign-with-ai-480.webp", width: 960, height: 1200 },
     tile: "BRAND",
   },
   {
@@ -159,6 +167,7 @@ export const programmes: Programme[] = [
       { label: "Level", value: "Beginner-friendly" },
       { label: "Mode", value: "Online" },
     ],
+    poster: { src: "/programmes/tinkercad-3d-workshop.webp", small: "/programmes/tinkercad-3d-workshop-480.webp", width: 960, height: 960 },
     tile: "3D",
   },
   {
@@ -176,6 +185,7 @@ export const programmes: Programme[] = [
       { label: "Duration", value: "1 hour" },
       { label: "Mode", value: "Online" },
     ],
+    poster: { src: "/programmes/gestureplay.webp", small: "/programmes/gestureplay-480.webp", width: 960, height: 1200 },
     tile: "PLAY",
   },
 ];

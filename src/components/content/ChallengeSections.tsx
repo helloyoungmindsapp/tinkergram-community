@@ -2,11 +2,10 @@
 
 import { useNow } from "@/components/content/LiveStatus";
 import { EventCard } from "@/components/content/EventCards";
-import { PopupLink } from "@/components/join/Popups";
-import { Bulb, Calendar, Trophy } from "@/components/ui/glyphs";
+import { Bulb, Trophy } from "@/components/ui/glyphs";
 import { EmptyState, SectionHeading } from "@/components/ui/Section";
 import { siteConfig } from "@/config/site";
-import { challenges, statusAt, type Challenge } from "@/content/challenges";
+import { challenges, newestFirst, statusAt, type Challenge } from "@/content/challenges";
 
 function Tickets({ list, now }: { list: Challenge[]; now: Date }) {
   return (
@@ -25,14 +24,14 @@ export function ChallengeSections({ builtAt }: { builtAt: string }) {
   const now = useNow(builtAt);
   const active = challenges.filter((c) => statusAt(c, now) === "active");
   const upcoming = challenges.filter((c) => statusAt(c, now) === "upcoming");
-  const completed = challenges.filter((c) => statusAt(c, now) === "completed");
+  const completed = challenges.filter((c) => statusAt(c, now) === "completed").sort(newestFirst);
   const instagram = siteConfig.social.instagram;
 
   return (
     <>
       <section aria-labelledby="active" className="bg-grid bg-white">
         <div className="container-page section-y">
-          <SectionHeading id="active" eyebrow={`${active.length} open now`} title="Open challenges" intro="Pick one, or try them all." />
+          <SectionHeading id="active" eyebrow={`${active.length} open now`} title="Active Challenges" intro="Pick one, or try them all." />
           <div className="mt-10 sm:mt-12">
             {active.length ? (
               <Tickets list={active} now={now} />
@@ -49,30 +48,18 @@ export function ChallengeSections({ builtAt }: { builtAt: string }) {
         </div>
       </section>
 
-      <section aria-labelledby="upcoming" className="border-y-[3px] border-ink bg-sky/40">
-        <div className="container-page section-y">
-          <SectionHeading id="upcoming" eyebrow="Next up" title="Coming soon" />
-          <div className="mt-10 sm:mt-12">
-            {upcoming.length ? (
+      {upcoming.length > 0 && (
+        <section aria-labelledby="upcoming" className="border-t-[3px] border-ink bg-sky/40">
+          <div className="container-page section-y">
+            <SectionHeading id="upcoming" eyebrow="Next up" title="Upcoming Challenges" />
+            <div className="mt-8 sm:mt-12">
               <Tickets list={upcoming} now={now} />
-            ) : (
-              <EmptyState icon={<Calendar size={28} />} title="New challenges are being prepared">
-                Follow{" "}
-                <a href={instagram.url} target="_blank" rel="noopener noreferrer" className="link">
-                  {instagram.handle}
-                </a>{" "}
-                on Instagram to see them first, or{" "}
-                <PopupLink kind="membership" href="/register/" className="link">
-                  become a member
-                </PopupLink>{" "}
-                for free.
-              </EmptyState>
-            )}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
-      <section aria-labelledby="completed" className="bg-paper">
+      <section aria-labelledby="completed" className="border-t-[3px] border-ink bg-paper">
         <div className="container-page section-y">
           <SectionHeading id="completed" eyebrow="Archive" title="Past Challenges" intro="Explore the challenges our community has taken on before." />
           <div className="mt-10 sm:mt-12">

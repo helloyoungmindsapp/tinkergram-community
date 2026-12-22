@@ -37,6 +37,7 @@ export function EventArtwork({ artwork: a, eager = false, sizes }: { artwork: No
 export function ChallengeCover({ challenge, eager = false, sizes = "(min-width: 1024px) 640px, 100vw" }: { challenge: Pick<Challenge, "cover" | "image" | "artwork">; eager?: boolean; sizes?: string }) {
   if (challenge.artwork) return <EventArtwork artwork={challenge.artwork} eager={eager} sizes={sizes} />;
   if (challenge.image) return <Photo src={challenge.image} eager={eager} />;
+  if (!challenge.cover) return null;
   const Art = CHALLENGE_ART[challenge.cover];
   return <Art />;
 }

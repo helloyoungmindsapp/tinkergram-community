@@ -12,7 +12,7 @@ const STATUS_TONE: Record<ChallengeStatus, string> = { active: "bg-mint", upcomi
 /**
  * One event (challenge) as a poster card: artwork in a window frame with the live status, the hook,
  * period, prize and deadline, and a link to its own page. Status follows the dates in the visitor's
- * browser, so the card says "Closed" once the deadline passes without a rebuild.
+ * browser, so the card says "Completed" once the deadline passes without a rebuild.
  */
 export function EventCard({ c, now, headingLevel = 3, tilt = 0 }: { c: Challenge; now: Date; headingLevel?: 2 | 3; tilt?: number }) {
   const s = statusAt(c, now);
@@ -31,16 +31,21 @@ export function EventCard({ c, now, headingLevel = 3, tilt = 0 }: { c: Challenge
       style={tilt ? { rotate: `${tilt}deg` } : undefined}
     >
       <div className="flex items-center justify-between gap-3 border-b-[3px] border-ink bg-sun px-3 py-1.5">
-        <span className="tag truncate text-[12px]">{c.slug}.challenge</span>
+        <span className="tag truncate text-[12px]">{c.slug.replace(/-challenge$/, "")}.challenge</span>
         <span className={`tag shrink-0 border-2 border-ink px-2 py-0.5 text-[12px] ${STATUS_TONE[s]}`} aria-live="polite">
           {s === "completed" ? "Completed" : statusLine(c, now)}
         </span>
       </div>
-      <div className={`relative aspect-[16/10] overflow-hidden border-b-[3px] border-ink ${s === "completed" ? "grayscale-[50%]" : ""}`}>
+      <div className={`relative aspect-[16/10] overflow-hidden border-b-[3px] border-ink`}>
         <ChallengeCover challenge={c} sizes="(min-width: 1024px) 600px, 100vw" />
       </div>
       <div className="flex flex-1 flex-col p-4 sm:p-7">
-        {programme && <p className="tag text-brand">{programme}</p>}
+        {(programme || (s === "completed" && c.winner)) && (
+          <p className="tag flex flex-wrap items-center gap-2 text-brand">
+            {programme}
+            {s === "completed" && c.winner && <span className="border-2 border-ink bg-sun px-1.5 py-0.5 text-[11px] text-ink">Winner announced</span>}
+          </p>
+        )}
         <H className="h-display mt-1.5 text-[1.75rem] min-[400px]:text-[2rem] sm:mt-2 sm:text-[2.5rem]">
           <Link href={challengeHref(c.slug)} className="after:absolute after:inset-0 after:content-['']">
             {c.title}

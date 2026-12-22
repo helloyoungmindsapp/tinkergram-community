@@ -42,12 +42,12 @@ export type Challenge = {
   /** Shown first on the homepage. */
   featured?: boolean;
   /** The challenge's own three steps (short labels), shown on the card and page. */
-  steps: [string, string, string];
+  steps?: [string, string, string];
   /** Illustrated cover drawn in code (see components/content/ChallengeCovers.tsx). */
-  cover: "christmas-2050" | "upgrade-2027";
+  cover?: "christmas-2050" | "upgrade-2027";
   /** Optional photo or artwork in /public, e.g. "/images/challenges/christmas-in-2050.jpg". Replaces the illustration. */
   image?: string;
-  accent: "indigo" | "sun";
+  accent?: "indigo" | "sun";
 
   // Optional details: shown only when filled in.
   /** Small line above the title on the challenge page. */
@@ -57,6 +57,10 @@ export type Challenge = {
   /** Welcome paragraph(s). */
   welcome?: string[];
   ageGroup?: string;
+  /** e.g. "Any 3D designing software". */
+  tools?: string;
+  /** How entries were sent, e.g. "Online". */
+  mode?: string;
   difficulty?: "Easy" | "Medium" | "Hard";
   /** The problem or opportunity, in a few sentences. */
   opportunity?: string;
@@ -104,6 +108,23 @@ export type Challenge = {
   registerLabel?: string;
   /** Heading of the final submission section on a timeline challenge page. */
   submitTitle?: string;
+  /** Add this once the winner is announced; it shows only after the deadline. See docs/ADD-A-CHALLENGE.md. */
+  winner?: {
+    /** Default: "And the winner is..." */
+    heading?: string;
+    /**
+     * Only with a parent or guardian's permission. This repository is public: until then leave the name out
+     * here, in comments and in file names, and the page says "A TinkerGram young creator".
+     */
+    name?: string;
+    /** Short congratulations; the first line is larger. */
+    message: string[];
+    /** Announcement poster. It usually shows the student's name and face: same permission as the name. */
+    poster?: { src: string; width: number; height: number; alt: string };
+    /** A picture of the winning creation. */
+    creation?: { title: string; src: string; width: number; height: number; alt: string };
+    idea?: { title: string; problem: string; text: string[] };
+  };
 };
 
 /** Only a Google Forms address is accepted as a challenge's external form. */
@@ -254,6 +275,77 @@ export const challenges: Challenge[] = [
     resourcesUrl: configuredUrl(process.env.CHALLENGE_2027_UPGRADE_URL),
     externalFormUrl: googleFormUrl(OFFICIAL_FORMS["the-2027-upgrade"]),
   },
+  {
+    slug: "mandan-idea-challenge",
+    title: "Mandan Idea Challenge",
+    theme: "Silly ideas",
+    question: "No idea is a bad idea.",
+    intro: "A fun challenge to share silly, unusual and imaginative ideas without the fear of being judged.",
+    welcome: [
+      "A fun creativity challenge encouraging children to think beyond conventional boundaries and share their silly, unusual and imaginative ideas without the fear of being judged.",
+      "The challenge celebrated curiosity, original thinking and the ability to look at everyday problems differently.",
+    ],
+    status: "completed",
+    // Only the day was announced; the time here is used for sorting and is never shown.
+    closes: "2026-10-05T23:59:59+05:30",
+    deadlineLabel: "5 October 2026",
+    mode: "Online",
+    reward: { headline: "Win ₹1,000", text: "₹1,000 for the winner." },
+    artwork: {
+      src: "/events/mandan-idea-challenge-1280.webp",
+      srcSet: "/events/mandan-idea-challenge-640.webp 640w, /events/mandan-idea-challenge-1280.webp 1280w",
+      width: 1280,
+      height: 800,
+      alt: "Mandan Idea Challenge artwork: a smiling light bulb on torn yellow paper, with a prize of 1,000 rupees",
+    },
+    winner: {
+      message: ["Congratulations!"],
+      idea: {
+        title: "The Happy Mistake Exam",
+        problem: "Children are afraid of making mistakes.",
+        text: [
+          "Imagine an exam where students receive marks for giving creatively incorrect answers. The more imaginative and original the answer, the more marks they receive.",
+          "The idea encourages children to think differently and overcome their fear of making mistakes.",
+        ],
+      },
+    },
+  },
+  {
+    slug: "3d-onam-pookkalam",
+    title: "3D Onam Pookkalam Challenge",
+    theme: "3D design",
+    eyebrow: "TinkerGram Build Room",
+    question: "This Onam, don't just celebrate it. Design it.",
+    intro: "Design your own digital 3D Pookkalam using any 3D modelling tool.",
+    welcome: [
+      "A creative challenge that combined Onam traditions with technology, encouraging young innovators to design their own digital 3D Pookkalam using any 3D modelling tool of their choice.",
+    ],
+    status: "completed",
+    closes: "2026-08-26T22:00:00+05:30",
+    deadlineLabel: "26 August 2026, 10\u00a0PM",
+    ageGroup: "8–15 years",
+    tools: "Any 3D designing software",
+    reward: { headline: "Win ₹1,000", text: "₹1,000 for the winner." },
+    artwork: {
+      src: "/events/3d-onam-pookkalam-1100.webp",
+      srcSet: "/events/3d-onam-pookkalam-560.webp 560w, /events/3d-onam-pookkalam-1100.webp 1100w",
+      width: 1100,
+      height: 1100,
+      alt: "3D Onam Pookkalam Challenge poster with a flower carpet made of coloured 3D blocks",
+      fit: "contain",
+      matte: "#fdf1de",
+    },
+    winner: {
+      message: ["Congratulations on your creative 3D Pookkalam design!", "Your creativity made this Onam even more beautiful."],
+      creation: {
+        title: "Winning 3D Pookkalam",
+        src: "/events/3d-onam-pookkalam-winning-design.webp",
+        width: 470,
+        height: 470,
+        alt: "The winning design: a round Pookkalam with red and green petals, an orange ring and a yellow centre",
+      },
+    },
+  },
 ];
 
 export const CHALLENGE_STATUS_LABEL: Record<ChallengeStatus, string> = {
@@ -288,7 +380,6 @@ export function statusLine(c: Challenge, now: Date): string {
     const d = daysUntil(c.closes, now);
     return d <= 1 ? "Last day to enter" : `${d} days left`;
   }
-  if (s === "completed" && c.closes) return `Closed ${formatChallengeDate(c.closes, { day: "numeric", month: "short" })}`;
   return CHALLENGE_STATUS_LABEL[s];
 }
 
@@ -308,9 +399,19 @@ export function entryHref(c: Pick<Challenge, "slug" | "missions">): string {
   return c.missions ? `${challengeHref(c.slug)}#enter` : `${challengeHref(c.slug)}enter/`;
 }
 
+/** A challenge added after it finished: its page tells the story and there is nothing to enter. */
+export function isArchived(c: Challenge): boolean {
+  return c.status === "completed" && !c.missions && !c.timeline;
+}
+
+/** Sort order for past challenges: latest deadline first. */
+export function newestFirst(a: Challenge, b: Challenge): number {
+  return Date.parse(b.closes ?? "2000-01-01") - Date.parse(a.closes ?? "2000-01-01");
+}
+
 /** Challenges that get a /challenges/<slug>/enter/ page. */
 export function entryFormChallenges(): Challenge[] {
-  return challenges.filter((c) => !c.missions);
+  return challenges.filter((c) => !c.missions && !isArchived(c));
 }
 
 export function getChallenge(slug: string): Challenge | undefined {
