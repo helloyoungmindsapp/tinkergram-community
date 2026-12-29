@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ActivitySection } from "@/components/activities/ActivityLists";
 import { EventCards } from "@/components/content/EventCards";
+import { FounderSessions } from "@/components/programmes/FounderSessions";
 import { WeeklyProgrammes } from "@/components/programmes/WeeklyProgrammes";
 import { HappeningCard } from "@/components/content/HappeningCard";
 import { HappeningList } from "@/components/content/HappeningList";
@@ -11,6 +12,7 @@ import { Sticker } from "@/components/ui/Kit";
 import { EmptyState, PageHero, SectionHeading } from "@/components/ui/Section";
 import { siteConfig } from "@/config/site";
 import { challenges } from "@/content/challenges";
+import { founderSessions } from "@/content/founder-sessions";
 import { sortedHappenings, type HappeningCategory } from "@/content/happenings";
 
 export const metadata: Metadata = {
@@ -23,8 +25,7 @@ const CATEGORY_ORDER: HappeningCategory[] = ["workshop", "event", "community", "
 
 export default function WhatsHappeningPage() {
   const builtAt = new Date().toISOString();
-  const all = sortedHappenings().filter((h) => !h.founderFriday);
-  const founder = sortedHappenings().filter((h) => h.founderFriday);
+  const all = sortedHappenings();
   const current = all.filter((h) => h.status !== "past");
   const past = all.filter((h) => h.status === "past");
   const [featured, ...rest] = current;
@@ -102,19 +103,13 @@ export default function WhatsHappeningPage() {
         heading={<SectionHeading id="next-activity" eyebrow="What If Wednesday" title="Coming Next" intro="One wild question. Your imagination." />}
       />
 
-      {/* Founder Friday: its sessions, coming up first. Add one as a happening with founderFriday: true. */}
+      {/* Founder Friday: its sessions, coming up first. Add one in src/content/founder-sessions.ts. */}
       <section aria-labelledby="founder-friday" className="border-t-[3px] border-ink bg-mint section-y">
         <div className="container-page">
           <SectionHeading id="founder-friday" eyebrow="Founder Friday" title="Founder-led sessions" intro="Meet people who build things. Hear how they found a real problem, shaped an idea and started." />
           <div className="mt-8 sm:mt-10">
-            {founder.length > 0 ? (
-              <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {[...founder.filter((h) => h.status !== "past"), ...founder.filter((h) => h.status === "past")].map((h) => (
-                  <li key={h.slug}>
-                    <HappeningCard item={h} />
-                  </li>
-                ))}
-              </ul>
+            {founderSessions.length > 0 ? (
+              <FounderSessions builtAt={builtAt} />
             ) : (
               <EmptyState
                 icon={<Users size={28} />}

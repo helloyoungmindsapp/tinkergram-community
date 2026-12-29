@@ -31,8 +31,6 @@ export type Happening = {
   location?: string;
   /** Optional photo in /public, e.g. "/images/happenings/launch.jpg". Without one, a branded cover is drawn. */
   image?: string;
-  /** A Founder Friday session: listed in that section on What's Happening instead of with the workshops. */
-  founderFriday?: boolean;
   /** Which experience this belongs to (shows it on that experience's page), e.g. "workshops". */
   experience?: ExperienceSlug;
   /** Optional button on the item's page, e.g. to a challenge (internal path) or registration. */
