@@ -23,6 +23,8 @@ export function ProgrammeArchive() {
             key={o.id}
             type="button"
             aria-pressed={show === o.id}
+            data-track="session_category_select"
+            data-session={o.id}
             onClick={() => setShow(o.id)}
             className={`min-h-11 border-[3px] border-ink px-3 font-display text-[14px] font-extrabold sm:px-4 sm:text-[16px] ${show === o.id ? "bg-ink text-sun" : "bg-white text-ink shadow-[3px_3px_0_var(--color-ink)]"}`}
           >
@@ -36,7 +38,9 @@ export function ProgrammeArchive() {
           <h2 id={`${c}-sessions`} className="h-display mt-2 text-[1.9rem] sm:text-[2.8rem]">
             Completed {PROGRAMME_CATEGORIES[c].name} sessions
           </h2>
-          <ul className="mt-5 grid gap-4 sm:mt-8 sm:grid-cols-2 sm:gap-7 lg:grid-cols-3">
+          <p className="mt-2 max-w-2xl text-[16px] font-semibold sm:text-[17px]">{PROGRAMME_CATEGORIES[c].description}</p>
+          {/* items-start: opening one card never stretches the card beside it. */}
+          <ul className="mt-5 grid items-start gap-4 sm:mt-8 sm:gap-5 md:grid-cols-2 xl:grid-cols-3">
             {done(c).map((p) => (
               <li key={p.slug} className="min-w-0">
                 <ProgrammeCard p={p} />

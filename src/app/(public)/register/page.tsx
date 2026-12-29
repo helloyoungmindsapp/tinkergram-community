@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ANALYTICS_ENABLED } from "@/lib/analytics";
 import Link from "next/link";
 import { AsideCard, FormPage } from "@/components/join/FormPage";
 import { StandaloneMembershipForm } from "@/components/join/StandaloneForms";
@@ -62,7 +63,7 @@ export default function RegisterPage() {
               {[
                 "No school name, home address or ID is asked for.",
                 "No accounts or passwords for students.",
-                "No advertising, tracking or analytics.",
+                ANALYTICS_ENABLED ? "No advertising. Visits are counted only if you allow it." : "No advertising, tracking or analytics.",
                 "You can see, correct or erase the details at any time.",
               ].map((t) => (
                 <li key={t} className="flex gap-2.5">

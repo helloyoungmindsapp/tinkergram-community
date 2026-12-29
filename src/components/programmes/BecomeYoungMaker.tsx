@@ -15,6 +15,7 @@ export function BecomeYoungMaker() {
           Have a skill, project or something interesting to share? Host your own session and help other students learn.
         </p>
       </div>
+      <div data-track="young_maker_apply_click" data-cta="Become a Young Maker" data-session="young-makers" className="contents">
       <RegisterButton
         url={YOUNG_MAKER_FORM_URL}
         programme="the Young Maker application"
@@ -34,6 +35,7 @@ export function BecomeYoungMaker() {
         Become a Young Maker
         <ArrowRight size={19} />
       </RegisterButton>
+      </div>
     </div>
   );
 }

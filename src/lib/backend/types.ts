@@ -55,7 +55,29 @@ export type IdeaInput = SubmissionMeta & {
   guardianConsent: boolean;
 };
 
+/** An idea for an activity such as What If Wednesday (apps-script/Activities.js). */
+export type ActivityInput = SubmissionMeta & {
+  activityId: string;
+  studentName: string;
+  age: string;
+  /** What the student ticked. Never treated as proof: only `member` is checked. */
+  isMember: boolean | null;
+  /** Set when the backend has confirmed the membership; it checks again on submission. */
+  member?: MemberIdentity;
+  /** Left out only when the backend found the parent's consent confirmed on the membership record. */
+  contact?: { countryCode: string; phone: string; guardianConsent: boolean };
+  ideaTitle: string;
+  ideaDescription: string;
+};
+type Failure = Extract<SubmitResult, { ok: false }>;
+/** `member`: the backend confirmed the membership. */
+export type ActivityResult = { ok: true; reference: string; member: boolean } | Failure;
+export type ActivityMemberResult = { ok: true; consentVerified: boolean } | Failure;
+
 export interface SubmissionBackend {
+  submitActivity(input: ActivityInput, file: File | null): Promise<ActivityResult>;
+  /** Is this a member, and is the parent's consent confirmed? Two yes/no answers, nothing else. */
+  checkActivityMember(input: VerifyInput): Promise<ActivityMemberResult>;
   submitMembership(input: MembershipInput): Promise<SubmitResult>;
   /**
    * Contract 1 sends at most one file (files[0]). Contract 2 sends every file in order; for a mission

@@ -3,98 +3,88 @@
 import Link from "next/link";
 import { ChallengeCover } from "@/components/content/Covers";
 import { useNow } from "@/components/content/LiveStatus";
-import { RegisterButton } from "@/components/membership/RegisterButton";
 import { ArrowRight } from "@/components/ui/glyphs";
 import { challengeHref, formatChallengeDate, statusAt, statusLine, type Challenge, type ChallengeStatus } from "@/content/challenges";
 
 const STATUS_TONE: Record<ChallengeStatus, string> = { active: "bg-mint", upcoming: "bg-sky", completed: "bg-closed" };
 
+/** The deadline on a card: the date in India, day first with the year, then the time as announced ("..., 11:00 PM IST"). */
+function cardDeadline(c: Challenge): string | undefined {
+  const time = c.deadlineLabel?.match(/, (\d{1,2}:\d{2} [AP]M IST)$/)?.[1];
+  return c.closes && time ? `${formatChallengeDate(c.closes)}, ${time}` : c.deadlineLabel;
+}
+
+/** The illustrations drawn in code have this shape. */
+const COVER_RATIO = 400 / 240;
+
 /**
- * One event (challenge) as a poster card: artwork in a window frame with the live status, the hook,
- * period, prize and deadline, and a link to its own page. Status follows the dates in the visitor's
- * browser, so the card says "Completed" once the deadline passes without a rebuild.
+ * One challenge as a compact card: category and status, the whole poster in a small fixed-height frame (never cropped
+ * or stretched), title, short description, prize and deadline. Everything else, the full-size poster and registration
+ * are on the challenge's own page. Status follows the dates in the visitor's browser, so the card says "Completed"
+ * once the deadline passes without a rebuild.
  */
-export function EventCard({ c, now, headingLevel = 3, tilt = 0 }: { c: Challenge; now: Date; headingLevel?: 2 | 3; tilt?: number }) {
+export function EventCard({ c, now, headingLevel = 3 }: { c: Challenge; now: Date; headingLevel?: 2 | 3 }) {
   const s = statusAt(c, now);
   const H = `h${headingLevel}` as "h2" | "h3";
-  const programme = c.programme ?? c.eyebrow;
-  const register = s === "active" ? c.externalFormUrl : null;
-  const period = c.periodLabel ?? (c.opens && c.closes ? `${formatChallengeDate(c.opens, { day: "numeric", month: "short" })} – ${formatChallengeDate(c.closes, { day: "numeric", month: "short" })}` : null);
+  const category = (c.programme ?? c.eyebrow ?? c.theme).replace(/^TinkerGram[\s|]+/, "");
+  const ratio = c.artwork ? c.artwork.width / c.artwork.height : COVER_RATIO;
+  const deadline = cardDeadline(c);
   const facts = [
-    period && { k: "Challenge period", short: "Period", v: period },
     c.reward && { k: "Prize", v: c.reward.headline.replace(/^Win\s+/i, "") },
-    c.deadlineLabel && { k: "Deadline", v: c.deadlineLabel },
-  ].filter(Boolean) as { k: string; short?: string; v: string }[];
+    deadline && { k: "Deadline", v: deadline },
+  ].filter(Boolean) as { k: string; v: string }[];
   return (
-    <article
-      className="group relative flex h-full flex-col border-[3px] border-ink bg-white shadow-[5px_5px_0_var(--color-ink)] lg:shadow-[8px_8px_0_var(--color-ink)]"
-      style={tilt ? { rotate: `${tilt}deg` } : undefined}
-    >
+    <article className="group relative flex h-full flex-col border-[3px] border-ink bg-white shadow-[5px_5px_0_var(--color-ink)]">
       <div className="flex items-center justify-between gap-3 border-b-[3px] border-ink bg-sun px-3 py-1.5">
-        <span className="tag truncate text-[12px]">{c.slug.replace(/-challenge$/, "")}.challenge</span>
+        <span className="tag truncate text-[12px]">{category}</span>
         <span className={`tag shrink-0 border-2 border-ink px-2 py-0.5 text-[12px] ${STATUS_TONE[s]}`} aria-live="polite">
           {s === "completed" ? "Completed" : statusLine(c, now)}
         </span>
       </div>
-      <div className={`relative aspect-[16/10] overflow-hidden border-b-[3px] border-ink`}>
-        <ChallengeCover challenge={c} sizes="(min-width: 1024px) 600px, 100vw" />
+      {/* Same frame on every card; --poster is the tallest a poster gets, and its width follows its own shape. */}
+      <div data-poster className="bg-dots grid h-[158px] place-items-center border-b-[3px] border-ink bg-paper px-4 [--poster:134px] sm:h-[210px] sm:[--poster:182px] lg:h-[252px] lg:[--poster:220px]">
+        <div className="overflow-hidden outline-2 outline-ink" style={{ width: `min(100%, calc(var(--poster) * ${ratio.toFixed(4)}))`, aspectRatio: ratio }}>
+          <ChallengeCover challenge={c} sizes="(min-width: 640px) 360px, 240px" />
+        </div>
       </div>
-      <div className="flex flex-1 flex-col p-4 sm:p-7">
-        {(programme || (s === "completed" && c.winner)) && (
-          <p className="tag flex flex-wrap items-center gap-2 text-brand">
-            {programme}
-            {s === "completed" && c.winner && <span className="border-2 border-ink bg-sun px-1.5 py-0.5 text-[11px] text-ink">Winner announced</span>}
-          </p>
-        )}
-        <H className="h-display mt-1.5 text-[1.75rem] min-[400px]:text-[2rem] sm:mt-2 sm:text-[2.5rem]">
+      <div className="flex flex-1 flex-col p-4 sm:p-5">
+        <H className="h-display text-[1.45rem] sm:text-[1.6rem]">
           <Link href={challengeHref(c.slug)} className="after:absolute after:inset-0 after:content-['']">
             {c.title}
           </Link>
         </H>
-        {c.slug === "the-2027-upgrade" && c.question && <p className="mt-1.5 text-[17px] leading-snug font-extrabold sm:mt-2 sm:text-[18px]">{c.question}</p>}
-        <p className="mt-1.5 text-[15px] leading-relaxed text-ink/85 sm:mt-2 sm:text-[16px]">{c.intro}</p>
-        {facts.length > 0 && (
-          <dl className="mt-4 grid grid-cols-1 border-[3px] border-ink min-[420px]:grid-cols-3 sm:mt-5">
-            {facts.map((f) => (
-              // One line per fact on narrow phones; three columns from 420px.
-              <div key={f.k} className="flex items-baseline justify-between gap-3 border-b-2 border-ink px-3 py-1.5 last:border-b-0 min-[420px]:block min-[420px]:border-r-[3px] min-[420px]:border-b-0 min-[420px]:py-2.5 min-[420px]:last:border-r-0">
-                <dt className="tag shrink-0 text-[11px] text-ink/70">
-                  {f.short ? (
-                    <>
-                      <span className="min-[420px]:hidden">{f.short}</span>
-                      <span className="hidden min-[420px]:inline">{f.k}</span>
-                    </>
-                  ) : (
-                    f.k
-                  )}
-                </dt>
-                <dd className={`text-right font-display text-[14px] leading-tight font-extrabold min-[420px]:mt-0.5 min-[420px]:text-left min-[420px]:text-[15px] ${f.k === "Prize" ? "inline-block bg-sun px-1" : ""}`}>{f.v}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
-        <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-4 sm:pt-6">
-          {register ? (
-            <>
-              {/* Above the card's stretched link, so it opens the registration instead of the page. */}
-              <RegisterButton url={register} programme={c.title} className="btn-primary relative z-10 px-6 py-3 text-[16px] uppercase">
-                Register now
-                <ArrowRight size={18} />
-              </RegisterButton>
-              <span aria-hidden className="inline-flex min-h-11 items-center gap-1.5 font-display text-[15px] font-extrabold uppercase underline decoration-[3px] underline-offset-4">
-                Explore challenge
-                <ArrowRight size={16} />
-              </span>
-            </>
-          ) : (
-            <span aria-hidden className="btn-primary px-6 py-3 text-[16px] uppercase">
-              {s === "completed" ? "View challenge" : "Explore challenge"}
-              <ArrowRight size={18} />
-            </span>
+        <p className="mt-2 line-clamp-3 text-[15px] leading-relaxed text-ink/85">{c.intro}</p>
+        <div className="mt-auto pt-4">
+          {facts.length > 0 && (
+            <dl className="border-t-2 border-ink">
+              {facts.map((f) => (
+                <div key={f.k} className="flex items-baseline justify-between gap-3 border-b-2 border-ink py-1.5">
+                  <dt className="tag shrink-0 text-[11px] text-ink/70">{f.k}</dt>
+                  <dd className={`text-right font-display text-[14px] leading-tight font-extrabold ${f.k === "Prize" ? "bg-sun px-1" : ""}`}>{f.v}</dd>
+                </div>
+              ))}
+            </dl>
           )}
+          <span aria-hidden className="btn-primary mt-4 w-full justify-center px-5 py-2.5 text-[15px] uppercase">
+            View challenge
+            <ArrowRight size={17} />
+          </span>
         </div>
       </div>
     </article>
+  );
+}
+
+/** The one grid for challenge cards: one column on phones, two on tablets, three on desktops, equal heights in a row. */
+export function ChallengeGrid({ list, now, headingLevel = 3 }: { list: Challenge[]; now: Date; headingLevel?: 2 | 3 }) {
+  return (
+    <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
+      {list.map((c) => (
+        <li key={c.slug} className="min-w-0">
+          <EventCard c={c} now={now} headingLevel={headingLevel} />
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -116,25 +106,5 @@ export function EventCards({ challenges, builtAt, headingLevel = 3 }: { challeng
         </p>
       </div>
     );
-  return (
-    <ul className="grid gap-8 lg:grid-cols-2 lg:gap-10">
-      {list.map((c, i) => (
-        <li key={c.slug} className="min-w-0">
-          <EventCard c={c} now={now} headingLevel={headingLevel} tilt={i % 2 ? 0.6 : -0.6} />
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/** "2 open now" for the challenges poster, by the visitor's clock. */
-export function OpenCount({ challenges, builtAt }: { challenges: Challenge[]; builtAt: string }) {
-  const now = useNow(builtAt);
-  const open = challenges.filter((c) => statusAt(c, now) === "active").length;
-  const soon = challenges.filter((c) => statusAt(c, now) === "upcoming").length;
-  return (
-    <span aria-live="polite">
-      {open ? `${open} open now` : soon ? `${soon} coming soon` : "New ones soon"}
-    </span>
-  );
+  return <ChallengeGrid list={list} now={now} headingLevel={headingLevel} />;
 }

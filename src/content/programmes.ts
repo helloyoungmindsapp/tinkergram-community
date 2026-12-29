@@ -32,18 +32,37 @@ export type Programme = {
   art?: "led" | "database";
 };
 
-export const PROGRAMME_CATEGORIES: Record<ProgrammeCategory, { name: string; line: string; who: string; description: string }> = {
+/**
+ * The official Tinkering Series logo for the page heading: the supplied transparent file, only trimmed of its empty
+ * margins. Never redraw it, and don't use the blue promotional graphic here.
+ */
+export const TINKERING_LOGO = { src: "/brand/tinkering-series-logo.webp", width: 1286, height: 545 };
+
+/** Tech Tuesday is the weekly programme. Its two formats; the Tinkering Series then has the two categories below. */
+export const TECH_TUESDAY = {
+  name: "Tech Tuesday",
+  line: "Our weekly technology programme, in two formats.",
+  formats: {
+    sessions: { name: "Tech Sessions", description: "Technology-focused learning sessions that introduce new technologies, tools and practical skills. Led by students, mentors or experts." },
+    tinkering: { name: "Tinkering Series", description: "Hands-on sessions for building, experimenting and practical projects." },
+  },
+} as const;
+
+/** `name` is the category; `badge` labels one session. */
+export const PROGRAMME_CATEGORIES: Record<ProgrammeCategory, { name: string; badge: string; line: string; who: string; description: string }> = {
   "young-makers": {
     name: "Young Makers",
+    badge: "Young Makers",
     line: "By students. For students.",
     who: "Student-led sessions",
-    description: "TinkerGram community members share what they know, show their projects and help other students learn something new.",
+    description: "Students share their skills, projects and knowledge with other students.",
   },
   "tinker-master": {
-    name: "Tinker Master",
+    name: "Tinker Masters",
+    badge: "Tinker Master",
     line: "Learn from people who create.",
     who: "Mentor and expert-led sessions",
-    description: "Mentors and experts introduce students to new tools, technologies, creative experiences and practical skills.",
+    description: "Mentors and experts teach practical skills, technologies and tools.",
   },
 };
 
@@ -88,7 +107,7 @@ export const programmes: Programme[] = [
     art: "database",
   },
 
-  // Tinker Master.
+  // Tinker Masters.
   {
     slug: "start-an-instagram-business",
     title: "Start an Instagram Business",

@@ -48,6 +48,8 @@ jobs:
           # Leave unset until the backend update v1-2026-12-19-intl-phone is live; then "1" makes the guardian
           # email optional. See src/config/flags.ts.
           NEXT_PUBLIC_BACKEND_UPDATED: ${{ vars.BACKEND_UPDATED }}
+          # TinkerGram's own Google Tag Manager container (GTM-...). Unset: no analytics at all. See docs/ANALYTICS.md.
+          NEXT_PUBLIC_GTM_ID: ${{ vars.GTM_ID }}
           CHALLENGE_CHRISTMAS_2050_URL: ${{ vars.CHALLENGE_CHRISTMAS_2050_URL }}
           CHALLENGE_2027_UPGRADE_URL: ${{ vars.CHALLENGE_2027_UPGRADE_URL }}
 

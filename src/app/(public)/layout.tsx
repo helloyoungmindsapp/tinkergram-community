@@ -1,3 +1,4 @@
+import { Analytics } from "@/components/analytics/Analytics";
 import { PopupProvider } from "@/components/join/Popups";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
@@ -15,6 +16,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
         </main>
         <SiteFooter />
       </div>
+      <Analytics />
     </PopupProvider>
   );
 }

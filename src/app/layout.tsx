@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Nunito } from "next/font/google";
 import { siteConfig } from "@/config/site";
+import { ANALYTICS_ENABLED } from "@/lib/analytics";
 import { APPS_SCRIPT_URL } from "@/lib/backend/apps-script";
 import "./globals.css";
 
@@ -37,13 +38,16 @@ const ORGANISATION = {
  * (Production builds only: `next dev` needs eval for hot reload.)
  */
 const backendOrigin = APPS_SCRIPT_URL.startsWith("http://localhost") ? ` ${new URL(APPS_SCRIPT_URL).origin}` : "";
+// Google Tag Manager and Analytics are allowed only in a build that uses them (docs/ANALYTICS.md).
+const gtm = ANALYTICS_ENABLED ? " https://www.googletagmanager.com" : "";
+const ga = ANALYTICS_ENABLED ? " https://*.google-analytics.com https://*.analytics.google.com" : "";
 const CSP = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
+  `script-src 'self' 'unsafe-inline'${gtm}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  `img-src 'self' data: blob:${gtm}${ga}`,
   "font-src 'self'",
-  `connect-src 'self' https://script.google.com https://script.googleusercontent.com${backendOrigin}`,
+  `connect-src 'self' https://script.google.com https://script.googleusercontent.com${backendOrigin}${gtm}${ga}`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

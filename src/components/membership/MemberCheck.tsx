@@ -4,6 +4,7 @@ import { siteConfig } from "@/config/site";
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { MembershipForm } from "@/components/forms/MembershipForm";
 import { Alert, PhoneField, SubmitButton, TextField } from "@/components/forms/fields";
+import { StepHeading } from "@/components/ui/Modal";
 import { focusFirstError, Honeypot } from "@/components/forms/form-parts";
 import { backend, type MemberIdentity } from "@/lib/backend";
 import { verifyErrors } from "@/lib/validation";
@@ -34,8 +35,9 @@ export function MemberCheck({
         {/* Hidden once registered, so the new Member ID and "Continue" are the first thing on a phone. */}
         <div className="grid gap-6 group-has-[[data-success]]:hidden">
           <BackButton onClick={() => setMode("choose")} />
+          <StepHeading title="Become a Member" description="Free to join. A parent or guardian registers the student." />
           <div className="border-[3px] border-ink bg-sun-soft px-4 py-3 text-[16px] font-semibold">
-            Register once, for free. Then you&apos;ll come straight back to {programme}.
+            After you join, you&apos;ll come straight back to {programme}.
           </div>
         </div>
         <MembershipForm
@@ -57,12 +59,10 @@ export function MemberCheck({
 
   return (
     <div className="grid gap-5">
-      <p className="text-[17px] leading-relaxed font-semibold first-letter:uppercase">
-        {programme} is for TinkerGram members. Membership is free. Are you a member already?
-      </p>
+      <h3 className="h-display text-[1.6rem] sm:text-[1.9rem]">Are you already a TinkerGram member?</h3>
       <div className="grid gap-4 sm:grid-cols-2">
-        <ChoiceButton tone="bg-white" title="I'm a member" text="Use your Member ID and the parent or guardian's mobile number." onClick={() => setMode("verify")} />
-        <ChoiceButton tone="bg-sun" title="Become a member" text="Free. About 2 minutes. A parent or guardian signs you up." onClick={() => setMode("register")} />
+        <ChoiceButton tone="bg-white" title="Yes, I'm a member" text="Use your Member ID and the parent or guardian's mobile number." onClick={() => setMode("verify")} />
+        <ChoiceButton tone="bg-sun" title="Not yet" text="Become a member first. It's free, takes about 2 minutes, and a parent or guardian signs you up." onClick={() => setMode("register")} />
       </div>
     </div>
   );
@@ -75,7 +75,7 @@ function ChoiceButton({ tone, title, text, onClick }: { tone: string; title: str
       onClick={onClick}
       className={`${tone} grid gap-1.5 border-[3px] border-ink p-4 text-left shadow-[4px_4px_0_var(--color-ink)] transition-transform hover:-translate-y-0.5 focus-visible:-translate-y-0.5`}
     >
-      <span className="h-display text-[1.45rem]">{title} →</span>
+      <span className="h-display text-[1.45rem] sm:text-[1.3rem]">{title} →</span>
       <span className="text-[15px] leading-snug text-ink/85">{text}</span>
     </button>
   );

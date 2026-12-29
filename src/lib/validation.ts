@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { BACKEND_UPDATED, FORM_CONTRACT } from "@/config/flags";
 import { IDEA_DESCRIPTION, IDEA_TITLE_MAX } from "@/config/ideas";
+import type { ActivityInput } from "@/lib/backend";
 import { CALLING_CODES, PARENT_EXPECTATIONS_MAX, STATE_OPTIONS, STUDENT_AGE } from "@/config/membership";
 
 /**
@@ -161,6 +162,27 @@ export function verifyErrors(input: { memberId: string; countryCode: string; pho
   const phone = normalisePhone(input.countryCode, input.phone, input.phoneCheck);
   if (!phone.ok) fields.phone = input.phone.trim() ? phone.message : "Please enter the mobile number used to register.";
   return { fields, contact: phone.ok ? phone.e164 : "" };
+}
+
+const activitySchema = z.object({
+  studentName: ideaFields.studentName,
+  age: ageSchema,
+  isMember: z.boolean({ error: "Please choose Yes or Not yet." }),
+  ideaTitle: freeText(IDEA_TITLE_MAX, `Please keep the name under ${IDEA_TITLE_MAX} characters.`).pipe(z.string().min(3, "Please give your idea a name.")),
+  ideaDescription: ideaFields.ideaDescription,
+});
+
+/** Activity form: what is wrong, by field. Contact and consent are checked unless the backend already has them. */
+export function activityErrors(input: ActivityInput, phoneCheck: string): Record<string, string> {
+  const res = activitySchema.safeParse(input);
+  const fields = res.success ? {} : fieldErrors(res.error);
+  if (!input.age.trim()) fields.age = "Please enter the student's age.";
+  if (input.contact) {
+    const phone = normalisePhone(input.contact.countryCode, input.contact.phone, phoneCheck);
+    if (!phone.ok) fields.phone = input.contact.phone.trim() ? phone.message : "Please enter your parent or guardian's WhatsApp number.";
+    if (!input.contact.guardianConsent) fields.guardianConsent = "Please confirm that your parent or guardian has agreed to you sharing this idea.";
+  }
+  return fields;
 }
 
 export type IdeaData = z.output<typeof ideaEmailSchema> | z.output<typeof ideaPhoneSchema>;

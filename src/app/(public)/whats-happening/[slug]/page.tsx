@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ActivityPage } from "@/components/activities/ActivityPage";
 import { HappeningCard } from "@/components/content/HappeningCard";
 import { HappeningCover } from "@/components/content/Covers";
 import { ShareBar } from "@/components/content/ShareBar";
 import { StatusBadge, happeningTone } from "@/components/content/StatusBadge";
 import { ArrowLeft, ArrowRight } from "@/components/ui/glyphs";
 import { Edge, Sticker, Tag, Window } from "@/components/ui/Kit";
+import { activities, activityHref, getActivity } from "@/content/activities";
 import {
   CATEGORY_LABEL,
   HAPPENING_STATUS_LABEL,
@@ -20,13 +22,21 @@ import {
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  const list = publishedHappenings();
-  // Static export needs at least one page. With nothing published yet, this placeholder renders the 404 page.
-  return list.length ? list.map((h) => ({ slug: h.slug })) : [{ slug: "_" }];
+  return [...activities, ...publishedHappenings()].map((x) => ({ slug: x.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const h = getHappening((await params).slug);
+  const { slug } = await params;
+  const a = getActivity(slug);
+  if (a) {
+    return {
+      title: `${a.title} · ${a.category} ${a.edition}`,
+      description: a.summary,
+      alternates: { canonical: activityHref(slug) },
+      openGraph: { title: a.title, description: a.summary, url: activityHref(slug), type: "article", ...(a.artwork && { images: [{ url: a.artwork.src, alt: a.artwork.alt }] }) },
+    };
+  }
+  const h = getHappening(slug);
   if (!h) return {};
   return {
     title: h.title,
@@ -37,7 +47,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 export default async function HappeningPage({ params }: { params: Promise<{ slug: string }> }) {
-  const h = getHappening((await params).slug);
+  const { slug } = await params;
+  const activity = getActivity(slug);
+  if (activity) return <ActivityPage activity={activity} builtAt={new Date().toISOString()} />;
+  const h = getHappening(slug);
   if (!h) notFound();
   const more = sortedHappenings().filter((o) => o.slug !== h.slug).slice(0, 3);
   const internal = h.action?.href.startsWith("/");

@@ -3,8 +3,13 @@
 import { useEffect, useId, useMemo, useRef, useState, type DragEvent } from "react";
 import { ACCEPT_ATTRIBUTE, ALLOWED_UPLOADS, IMAGE_EXTENSIONS, MAX_UPLOAD_BYTES, fileExtension, formatBytes } from "@/config/ideas";
 
+/** "drawing": JPG, PNG or PDF only (activities). */
+type Allow = "all" | "drawing";
+const DRAWING = ["jpg", "jpeg", "png", "pdf"];
+
 /** Quick check in the browser for instant feedback; the backend re-checks the actual file contents. */
-export function clientFileProblem(file: File): string | null {
+export function clientFileProblem(file: File, allow: Allow = "all"): string | null {
+  if (allow === "drawing" && !DRAWING.includes(fileExtension(file.name))) return "Please upload a JPG or PNG image, or a PDF.";
   if (!(fileExtension(file.name) in ALLOWED_UPLOADS)) return "Please choose a JPG, PNG or WEBP image, a PDF or a Word (DOCX) document.";
   if (file.size === 0) return "That file is empty. Please choose another one.";
   if (file.size > MAX_UPLOAD_BYTES) return `That file is ${formatBytes(file.size)}. The limit is ${formatBytes(MAX_UPLOAD_BYTES)}.`;
@@ -23,6 +28,7 @@ export function FileField({
   label = "Upload your idea",
   optional = true,
   hint,
+  allow = "all",
 }: {
   file: File | null;
   onChange: (file: File | null, problem: string | null) => void;
@@ -32,6 +38,7 @@ export function FileField({
   label?: React.ReactNode;
   optional?: boolean;
   hint?: React.ReactNode;
+  allow?: Allow;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const id = useId();
@@ -47,7 +54,7 @@ export function FileField({
     const picked = list?.[0] ?? null;
     if (inputRef.current) inputRef.current.value = ""; // allow picking the same file again
     if (!picked) return;
-    const problem = clientFileProblem(picked);
+    const problem = clientFileProblem(picked, allow);
     onChange(problem ? null : picked, problem);
   }
 
@@ -77,7 +84,7 @@ export function FileField({
         ref={inputRef}
         id={id}
         type="file"
-        accept={ACCEPT_ATTRIBUTE}
+        accept={allow === "drawing" ? ".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" : ACCEPT_ATTRIBUTE}
         className="sr-only"
         tabIndex={-1}
         aria-hidden
@@ -133,7 +140,7 @@ export function FileField({
         </button>
       )}
       <p id={`${id}-hint`} className="field-hint">
-        {hint ?? <>A drawing, photo or document: JPG, PNG, WEBP, PDF or Word (DOCX), up to {formatBytes(MAX_UPLOAD_BYTES)}. One file.</>}
+        {hint ?? (allow === "drawing" ? <>JPG, PNG or PDF, up to 10 MB. One file.</> : <>A drawing, photo or document: JPG, PNG, WEBP, PDF or Word (DOCX), up to {formatBytes(MAX_UPLOAD_BYTES)}. One file.</>)}
       </p>
       {error && (
         <p id={`${id}-error`} className="field-error" role="alert">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 const FOCUSABLE = [
@@ -17,6 +17,29 @@ const FOCUSABLE = [
 /** Id of the element wrapping the whole page; made inert while a modal is open. */
 export const PAGE_ROOT_ID = "page-root";
 
+type Heading = { title: string; description?: string };
+const HeadingContext = createContext<((h: Heading | null) => void) | null>(null);
+
+/**
+ * Shows this step's own title at the top of the popup it is in, for as long as it is on screen; the popup's
+ * usual title then returns. Outside a popup (the full-page forms) it is an ordinary heading.
+ */
+export function StepHeading({ title, description }: Heading) {
+  const set = useContext(HeadingContext);
+  useEffect(() => {
+    if (!set) return;
+    set({ title, description });
+    return () => set(null);
+  }, [set, title, description]);
+  if (set) return null;
+  return (
+    <div>
+      <h2 className="h-display text-[1.9rem] sm:text-[2.4rem]">{title}</h2>
+      {description && <p className="mt-2 text-[16px] leading-relaxed font-semibold text-ink/85">{description}</p>}
+    </div>
+  );
+}
+
 /**
  * Accessible modal dialog.
  * - role="dialog" + aria-modal, labelled by its title
@@ -27,8 +50,8 @@ export const PAGE_ROOT_ID = "page-root";
 export function Modal({
   open,
   onClose,
-  title,
-  description,
+  title: ownTitle,
+  description: ownDescription,
   children,
 }: {
   open: boolean;
@@ -39,6 +62,9 @@ export function Modal({
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
+  const [step, setStep] = useState<Heading | null>(null);
+  const title = step ? step.title : ownTitle;
+  const description = step ? step.description : ownDescription;
   const titleId = useId();
   const descId = useId();
 
@@ -128,7 +154,9 @@ export function Modal({
             </svg>
           </button>
         </div>
-        <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-7 sm:px-9">{children}</div>
+        <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-7 sm:px-9">
+          <HeadingContext.Provider value={setStep}>{children}</HeadingContext.Provider>
+        </div>
       </div>
     </div>,
     document.body,

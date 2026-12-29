@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import { BACKEND_UPDATED } from "@/config/flags";
 import { INDIAN_STATES, OUTSIDE_INDIA, PARENT_EXPECTATIONS_MAX, STUDENT_AGE } from "@/config/membership";
 import { backend, type MembershipInput } from "@/lib/backend";
+import { track } from "@/lib/analytics";
 import { fieldErrors, membershipSchema } from "@/lib/validation";
 import { Alert, PhoneField, SubmitButton, TextField } from "./fields";
 import { ErrorSummary } from "./ErrorSummary";
@@ -40,6 +41,7 @@ export function MembershipForm({
 }) {
   const formRef = useRef<HTMLFormElement>(null);
   const meta = useSubmissionMeta();
+  const started = useRef(false);
   const [pending, setPending] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -86,6 +88,7 @@ export function MembershipForm({
     const res = await backend.submitMembership(input);
     setPending(false);
     if (res.ok) {
+      track("membership_registration_success", { form_type: "membership", submission_status: "stored" });
       setPhoneE164(local.data.phoneE164);
       setReference(res.reference);
       return;
@@ -113,7 +116,19 @@ export function MembershipForm({
   }
 
   return (
-    <form ref={formRef} method="post" onSubmit={onSubmit} noValidate className="relative grid gap-8" aria-busy={pending}>
+    <form
+      ref={formRef}
+      method="post"
+      onSubmit={onSubmit}
+      onInput={() => {
+        if (started.current) return;
+        started.current = true;
+        track("membership_form_start", { form_type: "membership" });
+      }}
+      noValidate
+      className="relative grid gap-8"
+      aria-busy={pending}
+    >
       <Honeypot />
       {formError &&
         (Object.keys(errors).length ? (

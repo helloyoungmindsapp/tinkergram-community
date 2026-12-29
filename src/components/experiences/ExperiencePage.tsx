@@ -160,7 +160,10 @@ export function ExperiencePage({ slug }: { slug: ExperienceSlug }) {
                   <span aria-hidden className="w-20 shrink-0">
                     <ExperienceArt slug={o.slug} className="h-auto w-full" />
                   </span>
-                  <span className={`h-display flex-1 text-lg leading-tight ${SURFACE[o.slug].ink}`}>{o.name}</span>
+                  <span className={`h-display flex-1 text-lg leading-tight ${SURFACE[o.slug].ink}`}>
+                    {o.slug === "tinkering-series" && <span className="tag block text-[11px]">Tech Tuesday</span>}
+                    {o.name}
+                  </span>
                   <ArrowRight size={18} className={`shrink-0 transition-transform group-hover:translate-x-1 ${SURFACE[o.slug].ink}`} />
                 </Link>
               </li>

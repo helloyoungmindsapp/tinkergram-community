@@ -22,13 +22,19 @@ export function IntlPhoneInput({
   invalid,
   labelledBy,
   describedBy,
+  names,
+  required = true,
 }: {
   id: string;
   autoComplete?: string;
   invalid?: boolean;
   labelledBy: string;
   describedBy?: string;
+  /** For a second phone field in the same form: "member" → memberCountryCode, memberPhone, memberPhoneCheck. */
+  names?: string;
+  required?: boolean;
 }) {
+  const field = (n: string) => (names ? names + n[0].toUpperCase() + n.slice(1) : n);
   const inputRef = useRef<HTMLInputElement>(null);
   const itiRef = useRef<Iti | null>(null);
   const [code, setCode] = useState("+91");
@@ -99,11 +105,11 @@ export function IntlPhoneInput({
       <input
         ref={inputRef}
         id={id}
-        data-field="phone"
+        data-field={field("phone")}
         type="tel"
         autoComplete={autoComplete}
         inputMode="tel"
-        required
+        required={required}
         maxLength={24}
         placeholder="98765 43210"
         className="input w-full"
@@ -113,9 +119,9 @@ export function IntlPhoneInput({
         onInput={sync}
       />
       </div>
-      <input type="hidden" name="countryCode" value={code} />
-      <input type="hidden" name="phone" value={national} />
-      <input type="hidden" name="phoneCheck" value={check} />
+      <input type="hidden" name={field("countryCode")} value={code} />
+      <input type="hidden" name={field("phone")} value={national} />
+      <input type="hidden" name={field("phoneCheck")} value={check} />
     </>
   );
 }

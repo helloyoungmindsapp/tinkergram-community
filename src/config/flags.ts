@@ -27,6 +27,10 @@
  * NEXT_PUBLIC_REVIEW_PREVIEW
  *   "1" on local review builds only: shows draft news and
  *   challenge entry forms before they open. Never set it for production.
+ *
+ * NEXT_PUBLIC_REVIEW_CLOCK
+ *   "1" on local review builds only: ?now=2027-01-07 in the address shows the site as on that day. The deploy
+ *   workflow never sets it.
  */
 export const FORM_CONTRACT: 1 | 2 = process.env.NEXT_PUBLIC_FORM_CONTRACT === "2" ? 2 : 1;
 
@@ -35,3 +39,5 @@ export const MEMBER_ENTRIES = process.env.NEXT_PUBLIC_MEMBER_ENTRIES !== "0";
 export const BACKEND_UPDATED = process.env.NEXT_PUBLIC_BACKEND_UPDATED === "1";
 
 export const REVIEW_PREVIEW = process.env.NEXT_PUBLIC_REVIEW_PREVIEW === "1";
+
+export const REVIEW_CLOCK = process.env.NEXT_PUBLIC_REVIEW_CLOCK === "1";

@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/layout/LegalPage";
+import { AnalyticsChoice } from "@/components/analytics/Analytics";
 import { siteConfig } from "@/config/site";
+import { ANALYTICS_ENABLED } from "@/lib/analytics";
 
 export const metadata: Metadata = { title: "Privacy Policy" };
 
 export default function PrivacyPage() {
   const { email, phone } = siteConfig.contact;
   return (
-    <LegalPage title="Privacy Policy" version="2026-12-v2" updated="8 December 2026">
+    <LegalPage title="Privacy Policy" version="2026-12-v2" updated="29 December 2026">
       <p>
         TinkerGram Community (&quot;TinkerGram&quot;, &quot;we&quot;) is an online community for school students, operated by
         [legal entity name] as part of {siteConfig.parentOrganisation.name}. This policy explains what personal data we collect
@@ -29,9 +31,12 @@ export default function PrivacyPage() {
         <li>Optional: anything you choose to tell us about what you hope your child will explore, or any concerns.</li>
         <li>Silly-idea submissions: student name, age, a parent/guardian email, the idea&apos;s title and description, and
           an optional file (image or PDF) with its name, type and size.</li>
+        <li>Activity ideas (such as What If Wednesday): student name, age, whether the student is a member (and the Member ID,
+          if confirmed), a parent/guardian WhatsApp number, the idea&apos;s name and description, and an optional drawing or design
+          (image or PDF).</li>
         <li>Consent records: what was agreed, which policy version, when, and whether the guardian has been confirmed.</li>
-        <li>Limited technical logs (such as the time of a request) used to keep the service secure. We do not use
-          analytics, advertising or tracking tools.</li>
+        <li>Limited technical logs (such as the time of a request) used to keep the service secure.{" "}
+          {ANALYTICS_ENABLED ? "We do not use advertising tools. Analytics is optional: see section 4." : "We do not use analytics, advertising or tracking tools."}</li>
       </ul>
       <p>We do not ask for school names, home addresses, government ID numbers or payment details.</p>
 
@@ -50,6 +55,18 @@ export default function PrivacyPage() {
         <li>We do not track children&apos;s behaviour, profile them, or show them targeted advertising.</li>
         <li>We do not make members&apos; details or uploaded files public.</li>
       </ul>
+      {ANALYTICS_ENABLED && (
+        <>
+          <p>
+            <strong>Counting visits, only if you allow it.</strong> With your permission, Google Analytics counts visits to our
+            pages and clicks on our buttons, so we can see which pages help. It sets cookies in this browser and receives
+            technical details such as the browser type and approximate location. We never send it names, ages, contact
+            details, Member IDs, ideas or files, and advertising features are switched off. Nothing is loaded until you
+            choose Allow. If the visitor is under 18, a parent or guardian should make this choice.
+          </p>
+          <AnalyticsChoice />
+        </>
+      )}
 
       <h2>5. Where it is stored and who can see it</h2>
       <p>

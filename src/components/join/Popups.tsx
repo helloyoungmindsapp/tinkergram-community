@@ -6,6 +6,7 @@ import { IdeaForm } from "@/components/forms/IdeaForm";
 import { getChallenge } from "@/content/challenges";
 import { MembershipForm } from "@/components/forms/MembershipForm";
 import { Modal } from "@/components/ui/Modal";
+import { track } from "@/lib/analytics";
 import { withBase } from "@/lib/base-path";
 
 export type PopupKind = "membership" | "idea";
@@ -29,6 +30,7 @@ export function PopupProvider({ children }: { children: ReactNode }) {
     setSession((s) => s + 1);
     setChallengeSlug(slug);
     setKind(k);
+    if (k === "membership") track("membership_page_view", { form_type: "membership", cta_location: "popup" });
   }, []);
   const close = useCallback(() => setKind(null), []);
 

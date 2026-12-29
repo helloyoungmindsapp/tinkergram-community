@@ -81,12 +81,17 @@ export function PhoneField({
   error,
   codeError,
   autoComplete = "tel-national",
+  names,
+  required,
 }: {
   label?: ReactNode;
   hint?: ReactNode;
   error?: string;
   codeError?: string;
   autoComplete?: string;
+  /** For a second phone field in the same form (see IntlPhoneInput). */
+  names?: string;
+  required?: boolean;
 }) {
   const id = useId();
   const problem = error ?? codeError;
@@ -96,6 +101,8 @@ export function PhoneField({
       <IntlPhoneInput
         id={`${id}-phone`}
         autoComplete={autoComplete}
+        names={names}
+        required={required}
         invalid={Boolean(problem)}
         labelledBy={`${id}-label`}
         describedBy={problem ? `${id}-error` : hint ? `${id}-hint` : undefined}

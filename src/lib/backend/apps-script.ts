@@ -1,5 +1,5 @@
 import { FORM_CONTRACT } from "@/config/flags";
-import type { IdeaInput, InviteResult, SubmissionBackend, SubmitResult, VerifyInput } from "./types";
+import type { ActivityInput, IdeaInput, InviteResult, SubmissionBackend, SubmitResult, VerifyInput } from "./types";
 
 /**
  * Google Apps Script web app (apps-script/ in this repository), deployed from the YoungMinds Google
@@ -102,7 +102,29 @@ export function memberIdeaRequest(input: IdeaInput, file: { name: string; base64
   };
 }
 
+/** The `activity` request (apps-script/Activities.js). */
+export function activityRequest(input: ActivityInput, file: { name: string; base64: string } | null): Record<string, unknown> {
+  const { member, contact, ...rest } = input;
+  return { type: "activity", ...rest, ...contact, ...(member && { memberId: member.memberId, memberContact: member.memberContact }), file };
+}
+
 export const appsScriptBackend: SubmissionBackend = {
+  async submitActivity(input, file) {
+    let encoded: { name: string; base64: string } | null = null;
+    if (file) {
+      try {
+        encoded = await attachment(file);
+      } catch {
+        return { ok: false, code: "FILE_UNREADABLE", message: UNREADABLE, fields: { file: UNREADABLE } };
+      }
+    }
+    const res = await post(activityRequest(input, encoded));
+    return res.ok ? { ...res, member: (res as { member?: unknown }).member === true } : res;
+  },
+  async checkActivityMember(input) {
+    const res = await post({ ...verifyRequest(input), type: "activityMember" });
+    return res.ok ? { ok: true, consentVerified: (res as { consentVerified?: unknown }).consentVerified === true } : res;
+  },
   // Contract 1 and 2 send the same fields; with contract 2 guardianEmail may be "".
   submitMembership: (input) => post({ type: "membership", ...input }),
   verifyMember: (input) => post(verifyRequest(input)),

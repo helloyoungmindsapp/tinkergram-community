@@ -4,20 +4,21 @@ import { HappeningCard } from "@/components/content/HappeningCard";
 import { ExperienceArt } from "@/components/experiences/ExperienceArt";
 import { PopupLink } from "@/components/join/Popups";
 import { ProgrammeArchive } from "@/components/programmes/ProgrammeArchive";
-import { PROGRAMME_TONE } from "@/components/programmes/ProgrammeCard";
+import { TechTuesdayMap } from "@/components/programmes/TechTuesdayMap";
 import { ContactLine } from "@/components/ui/ContactLine";
 import { Edge, Sticker } from "@/components/ui/Kit";
 import { ArrowRight } from "@/components/ui/glyphs";
 import { sortedHappenings } from "@/content/happenings";
-import { PROGRAMME_CATEGORIES, type ProgrammeCategory } from "@/content/programmes";
+import { TINKERING_LOGO } from "@/content/programmes";
+import { withBase } from "@/lib/base-path";
 
 export const metadata: Metadata = {
   title: "Tinkering Series",
-  description: "Hands-on sessions led by young makers, mentors and experts from the TinkerGram community. See the Young Makers and Tinker Master sessions so far.",
+  description: "Hands-on sessions led by young makers, mentors and experts from the TinkerGram community. Part of Tech Tuesday. See the Young Makers and Tinker Masters sessions so far.",
   alternates: { canonical: "/tinkering-series/" },
 };
 
-/** Tinkering Series: hero, the two session formats, the completed sessions of each, and how to join. */
+/** Tinkering Series: hero, where it sits in Tech Tuesday, the completed sessions of each category, and how to join. */
 export default function Page() {
   const next = sortedHappenings().filter((h) => h.experience === "tinkering-series" && h.status !== "past");
   return (
@@ -25,7 +26,14 @@ export default function Page() {
       <header className="bg-grid relative overflow-hidden border-b-[3px] border-ink bg-mint">
         <div className="container-page grid items-center gap-6 pt-8 pb-12 sm:pt-12 sm:pb-16 lg:grid-cols-[1.3fr_1fr]">
           <div>
-            <h1 className="h-display text-[2.7rem] sm:text-[4rem] lg:text-[4.6rem]">Tinkering Series</h1>
+            <Sticker tone="ink" tilt={-2} className="text-[13px] uppercase">
+              Part of Tech Tuesday
+            </Sticker>
+            <h1 className="mt-5">
+              {/* The official logo, at its own proportions. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={withBase(TINKERING_LOGO.src)} width={TINKERING_LOGO.width} height={TINKERING_LOGO.height} alt="Tinkering Series" fetchPriority="high" className="block h-auto w-full max-w-[19rem] sm:max-w-[27rem] lg:max-w-[31rem]" />
+            </h1>
             <p className="mt-3 font-display text-[1.3rem] leading-tight font-extrabold sm:text-[1.8rem]">Learn something new. Make something real.</p>
             <p className="mt-3 max-w-xl text-[17px] leading-relaxed font-semibold text-ink/85 sm:text-[18px]">
               A series of hands-on sessions led by young makers, mentors and experts from the TinkerGram community.
@@ -38,26 +46,7 @@ export default function Page() {
 
       <section aria-labelledby="formats" className="bg-white py-10 sm:py-16">
         <div className="container-page">
-          <h2 id="formats" className="h-display text-[1.9rem] sm:text-[2.8rem]">
-            Two ways to learn
-          </h2>
-          <ul className="mt-5 grid gap-5 sm:mt-8 md:grid-cols-2 md:gap-8">
-            {(Object.keys(PROGRAMME_CATEGORIES) as ProgrammeCategory[]).map((c, i) => {
-              const f = PROGRAMME_CATEGORIES[c];
-              return (
-                <li key={c} className={`flex flex-col border-[3px] border-ink p-5 shadow-[6px_6px_0_var(--color-ink)] sm:p-8 ${PROGRAMME_TONE[c].fill}`}>
-                  <div>
-                    <Sticker tone={i ? "sun" : "white"} tilt={i ? 2 : -2} className="text-[13px] uppercase">
-                      {f.who}
-                    </Sticker>
-                  </div>
-                  <h3 className="h-display mt-4 text-[2.1rem] sm:text-[3rem]">{f.name}</h3>
-                  <p className="mt-1 font-display text-[1.15rem] font-extrabold sm:text-[1.35rem]">{f.line}</p>
-                  <p className="mt-3 text-[16px] leading-relaxed font-semibold sm:text-[17px]">{f.description}</p>
-                </li>
-              );
-            })}
-          </ul>
+          <TechTuesdayMap />
           {next.length > 0 && (
             <div className="mt-10">
               <h2 className="h-display text-[1.9rem] sm:text-[2.4rem]">Coming up</h2>
