@@ -4,12 +4,14 @@ import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import { IDEA_DESCRIPTION, IDEA_TITLE_MAX } from "@/config/ideas";
 import { STUDENT_AGE } from "@/config/membership";
+import { siteConfig } from "@/config/site";
 import { activityDate, type Activity } from "@/content/activities";
 import type { ChallengeStatus } from "@/content/challenges";
 import { track } from "@/lib/analytics";
 import { backend, type ActivityInput } from "@/lib/backend";
 import { useMember } from "@/lib/member-session";
 import { activityErrors, verifyErrors } from "@/lib/validation";
+import { MemberInvite } from "@/components/membership/MemberInvite";
 import { ArrowRight } from "@/components/ui/glyphs";
 import { FileField } from "./FileField";
 import { Alert, PhoneField, SubmitButton, TextField } from "./fields";
@@ -19,9 +21,9 @@ const HEADING = "h-display text-[2rem] sm:text-[2.6rem]";
 
 /**
  * The idea form for any activity (What If Wednesday and later ones): the activity comes in as a prop, and the backend
- * fills in its name and category from the ID. Membership isn't needed. A member can confirm it with the Member ID and the
- * registered number; only the backend's answer counts, never the "Yes" ticked here. When the backend also finds the
- * parent's consent confirmed on the record, the contact and consent fields go away; everyone else fills them in.
+ * fills in its name and category from the ID. Members only: the student confirms with the Member ID and the registered
+ * number, and the backend checks both again when the idea is sent; the "Yes" ticked here counts for nothing by itself.
+ * Once confirmed, the parent's contact and consent are asked for, unless the backend finds the consent on the record.
  */
 export function ActivityForm({ activity, status }: { activity: Activity; status: ChallengeStatus }) {
   const open = status === "active";
@@ -33,11 +35,13 @@ export function ActivityForm({ activity, status }: { activity: Activity; status:
   const [pending, setPending] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
-  const [done, setDone] = useState<{ reference: string; member: boolean } | null>(null);
+  const [done, setDone] = useState<string | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [length, setLength] = useState(0);
 
   const [isMember, setIsMember] = useState<boolean | null>(null);
+  /** "Not yet" opens the invitation to join. */
+  const [invite, setInvite] = useState(false);
   const [stored, { remember, forget }] = useMember();
   /** The backend's answer for this visit: undefined until it has confirmed the member. */
   const [consentVerified, setConsentVerified] = useState<boolean>();
@@ -67,7 +71,7 @@ export function ActivityForm({ activity, status }: { activity: Activity; status:
       return;
     }
     if (res.code === "NOT_VERIFIED") forget();
-    setCheckError(res.code === "NOT_VERIFIED" ? "We couldn't confirm that membership. Check the Member ID and the mobile number used to register, or carry on without it." : res.message);
+    setCheckError(res.code === "NOT_VERIFIED" ? "We couldn't confirm that membership. Check the Member ID and the mobile number used to register." : res.message);
   }
 
   function confirmMember() {
@@ -85,6 +89,7 @@ export function ActivityForm({ activity, status }: { activity: Activity; status:
   function chooseMember(yes: boolean) {
     setIsMember(yes);
     clear("isMember");
+    setInvite(!yes);
     // Already confirmed in this tab (e.g. for a challenge): ask the backend again rather than the student.
     if (yes && stored && consentVerified === undefined) void check(stored.memberId, stored.memberContact);
   }
@@ -103,7 +108,7 @@ export function ActivityForm({ activity, status }: { activity: Activity; status:
       age: text("age"),
       isMember,
       member: member ?? undefined,
-      contact: consentOnRecord ? undefined : { countryCode: text("countryCode"), phone: text("phone"), guardianConsent: fd.get("guardianConsent") === "on" },
+      contact: !member || consentOnRecord ? undefined : { countryCode: text("countryCode"), phone: text("phone"), guardianConsent: fd.get("guardianConsent") === "on" },
       ideaTitle: text("ideaTitle"),
       ideaDescription: text("ideaDescription"),
       website: text("website"),
@@ -114,8 +119,8 @@ export function ActivityForm({ activity, status }: { activity: Activity; status:
     track("activity_submission_attempt", { ...event, cta_name: "Submit My Idea" });
     // Instant feedback in the browser (before any upload); the backend checks everything again.
     const fields = activityErrors(input, text("phoneCheck"));
-    // A Member ID typed but never confirmed would be lost without a word.
-    if (isMember && !member && text("memberId").trim()) fields.memberId = "Press Confirm membership, or clear this box to carry on without it.";
+    if (isMember === false) fields.isMember = "Please become a member first. It's free. Then choose Yes and enter your Member ID.";
+    if (isMember && !member) fields.memberId = "Please confirm your membership to submit your idea.";
     if (errors.file) fields.file = errors.file;
     if (Object.keys(fields).length) {
       setErrors(fields);
@@ -132,7 +137,7 @@ export function ActivityForm({ activity, status }: { activity: Activity; status:
     setPending(false);
     if (res.ok) {
       track("activity_submission_success", { ...event, submission_status: "stored" });
-      setDone({ reference: res.reference, member: res.member });
+      setDone(res.reference);
       return;
     }
     track("activity_submission_error", { ...event, submission_status: res.code });
@@ -152,23 +157,13 @@ export function ActivityForm({ activity, status }: { activity: Activity; status:
     return (
       <SuccessPanel
         heading="Idea received!"
-        reference={done.reference}
+        reference={done}
         referenceLabel="Idea reference"
         action={
-          done.member ? (
-            <Link href="/whats-happening/" className={cta}>
-              Explore More Activities
-              <ArrowRight size={19} />
-            </Link>
-          ) : (
-            <div className="border-t-[3px] border-ink pt-6">
-              <p className="h-display text-[1.5rem]">Curious about what&apos;s next?</p>
-              <p className="mx-auto mt-2 max-w-md text-[17px] leading-relaxed">Explore new technologies, creative challenges and young founder stories every week at TinkerGram.</p>
-              <Link href="/register/" className={`${cta} mt-5`}>
-                Become a Member — It&apos;s Free
-              </Link>
-            </div>
-          )
+          <Link href="/whats-happening/" className={cta}>
+            Explore More Activities
+            <ArrowRight size={19} />
+          </Link>
         }
       >
         <p>Thanks for sharing your imagination with us.</p>
@@ -183,7 +178,7 @@ export function ActivityForm({ activity, status }: { activity: Activity; status:
           Submissions open on {activityDate(activity.opens)}.
         </h2>
         <p className="mt-3 text-[17px] leading-relaxed">Start imagining now, then come back to this page to share your idea.{activity.closes ? ` You can submit until ${activityDate(activity.closes)}.` : ""}</p>
-        <p className="mt-3 text-[17px] leading-relaxed">You&apos;ll need an idea title and a short description. A drawing or design is optional.</p>
+        <p className="mt-3 text-[17px] leading-relaxed">It&apos;s for TinkerGram members, and joining is free. You&apos;ll need your Member ID, an idea title and a short description. A drawing or design is optional.</p>
       </>
     );
   }
@@ -211,6 +206,7 @@ export function ActivityForm({ activity, status }: { activity: Activity; status:
         Share your idea.
       </h2>
       <p className="mt-2 text-[17px] leading-relaxed font-semibold">There&apos;s no right or wrong answer. We just want to know what you&apos;re imagining!</p>
+      <p className="mt-2 text-[16px] leading-relaxed">For TinkerGram members. Membership is free.</p>
       <form ref={formRef} method="post" onSubmit={onSubmit} onInput={start} noValidate className="relative mt-6 grid gap-5" aria-busy={pending}>
         <Honeypot />
         <div className="grid gap-5 sm:grid-cols-[1fr_9rem]">
@@ -241,6 +237,16 @@ export function ActivityForm({ activity, status }: { activity: Activity; status:
           )}
         </fieldset>
 
+        {isMember === false && (
+          <div className="border-[3px] border-ink bg-lilac p-4 text-[16px] leading-snug font-semibold">
+            <p>You need to be a TinkerGram member to submit your idea. It&apos;s free to join. Once you have your Member ID, come back here and choose Yes.</p>
+            <Link href="/register/" target="_blank" rel="noopener" className="link mt-1 inline-flex min-h-11 items-center">
+              Become a Member
+              <span className="sr-only">(opens in a new tab)</span>
+            </Link>
+          </div>
+        )}
+
         {isMember &&
           (member ? (
             <div role="status" className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-[3px] border-ink bg-mint px-4 py-2.5">
@@ -270,11 +276,11 @@ export function ActivityForm({ activity, status }: { activity: Activity; status:
                 }
               }}
             >
-              <p className="text-[16px] leading-snug font-semibold">Confirm your membership here. No Member ID to hand? Leave this and carry on.</p>
+              <p className="text-[16px] leading-snug font-semibold">Confirm your membership to submit your idea.</p>
               {checkError && <Alert tone="error">{checkError}</Alert>}
               <TextField
                 label="Member ID"
-                optional
+                required
                 name="memberId"
                 autoComplete="off"
                 autoCapitalize="characters"
@@ -284,14 +290,21 @@ export function ActivityForm({ activity, status }: { activity: Activity; status:
                 inputClassName="max-w-56 font-mono uppercase"
                 error={errors.memberId}
               />
-              <PhoneField names="member" label="Mobile number used to register" autoComplete="off" required={false} error={errors.memberPhone} />
+              <PhoneField names="member" label="Mobile number used to register" autoComplete="off" error={errors.memberPhone} />
               <button type="button" className="btn-secondary min-h-12 justify-self-start px-5 text-[16px]" onClick={confirmMember} disabled={checking} aria-busy={checking}>
                 {checking ? "Checking…" : "Confirm membership"}
               </button>
+              <p className="text-[15px]">
+                Lost your Member ID?{" "}
+                <a href={siteConfig.contact.whatsapp} target="_blank" rel="noopener noreferrer" className="link">
+                  Message us on WhatsApp
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              </p>
             </div>
           ))}
 
-        {consentOnRecord ? (
+        {member && (consentOnRecord ? (
           <p className="text-[16px] leading-snug font-semibold">Your parent or guardian&apos;s contact and consent are already confirmed, so we don&apos;t need them again.</p>
         ) : (
           <PhoneField
@@ -300,7 +313,7 @@ export function ActivityForm({ activity, status }: { activity: Activity; status:
             error={errors.phone}
             codeError={errors.countryCode}
           />
-        )}
+        ))}
 
         <TextField label="Give your idea a name" name="ideaTitle" required maxLength={IDEA_TITLE_MAX} error={errors.ideaTitle} />
         <div>
@@ -351,7 +364,7 @@ export function ActivityForm({ activity, status }: { activity: Activity; status:
           </Link>
           .
         </div>
-        {!consentOnRecord && (
+        {member && !consentOnRecord && (
           <Checkbox
             name="guardianConsent"
             error={errors.guardianConsent}
@@ -372,6 +385,7 @@ export function ActivityForm({ activity, status }: { activity: Activity; status:
           Submit My Idea →
         </SubmitButton>
       </form>
+      <MemberInvite open={invite} onClose={() => setInvite(false)} />
     </>
   );
 }

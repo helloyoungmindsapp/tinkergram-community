@@ -172,7 +172,7 @@ const activitySchema = z.object({
   ideaDescription: ideaFields.ideaDescription,
 });
 
-/** Activity form: what is wrong, by field. Contact and consent are checked unless the backend already has them. */
+/** Activity form: what is wrong, by field. Contact and consent are checked when they are asked for. */
 export function activityErrors(input: ActivityInput, phoneCheck: string): Record<string, string> {
   const res = activitySchema.safeParse(input);
   const fields = res.success ? {} : fieldErrors(res.error);

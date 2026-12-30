@@ -46,6 +46,7 @@ export function StepHeading({ title, description }: Heading) {
  * - focus moves into the dialog, Tab/Shift+Tab stay inside, focus returns to the opener on close
  * - Escape and the close button close it; the page behind is inert and does not scroll
  * - phones: a full-screen panel; larger screens: a centred card over a dimmed page
+ * - compact: a short message, a small off-white card at every size
  */
 export function Modal({
   open,
@@ -53,12 +54,14 @@ export function Modal({
   title: ownTitle,
   description: ownDescription,
   children,
+  compact = false,
 }: {
   open: boolean;
   onClose: () => void;
   title: ReactNode;
   description?: ReactNode;
   children: ReactNode;
+  compact?: boolean;
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
@@ -121,7 +124,7 @@ export function Modal({
   if (!open) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-stretch justify-center sm:items-center sm:p-6">
+    <div className={`fixed inset-0 z-50 flex justify-center sm:items-center sm:p-6 ${compact ? "items-center p-5" : "items-stretch"}`}>
       <div aria-hidden className="absolute inset-0 animate-fade bg-ink/70" />
       <div
         ref={panelRef}
@@ -130,11 +133,15 @@ export function Modal({
         aria-labelledby={titleId}
         aria-describedby={description ? descId : undefined}
         tabIndex={-1}
-        className="relative flex h-dvh w-full animate-pop flex-col overflow-hidden bg-paper outline-none sm:h-auto sm:max-h-[calc(100dvh-3rem)] sm:max-w-2xl sm:border-[3px] sm:border-ink sm:shadow-[10px_10px_0_var(--color-sun)]"
+        className={`relative flex w-full animate-pop flex-col overflow-hidden bg-paper outline-none sm:max-h-[calc(100dvh-3rem)] ${
+          compact
+            ? "max-h-[calc(100dvh-2.5rem)] max-w-lg border-[3px] border-ink shadow-[7px_7px_0_var(--color-sun)] sm:shadow-[10px_10px_0_var(--color-sun)]"
+            : "h-dvh sm:h-auto sm:max-w-2xl sm:border-[3px] sm:border-ink sm:shadow-[10px_10px_0_var(--color-sun)]"
+        }`}
       >
-        <div className="relative flex items-start justify-between gap-4 border-b-[3px] border-ink bg-sun px-5 pt-5 pb-5 sm:px-9 sm:pt-7 sm:pb-6">
+        <div className={`relative flex items-start justify-between gap-4 px-5 pt-5 ${compact ? "sm:px-7 sm:pt-7" : "border-b-[3px] border-ink bg-sun pb-5 sm:px-9 sm:pt-7 sm:pb-6"}`}>
           <div>
-            <h2 id={titleId} className="h-display text-[1.9rem] text-ink sm:text-[2.4rem]">
+            <h2 id={titleId} className={`h-display ${compact ? "text-[clamp(1rem,calc(10.2vw-15px),1.6rem)] text-brand uppercase sm:text-[2rem]" : "text-[1.9rem] text-ink sm:text-[2.4rem]"}`}>
               {title}
             </h2>
             {description && (
@@ -154,7 +161,7 @@ export function Modal({
             </svg>
           </button>
         </div>
-        <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-7 sm:px-9">
+        <div className={`flex-1 overflow-y-auto overscroll-contain px-5 ${compact ? "pt-4 pb-6 sm:px-7 sm:pb-7" : "py-7 sm:px-9"}`}>
           <HeadingContext.Provider value={setStep}>{children}</HeadingContext.Provider>
         </div>
       </div>
