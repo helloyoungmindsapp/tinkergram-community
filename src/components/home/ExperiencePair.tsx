@@ -15,12 +15,12 @@ function StartupArt() {
   ];
   return (
     <div aria-hidden className="relative">
-      <ol className="grid gap-3">
+      <ol className="grid gap-2.5">
         {notes.map((n, i) => (
           <li key={n.k} className={`flex items-center gap-3 ${i === 1 ? "ml-6" : i === 2 ? "ml-12" : ""}`}>
-            <span className={`${n.bg} ${n.tilt} border-[3px] border-white px-3 py-2 text-ink shadow-[3px_3px_0_#fff]`}>
+            <span className={`${n.bg} ${n.tilt} border-[3px] border-white px-2.5 py-1.5 text-ink shadow-[3px_3px_0_#fff]`}>
               <span className="tag block text-[11px]">{n.k}</span>
-              <span className="block font-display text-[16px] leading-tight font-extrabold">{n.v}</span>
+              <span className="block font-display text-[15px] leading-tight font-extrabold">{n.v}</span>
             </span>
           </li>
         ))}
@@ -46,21 +46,21 @@ function PairCard({ slug }: { slug: ExperienceSlug }) {
           <i className="block size-3 border-2 border-ink bg-white" />
         </span>
       </div>
-      <div className={`m-5 border-[3px] p-4 sm:m-7 sm:p-5 ${dark ? "border-white/80 bg-[#1f1f1f]" : "bg-grid border-ink bg-white"}`}>{dark ? <StartupArt /> : <BuildRoomArt className="block h-auto w-full" />}</div>
-      <div className="flex flex-1 flex-col px-5 pb-6 sm:px-7 sm:pb-8">
-        <h3 className="h-display text-[2.4rem] sm:text-[3rem]">{e.name}</h3>
-        <p className={`mt-3 max-w-md text-[17px] leading-relaxed font-semibold ${dark ? "text-white/90" : "text-ink/85"}`}>{p.description}</p>
-        <ul className="mt-5 flex flex-wrap gap-2.5" aria-label="What you do there">
+      <div className={`m-4 border-[3px] p-3.5 sm:m-6 sm:p-4 ${dark ? "border-white/80 bg-[#1f1f1f]" : "bg-grid border-ink bg-white"}`}>{dark ? <StartupArt /> : <BuildRoomArt className="block h-auto w-full" />}</div>
+      <div className="flex flex-1 flex-col px-4 pb-5 sm:px-6 sm:pb-6">
+        <h3 className="h-display text-[2.1rem] sm:text-[2.5rem]">{e.name}</h3>
+        <p className={`mt-2 max-w-md text-[16px] leading-relaxed font-semibold ${dark ? "text-white/90" : "text-ink/85"}`}>{p.description}</p>
+        <ul className="mt-4 flex flex-wrap gap-2.5" aria-label="What you do there">
           {p.labels.map((l, i) => (
             <li key={l}>
-              <Sticker tone={dark ? (i === 1 ? "sun" : "mint") : i === 1 ? "sun" : "white"} tilt={i % 2 ? 2 : -2} className="text-[15px]">
+              <Sticker tone={dark ? (i === 1 ? "sun" : "mint") : i === 1 ? "sun" : "white"} tilt={i % 2 ? 2 : -2} className="text-[14px]">
                 {l}
               </Sticker>
             </li>
           ))}
         </ul>
-        <div className="mt-auto pt-7">
-          <Link href={e.href} className={`${dark ? "btn-primary [--btn-shadow:var(--color-mint)]" : "btn-dark"} px-6 py-3.5 text-[16px] uppercase`}>
+        <div className="mt-auto pt-5">
+          <Link href={e.href} className={`${dark ? "btn-primary [--btn-shadow:var(--color-mint)]" : "btn-dark"} px-5 py-3 text-[15px] uppercase`}>
             {p.cta}
             <ArrowRight size={18} />
           </Link>
@@ -73,7 +73,7 @@ function PairCard({ slug }: { slug: ExperienceSlug }) {
 /** The two halves of TinkerGram, equal in size: making things, and building something of your own. */
 export function ExperiencePair() {
   return (
-    <ul className="grid gap-8 lg:grid-cols-2 lg:gap-10">
+    <ul className="mx-auto grid max-w-[32rem] gap-7 lg:max-w-[64rem] lg:grid-cols-2 lg:gap-10">
       <li className="min-w-0 lg:-rotate-[0.6deg]">
         <PairCard slug="build-room" />
       </li>

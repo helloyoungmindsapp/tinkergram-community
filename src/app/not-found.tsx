@@ -7,7 +7,7 @@ export default function NotFound() {
   return (
     <main id="main" className="blueprint relative flex flex-1 flex-col">
       <div className="container-page flex flex-1 flex-col items-start justify-center gap-5 py-24">
-        <Logo size="lg" withName light />
+        <Logo size="lg" light />
         <p className="tag mt-8 text-sun">Error 404 · Part not found</p>
         <h1 className="h-display text-[2.6rem] leading-[1] sm:text-6xl">
           This page doesn&apos;t exist <span className="hl">(yet!)</span>

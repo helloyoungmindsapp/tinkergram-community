@@ -14,7 +14,7 @@ import { withBase } from "@/lib/base-path";
 
 export const metadata: Metadata = {
   title: "Tinkering Series",
-  description: "Hands-on sessions led by young makers, mentors and experts from the TinkerGram community. Part of Tech Tuesday. See the Young Makers and Tinker Masters sessions so far.",
+  description: "Hands-on sessions led by young mentors and experts from the TinkerGram community. Part of Tech Tuesday. See the Young Mentor and Tinker Masters sessions so far.",
   alternates: { canonical: "/tinkering-series/" },
 };
 
@@ -36,7 +36,7 @@ export default function Page() {
             </h1>
             <p className="mt-3 font-display text-[1.3rem] leading-tight font-extrabold sm:text-[1.8rem]">Learn something new. Make something real.</p>
             <p className="mt-3 max-w-xl text-[17px] leading-relaxed font-semibold text-ink/85 sm:text-[18px]">
-              A series of hands-on sessions led by young makers, mentors and experts from the TinkerGram community.
+              A series of hands-on sessions led by young mentors and experts from the TinkerGram community.
             </p>
           </div>
           <ExperienceArt slug="tinkering-series" className="mx-auto hidden h-auto w-full max-w-[24rem] sm:block" />

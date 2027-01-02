@@ -32,7 +32,7 @@ first.** The notice and the Privacy Policy section are written, but have not bee
 | `membership_page_view`, `membership_form_start`, `membership_registration_success` | Registration page or window; first typing; after the backend has stored it |
 | `tinkering_series_view`, `tech_session_view` | The Tinkering Series page; the Tech Sessions box scrolled into view |
 | `session_category_select`, `session_details_expand`, `poster_view` | Category filter; View details; the full poster shown |
-| `young_maker_apply_click` | Become a Young Maker |
+| `young_maker_apply_click` | Become a Young Mentor |
 | `activity_view`, `activity_submission_start`, `activity_attachment_add`, `activity_submission_attempt` | Activity page; first typing; file chosen; submit pressed |
 | `activity_submission_success`, `activity_submission_error` | After the backend has stored it; otherwise, with the error code |
 | `instagram_click`, `whatsapp_click` | Those links |

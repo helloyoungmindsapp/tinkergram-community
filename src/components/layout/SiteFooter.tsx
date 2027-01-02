@@ -32,7 +32,7 @@ export function SiteFooter() {
       <div className="bg-ink text-white">
         <div className="container-page py-5 sm:py-8 xl:grid xl:grid-cols-[minmax(0,1fr)_auto] xl:gap-10">
           <div className="pb-4 sm:flex sm:pb-5 sm:items-center sm:gap-6 xl:block xl:pb-0">
-            <Logo withName light className="ml-1" />
+            <Logo size="footer" light />
             <p className="mt-2 max-w-xs text-[14px] leading-snug text-white/75 sm:mt-0 xl:mt-3">An open innovation and entrepreneurship community for school students.</p>
           </div>
 

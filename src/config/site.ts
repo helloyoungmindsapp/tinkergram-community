@@ -30,15 +30,13 @@ export const siteConfig = {
   parentOrganisation: { name: "YoungMinds.app", url: "https://youngminds.app" },
 
   /**
-   * Official logo: the original TG symbol file, unmodified (public/brand/tinkergram-logo.svg).
-   * The file is an 810 × 1012.5 canvas with the symbol in a 190 × 206 area; `artwork` records
-   * where, so the site can frame the symbol with CSS without editing the file.
+   * Official logo, January 2027 (public/brand/README.md): symbol and name together, in colour and for dark
+   * backgrounds. The symbol alone is /brand/tinkergram-logo.svg.
    */
   logo: {
-    src: withBase("/brand/tinkergram-logo.svg"),
     alt: "TinkerGram Community",
-    canvas: { width: 810, height: 1012.49997 },
-    artwork: { x: 310, y: 403, width: 190, height: 206 },
+    colour: { src: withBase("/brand/tinkergram-community.svg"), width: 781, height: 251 },
+    light: { src: withBase("/brand/tinkergram-community-light.svg"), width: 784, height: 252 },
   },
 
   /** The official public contact details, used everywhere on the site. (Not the members-only WhatsApp Community.) */

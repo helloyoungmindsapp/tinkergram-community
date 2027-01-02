@@ -1,7 +1,7 @@
 /**
  * The three TinkerGram weekly programmes, shown on What's Happening:
  *
- *   Tech Tuesday       > Tinkering Series > Young Makers and Tinker Masters
+ *   Tech Tuesday       > Tinkering Series > Young Mentor and Tinker Masters
  *   What If Wednesday  > weekly creative activities and challenges
  *   Founder Friday     > founder and entrepreneurship sessions
  *
@@ -26,7 +26,7 @@ export const WEEKLY_PROGRAMMES: WeeklyProgramme[] = [
     name: "Tech Tuesday",
     category: "Technology & Tinkering",
     description: "Hands-on technology sessions where students explore new skills, experiment with tools and build practical projects.",
-    includes: ["Tinkering Series, with Young Makers and Tinker Masters sessions"],
+    includes: ["Tinkering Series, with Young Mentor and Tinker Masters sessions"],
     cta: "Explore Tech Tuesday",
     href: "/tinkering-series/#formats",
   },

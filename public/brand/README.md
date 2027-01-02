@@ -1,15 +1,14 @@
 # Brand assets
 
-`tinkergram-logo.svg` is the **original, unmodified** TinkerGram Community logo (the TG symbol), exactly as supplied
-on 9 Dec 2026. Do not edit, redraw or recolour it.
+The official TinkerGram Community logo, supplied as a PDF in January 2027. Do not edit, redraw or recolour it.
+The shapes and colours are taken straight from the PDF's vector artwork; only the empty page around the logo is cropped.
 
-The file is an 810 × 1012.5 canvas with the symbol in a 190 × 206 area at (310, 403). `src/config/site.ts`
-(`logo.artwork`) records that area, and `src/components/ui/Logo.tsx` frames it with CSS, so the file itself never
-needs editing. If the logo file is replaced, update those numbers.
+- `tinkergram-community.svg`: symbol and name, for light backgrounds (PDF page 3). Used in the header.
+- `tinkergram-community-light.svg`: white version for dark backgrounds (PDF page 4, without the page's indigo
+  background and the matching hairline around the symbol). Used in the footer and on the 404 page.
+- `tinkergram-logo.svg`: the symbol alone (PDF page 1). Used for search engines.
 
-Favicons (in `src/app/`), all made from the original file:
+`src/config/site.ts` (`logo`) records the files and sizes; `src/components/ui/Logo.tsx` shows them.
 
-- `icon.svg`: a copy of the logo file whose opening `<svg>` tag only is changed (`width`, `height`, `viewBox`) to
-  a square frame around the symbol. Everything after the opening tag is byte-identical to the original.
-- `icon1.png` (96 × 96, transparent) and `apple-icon.png` (180 × 180, on white, since iOS fills transparency with
-  black): rendered from `icon.svg` for browsers that do not use SVG favicons.
+Favicons (in `src/app/`), all made from the symbol: `icon.svg` (the same file), `icon1.png` (96 x 96) and
+`apple-icon.png` (180 x 180, on white, since iOS fills transparency with black).

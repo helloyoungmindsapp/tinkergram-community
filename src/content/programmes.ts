@@ -51,8 +51,8 @@ export const TECH_TUESDAY = {
 /** `name` is the category; `badge` labels one session. */
 export const PROGRAMME_CATEGORIES: Record<ProgrammeCategory, { name: string; badge: string; line: string; who: string; description: string }> = {
   "young-makers": {
-    name: "Young Makers",
-    badge: "Young Makers",
+    name: "Young Mentor",
+    badge: "Young Mentor",
     line: "By students. For students.",
     who: "Student-led sessions",
     description: "Students share their skills, projects and knowledge with other students.",
@@ -67,7 +67,7 @@ export const PROGRAMME_CATEGORIES: Record<ProgrammeCategory, { name: string; bad
 };
 
 export const programmes: Programme[] = [
-  // Young Makers. Hosts are students: a name or poster is added only with a parent or guardian's permission.
+  // Young Mentor (called Young Makers until January 2027; the category id stays the same). Hosts are students: a name or poster is added only with a parent or guardian's permission.
   {
     slug: "hello-little-circuit",
     title: "Hello, Little Circuit!",
@@ -215,5 +215,5 @@ export function programmesIn(category: ProgrammeCategory): Programme[] {
   return programmes.filter((p) => p.category === category);
 }
 
-/** Official "Host a Session" application form for Young Makers. Opened after the member check. */
+/** Official "Host a Session" application form for Young Mentors. Opened after the member check. */
 export const YOUNG_MAKER_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSdUAduz-2OJOkzqS2qP1X7tmaDsq4jjb5I2SVConOMW4fhNvw/viewform?usp=sharing";

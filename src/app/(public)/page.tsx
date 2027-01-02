@@ -3,6 +3,7 @@ import { EventCards } from "@/components/content/EventCards";
 import { ExperiencePair } from "@/components/home/ExperiencePair";
 import { HeroScene } from "@/components/home/HeroScene";
 import { PopupLink } from "@/components/join/Popups";
+import { BecomeYoungMaker } from "@/components/programmes/BecomeYoungMaker";
 import { FreeToJoin } from "@/components/ui/FreeToJoin";
 import { Edge, Sticker, TapeStrip } from "@/components/ui/Kit";
 import { ArrowLink, SectionHeading } from "@/components/ui/Section";
@@ -85,6 +86,10 @@ export default function HomePage() {
           />
           <div className="mt-7 sm:mt-14">
             <ExperiencePair />
+          </div>
+          {/* As wide as the two cards above it. */}
+          <div className="mx-auto max-w-[32rem] pt-2 lg:max-w-[64rem] lg:pt-4">
+            <BecomeYoungMaker home />
           </div>
         </div>
       </section>

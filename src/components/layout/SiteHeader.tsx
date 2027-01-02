@@ -20,7 +20,7 @@ export function SiteHeader() {
         Skip to content
       </a>
       <div className="container-page flex h-[60px] items-center justify-between gap-2 min-[360px]:gap-3 lg:h-[68px] lg:gap-6">
-        <Logo withName />
+        <Logo />
         <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
           {NAV_LINKS.map((l) => (
             <NavLink key={l.href} href={l.href}>
